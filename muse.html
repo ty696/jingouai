@@ -208,9 +208,9 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     <a class="brand" href="index.html"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
     <div class="nav-links">
       <a href="index.html">首页</a>
+      <a href="#pool">邀请码集合</a>
       <a href="#fix">卡点排查</a>
       <a href="#code">邀请码</a>
-      <a href="#pool">邀请码集合</a>
       <a href="#scam">安全提醒</a>
       <a href="#faq">常见问题</a>
     </div>
@@ -220,9 +220,9 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Troubleshoot · 卡点排查</div>
+    <div class="eyebrow">Invite Pool · 邀请码供需对接</div>
     <h1>Muse 注册卡住了？<br>先别绑卡，先看这里</h1>
-    <p>绑卡等待、140 日元扣款、收不到验证码——多数人卡住的就这几个地方。点选你的症状，直接看解法；需要邀请码的，下面有现成的。</p>
+    <p>绑卡等待、140 日元扣款、收不到验证码——多数人卡住的就这几个地方。需要邀请码的先看下面集合区，供方填码上架、需方直接复制；注册卡住了再点症状看解法。</p>
     <div class="hero-actions">
       <a class="btn btn-gold" href="#pool">邀请码供需对接</a>
       <a class="btn btn-ghost" href="#fix">注册卡住了，先排查</a>
@@ -232,96 +232,9 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
   </div>
 </header>
 
-<section class="section" id="fix">
-  <div class="wrap">
-    <div class="section-head"><span class="section-num">01</span><h2>卡点排查</h2></div>
-    <p class="section-sub">你卡在哪一步？点选症状，下面直接给解法。</p>
-    <div class="symptoms" id="symptoms">
-      <button class="chip active" type="button" data-key="waiting">绑卡后一直等待中</button>
-      <button class="chip" type="button" data-key="yen">被扣了 140 日元</button>
-      <button class="chip" type="button" data-key="code">收不到验证码</button>
-      <button class="chip" type="button" data-key="waitlist">等候区没消息</button>
-      <button class="chip" type="button" data-key="invite">邀请码兑换失败</button>
-    </div>
-    <div class="solution" id="solution"></div>
-  </div>
-</section>
-
-<section class="section" id="steps">
-  <div class="wrap">
-    <div class="section-head"><span class="section-num">02</span><h2>注册清单</h2></div>
-    <p class="section-sub">还没开始的，按这四步走。点任意一步即可勾选，进度只存在你自己的浏览器里。</p>
-    <ul class="checklist" id="checklist">
-      <li>
-        <label class="step">
-          <input type="checkbox">
-          <span class="box">✓</span>
-          <span class="step-body">
-            <span class="step-title"><span class="idx">STEP 1</span>准备邮箱</span>
-            <span class="step-desc">用你自己长期在用的邮箱注册，密码自己设、自己保管。不要用别人的邮箱，也不要把密码发给任何人——包括我们。</span>
-          </span>
-        </label>
-      </li>
-      <li>
-        <label class="step">
-          <input type="checkbox">
-          <span class="box">✓</span>
-          <span class="step-body">
-            <span class="step-title"><span class="idx">STEP 2</span>走官方渠道注册</span>
-            <span class="step-desc">只在 Muse 官方网站和官方应用里注册。仿冒站很多，认准官方域名再输邮箱密码。</span>
-          </span>
-        </label>
-      </li>
-      <li>
-        <label class="step">
-          <input type="checkbox">
-          <span class="box">✓</span>
-          <span class="step-body">
-            <span class="step-title"><span class="idx">STEP 3</span>绑卡验证，别慌</span>
-            <span class="step-desc">可能要求绑卡做身份检查，有一笔 <span class="hl">140 日元</span> 临时扣款（约合人民币 6 元多），<span class="hl">会退回原卡</span>。验证没通过就等审核，别反复绑卡重试。</span>
-          </span>
-        </label>
-      </li>
-      <li>
-        <label class="step">
-          <input type="checkbox">
-          <span class="box">✓</span>
-          <span class="step-body">
-            <span class="step-title"><span class="idx">STEP 4</span>48 小时内兑换邀请码</span>
-            <span class="step-desc">加入后 <span class="hl">48 小时内</span>在「设置」里兑换邀请码，双方各得 10 亿 Muse 词元。过期兑不了，注册完先做这一步。</span>
-          </span>
-        </label>
-      </li>
-    </ul>
-    <div class="progress">
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <span id="progressText">0 / 4 已完成</span>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="code">
-  <div class="wrap">
-    <div class="section-head"><span class="section-num">03</span><h2>邀请码</h2></div>
-    <p class="section-sub">实验室的邀请码，先到先得。用完会在 X 上更新下一轮。</p>
-    <div class="code-card">
-      <div class="code-status"><span class="dot"></span>当前状态：可用 · 还可使用 <span class="hl">3 次</span></div>
-      <div class="code-label">Invite Code</div>
-      <div class="code-value mono" id="codeValue">19PX6X</div>
-      <div class="code-meta">加入后 <span class="hl">48 小时内</span>在设置中兑换，双方各得 10 亿词元</div>
-      <div class="code-actions">
-        <button class="copy-btn" id="copyBtn" type="button">一键复制邀请码</button>
-        <button class="share-btn" id="shareBtn" type="button">复制分享文案</button>
-      </div>
-      <div class="share-preview"><span class="pv-label">分享文案预览</span><span id="shareText"></span></div>
-      <p class="code-note">领到了也帮别人一把：点「复制分享文案」，发到 X 或群里，让需要的人自己来领。提示次数已用完，说明这轮领完了，关注 X @bitcoins8888 等下一轮。</p>
-    </div>
-  </div>
-</section>
-
 <section class="section" id="pool">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">04</span><h2>邀请码集合</h2></div>
+    <div class="section-head"><span class="section-num">01</span><h2>邀请码集合</h2></div>
     <p class="section-sub">有码的人供码，需要的人领码。供需分开，解决邀请码闭塞：不用到处求，也不用买。</p>
     <div class="pool-stats" id="poolStats">
       <span class="pool-stat"><b id="statCodes">—</b>个可用邀请码</span>
@@ -381,6 +294,93 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
         <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fix">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">02</span><h2>卡点排查</h2></div>
+    <p class="section-sub">你卡在哪一步？点选症状，下面直接给解法。</p>
+    <div class="symptoms" id="symptoms">
+      <button class="chip active" type="button" data-key="waiting">绑卡后一直等待中</button>
+      <button class="chip" type="button" data-key="yen">被扣了 140 日元</button>
+      <button class="chip" type="button" data-key="code">收不到验证码</button>
+      <button class="chip" type="button" data-key="waitlist">等候区没消息</button>
+      <button class="chip" type="button" data-key="invite">邀请码兑换失败</button>
+    </div>
+    <div class="solution" id="solution"></div>
+  </div>
+</section>
+
+<section class="section" id="steps">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">03</span><h2>注册清单</h2></div>
+    <p class="section-sub">还没开始的，按这四步走。点任意一步即可勾选，进度只存在你自己的浏览器里。</p>
+    <ul class="checklist" id="checklist">
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 1</span>准备邮箱</span>
+            <span class="step-desc">用你自己长期在用的邮箱注册，密码自己设、自己保管。不要用别人的邮箱，也不要把密码发给任何人——包括我们。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 2</span>走官方渠道注册</span>
+            <span class="step-desc">只在 Muse 官方网站和官方应用里注册。仿冒站很多，认准官方域名再输邮箱密码。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 3</span>绑卡验证，别慌</span>
+            <span class="step-desc">可能要求绑卡做身份检查，有一笔 <span class="hl">140 日元</span> 临时扣款（约合人民币 6 元多），<span class="hl">会退回原卡</span>。验证没通过就等审核，别反复绑卡重试。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 4</span>48 小时内兑换邀请码</span>
+            <span class="step-desc">加入后 <span class="hl">48 小时内</span>在「设置」里兑换邀请码，双方各得 10 亿 Muse 词元。过期兑不了，注册完先做这一步。</span>
+          </span>
+        </label>
+      </li>
+    </ul>
+    <div class="progress">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0 / 4 已完成</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="code">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">04</span><h2>邀请码</h2></div>
+    <p class="section-sub">实验室的邀请码，先到先得。用完会在 X 上更新下一轮。</p>
+    <div class="code-card">
+      <div class="code-status"><span class="dot"></span>当前状态：可用 · 还可使用 <span class="hl">3 次</span></div>
+      <div class="code-label">Invite Code</div>
+      <div class="code-value mono" id="codeValue">19PX6X</div>
+      <div class="code-meta">加入后 <span class="hl">48 小时内</span>在设置中兑换，双方各得 10 亿词元</div>
+      <div class="code-actions">
+        <button class="copy-btn" id="copyBtn" type="button">一键复制邀请码</button>
+        <button class="share-btn" id="shareBtn" type="button">复制分享文案</button>
+      </div>
+      <div class="share-preview"><span class="pv-label">分享文案预览</span><span id="shareText"></span></div>
+      <p class="code-note">领到了也帮别人一把：点「复制分享文案」，发到 X 或群里，让需要的人自己来领。提示次数已用完，说明这轮领完了，关注 X @bitcoins8888 等下一轮。</p>
     </div>
   </div>
 </section>
