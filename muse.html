@@ -100,6 +100,40 @@ a{color:inherit;text-decoration:none}
 .share-preview{margin:26px auto 0;max-width:560px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);padding:18px 20px;color:var(--text-3);font-size:13.5px;line-height:1.8;white-space:pre-line}
 .share-preview .pv-label{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;display:block;margin-bottom:8px}
 .code-note{margin:20px auto 0;color:var(--text-3);font-size:13.5px;max-width:540px}
+/* 邀请码集合 */
+.pool-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:start}
+.pool-col{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
+.pool-col .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.pool-col h3{font-size:19px;font-weight:660;margin:10px 0 10px}
+.pool-col p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
+.pool-col ol{margin:4px 0 16px 20px;color:var(--text-2);font-size:14.5px}
+.pool-col ol li{margin-bottom:7px}
+.pool-col .hl{color:var(--gold);font-weight:640}
+.pool-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 24px;font-size:14.5px;font-weight:640;cursor:pointer;font-family:inherit;transition:opacity .18s ease,border-color .18s ease,background .18s ease}
+.pool-btn-gold{background:var(--gold);color:#171307;border:1px solid var(--gold)}
+.pool-btn-gold:hover{opacity:.92}
+.pool-btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line-strong)}
+.pool-btn-ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+.code-list{display:grid;gap:12px;margin-bottom:16px}
+.code-item{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg-2);padding:18px 20px}
+.code-item-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.code-item-code{font-size:26px;font-weight:700;letter-spacing:.18em}
+.code-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);border-radius:999px;padding:4px 13px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.code-badge .dot{width:7px;height:7px;border-radius:50%;background:#8fae7c;flex:none}
+.code-item-meta{color:var(--text-3);font-size:13.5px;margin:10px 0 14px}
+.code-item-meta .hl{color:var(--gold);font-weight:640}
+.code-copy-btn{display:inline-flex;align-items:center;background:var(--gold);color:#171307;border:1px solid var(--gold);border-radius:999px;padding:9px 22px;font-size:14px;font-weight:660;cursor:pointer;font-family:inherit;transition:opacity .18s ease}
+.code-copy-btn:hover{opacity:.92}
+.code-copy-btn.copied{background:#8fae7c;border-color:#8fae7c}
+.code-item.is-used,.code-item.is-expired{opacity:.55}
+.code-item.is-used .code-item-code,.code-item.is-expired .code-item-code{text-decoration:line-through;color:var(--text-3)}
+.code-item.is-used .code-badge .dot,.code-item.is-expired .code-badge .dot{background:var(--text-3)}
+.code-item.is-used .code-copy-btn,.code-item.is-expired .code-copy-btn{background:transparent;color:var(--text-3);border-color:var(--line-strong);cursor:not-allowed}
+.pool-rules{margin-top:16px;border:1px solid var(--line-strong);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel);padding:18px 22px;color:var(--text-2);font-size:14.5px}
+.pool-rules strong{color:var(--text);font-weight:650}
+.pool-rules ul{margin:8px 0 0 20px}
+.pool-rules li{margin-bottom:6px}
+.pool-rules .hl{color:var(--gold);font-weight:640}
 /* 防骗拆解 */
 .scam-list{display:grid;gap:16px}
 .scam{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 30px}
@@ -141,6 +175,9 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
   .faq-q{padding:20px}
   .faq-a-in{padding:0 20px 20px}
   .chip{padding:9px 15px;font-size:14px}
+  .pool-grid{grid-template-columns:1fr}
+  .pool-col{padding:24px 20px}
+  .code-item-code{font-size:23px}
 }
 </style>
 </head>
@@ -153,6 +190,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       <a href="index.html">首页</a>
       <a href="#fix">卡点排查</a>
       <a href="#code">邀请码</a>
+      <a href="#pool">邀请码集合</a>
       <a href="#scam">防骗拆解</a>
       <a href="#faq">常见问题</a>
     </div>
@@ -260,9 +298,58 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
   </div>
 </section>
 
+<section class="section" id="pool">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">04</span><h2>邀请码集合</h2></div>
+    <p class="section-sub">有码的人供码，需要的人领码。供需分开，解决邀请码闭塞：不用到处求，也不用买。</p>
+    <div class="pool-grid">
+      <div class="pool-col">
+        <div class="pool-tag">供方 · 我有邀请码</div>
+        <h3>有闲置邀请码？供出来</h3>
+        <p>你的邀请码没用完，放着也是过期。供到这里，需要的人直接领，你也能拿到邀请奖励。</p>
+        <ol>
+          <li>私信 X <span class="hl">@bitcoins8888</span>，只发邀请码本身和剩余次数。</li>
+          <li>我们核实格式与状态后，<span class="hl">上架到右侧清单</span>，标注更新时间。</li>
+          <li>用完或过期后及时下架，不让领码的人白跑。</li>
+        </ol>
+        <a class="pool-btn pool-btn-gold" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">去 X 私信提交邀请码</a>
+        <p style="margin-top:14px;color:var(--text-3);font-size:13.5px">只发邀请码本身。不要发邮箱、密码、验证码，我们也不会要。</p>
+      </div>
+      <div class="pool-col">
+        <div class="pool-tag">需方 · 我需要邀请码</div>
+        <h3>可用邀请码清单</h3>
+        <p>挑状态为「可用」的直接复制，加入后 <span class="hl">48 小时内</span>在设置中兑换，双方各得 10 亿词元。</p>
+        <div class="code-list" id="codeList">
+          <div class="code-item">
+            <div class="code-item-top">
+              <span class="code-item-code mono">19PX6X</span>
+              <span class="code-badge"><span class="dot"></span>可用</span>
+            </div>
+            <p class="code-item-meta">还可使用 <span class="hl">3 次</span> · 更新于 2026-12-29 · 来源：掘金AI实验室</p>
+            <button class="code-copy-btn" type="button" data-copy="19PX6X">一键复制</button>
+          </div>
+          <!-- 新增邀请码复制上面一整块 .code-item，改码/次数/日期即可；
+               用完加 class="code-item is-used"、过期加 is-expired，徽章文字改「已用完/已过期」，按钮加 disabled -->
+        </div>
+        <a class="pool-btn pool-btn-ghost" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">清单没码了？去 X 求码</a>
+        <p style="margin-top:14px;color:var(--text-3);font-size:13.5px">领到后回来 X 说一声用完了没有，帮下一个人省时间。</p>
+      </div>
+    </div>
+    <div class="pool-rules">
+      <strong>集合规则（先说清）：</strong>
+      <ul>
+        <li>这里<span class="hl">只展示邀请码本身</span>，不收邮箱、密码、验证码，不代注册、不卖账号。</li>
+        <li>邀请码由供方自愿提供、免费领取；<span class="hl">用完或过期及时下架</span>，状态以清单标注为准，领前看更新时间。</li>
+        <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
+        <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="scam">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">04</span><h2>防骗拆解</h2></div>
+    <div class="section-head"><span class="section-num">05</span><h2>防骗拆解</h2></div>
     <p class="section-sub">别人吹羊毛，我们验羊毛。这三种生意都在 X 上公开卖，先看清再决定。</p>
     <div class="scam-list">
       <div class="scam">
@@ -289,7 +376,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 
 <section class="section" id="faq">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">05</span><h2>常见问题</h2></div>
+    <div class="section-head"><span class="section-num">06</span><h2>常见问题</h2></div>
     <p class="section-sub">问得最多的几个，点开看答案。</p>
     <div class="faq" id="faqList">
       <div class="faq-item">
@@ -458,6 +545,16 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     copyText(shareCopy,
       function(){ flashBtn(shareBtn, '文案已复制，去发吧', '复制分享文案'); },
       function(){ shareBtn.textContent = '复制失败，请长按上方文案手动复制'; });
+  });
+
+  /* ---------- 邀请码清单复制 ---------- */
+  document.querySelectorAll('#codeList .code-copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(btn.disabled) return;
+      copyText(btn.getAttribute('data-copy'),
+        function(){ flashBtn(btn, '已复制，去兑换吧', '一键复制'); },
+        function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
+    });
   });
 
   /* ---------- FAQ 折叠 ---------- */
