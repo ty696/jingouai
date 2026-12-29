@@ -751,7 +751,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       if(!box || !track || !data || !data.ok || !Array.isArray(data.recent) || !data.recent.length) return;
       var items = data.recent.map(function(it){
         return '<span class="rt-item"><b>' + esc(it.user || '一位朋友') + '</b> ' + esc(relTime(it.created_at))
-          + ' 领走了尾号 <span class="hl">' + esc(it.code_tail || '') + '</span> 的邀请码</span>';
+          + ' 已兑换成功，尾号 <span class="hl">' + esc(it.code_tail || '') + '</span> 的邀请码</span>';
       }).join('');
       track.innerHTML = items + items; /* 两份拼接无缝横滚 */
       box.hidden = false;
