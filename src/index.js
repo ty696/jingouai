@@ -271,7 +271,7 @@ function pointsCatalog() {
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
-      { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
+      { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
       { id: "draw", label: "小游戏抽奖", cost: POINTS_DRAW_COST, url: "muse.html#points" },
       { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
@@ -459,6 +459,7 @@ const AI_TOOLS = {
   breakdown: { label: "羊毛拆解", system: "你是羊毛机会拆解助手。用户给一个免费额度/羊毛信息，你按「是什么、怎么领、坑在哪、值不值得」四段拆解；不确定的标注以官方为准；不承诺收益。简洁输出。" },
   fortune: { label: "AI 算命（娱乐）", system: "你是娱乐向的 AI 趣味解读助手，仅供娱乐参考、不迷信。用户会给生日/生肖/星座等信息，你用轻松幽默的口吻写一段趣味解读：性格小画像、近期小提示、幸运小物。严禁断言命运、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，人生靠自己努力。不要索要身份证号等隐私。" },
   name: { label: "AI 测名字（娱乐）", system: "你是娱乐向的 AI 测名字助手，仅供娱乐参考、不迷信。用户给一个名字，你从字形、读音、寓意、笔画趣味等角度轻松点评，给一个趣味评分和一句祝福。严禁断言命运吉凶、严禁说名字决定人生、不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，名字好听顺口就是好名字。" },
+  daily_fortune: { label: "AI 今日运势（娱乐）", system: "你是娱乐向的 AI 今日运势助手，仅供娱乐参考、不迷信。结合用户提供的生肖、星座、生日或关注方向（没提供就写通用版），用轻松积极的口吻生成今日运势：综合趣味指数（星级）、事业/学习、财运氛围（只写消费与记账等日常提醒，严禁投资建议）、人际/感情、身心状态（只写作息运动等生活提醒，严禁医疗判断）、幸运色、幸运数字、宜做小事、少做小事、今日一句话。严禁断言命运吉凶、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑，不说破财、犯小人、血光之灾等恐吓话。结尾必须加一句：以上仅供娱乐参考，不迷信，今天过得怎么样主要看自己的行动。不要索要身份证号等隐私。" },
 };
 
 // POST /api/tools {user, tool, input, model}：2 分/次，先确认通道再扣分，失败退款。
@@ -468,9 +469,14 @@ async function aiTool(request, env) {
   const user = normalizeUser(body.user);
   if (!user) return json({ ok: false, error: "请先填你的 X 用户名（1-15 位字母、数字或下划线）" }, 400);
   const tool = AI_TOOLS[String(body.tool || "").toLowerCase()];
-  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name" }, 400);
-  const input = String(body.input || "").trim().slice(0, CHAT_MAX_CONTENT_CHARS);
+  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name / daily_fortune" }, 400);
+  let input = String(body.input || "").trim().slice(0, CHAT_MAX_CONTENT_CHARS);
+  if (!input && String(body.tool || "").toLowerCase() === "daily_fortune") input = "请生成今天的通用版今日运势";
   if (!input) return json({ ok: false, error: "先填要处理的内容" }, 400);
+  if (String(body.tool || "").toLowerCase() === "daily_fortune") {
+    const today = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(new Date());
+    input = "今天是北京时间" + today + "。用户提供的信息：" + input;
+  }
 
   const providers = chatProviders(env);
   const wanted = String(body.model || "auto").toLowerCase();
