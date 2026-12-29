@@ -12,3 +12,9 @@ CREATE TABLE IF NOT EXISTS arena_votes (username TEXT NOT NULL, display_name TEX
 CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice);
 CREATE TABLE IF NOT EXISTS referrals (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE INDEX IF NOT EXISTS idx_referrals_inviter_day ON referrals(inviter, day);
+CREATE TABLE IF NOT EXISTS point_lots (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, remaining INTEGER NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_point_lots_user_exp ON point_lots(username, expires_at, id);
+CREATE TABLE IF NOT EXISTS user_items (username TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (username, item));
+CREATE TABLE IF NOT EXISTS item_effects (username TEXT NOT NULL, item TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (username, item, day));
+CREATE TABLE IF NOT EXISTS draw_state (username TEXT PRIMARY KEY, total_draws INTEGER NOT NULL DEFAULT 0, since_prize INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS flywheel_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);

@@ -459,6 +459,8 @@ footer{padding:44px 0 56px}
         <span class="points-rule"><b>限时任务</b>7-9 / 12-14 / 20-22 点，过期不补</span>
         <span class="points-rule"><b>邀请双得</b>你 +10，好友额外 +5</span>
         <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
+        <span class="points-rule"><b>新手3天</b>关注+10当天能兑现，签满3天再奖+5</span>
+        <span class="points-rule"><b>90天过期</b>先到期先花，过期前7天提醒</span>
       </div>
       <div class="points-grid">
         <div>
@@ -558,9 +560,38 @@ footer{padding:44px 0 56px}
           <a class="pool-btn pool-btn-gold" href="model.html#tools">去用工具箱</a>
         </div>
         <div class="points-use">
-          <h4>小游戏抽奖 · <b>5 分/次</b></h4>
-          <p>奖池返还 2 / 5 / 10 / 30 积分，图个乐，期望返还低于成本。</p>
+          <h4>小游戏抽奖 · <b>5 分/次 · 10抽保底</b></h4>
+          <p>概率公示：0分 50% / 2分 25% / 5分 15% / 10分 8% / 30分 2%，期望返还 2.65 分。保底：连续 9 次没中 5 分以上，第 10 次必中 5 分以上。</p>
+          <p id="drawPityText">填用户名后显示你的保底进度。</p>
           <button class="pool-btn pool-btn-gold" type="button" id="drawBtn">抽一次 · 5 分</button>
+        </div>
+        <div class="points-use">
+          <h4>补签卡 · <b>8 分/张</b></h4>
+          <p>漏签一天连签清零太亏。补签卡补上近 7 天内漏签的一天，保住连签（补签当天不发签到分）。</p>
+          <p id="makeupText">你有 0 张补签卡。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="pool-btn pool-btn-gold" type="button" id="buyMakeupBtn">买补签卡 · 8 分</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="useMakeupBtn">用补签卡</button>
+          </div>
+        </div>
+        <div class="points-use">
+          <h4>签到翻倍卡 · <b>6 分/张</b></h4>
+          <p>使用后下一次签到总奖励翻倍（基础+连签+里程碑一起翻）。今天已签则明天生效。</p>
+          <p id="doubleText">你有 0 张翻倍卡。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="pool-btn pool-btn-gold" type="button" id="buyDoubleBtn">买翻倍卡 · 6 分</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="useDoubleBtn">用翻倍卡</button>
+          </div>
+        </div>
+        <div class="points-use">
+          <h4>新手 3 天兑现 · <b>签满奖 +5</b></h4>
+          <p>关注 +10 当天就能聊模型（1分）或抽奖（5分），先兑现一次相信积分有用；再签满 3 天奖 +5 分，正好够抽一次奖。</p>
+          <p id="newcomerText">填用户名后显示新手进度（签到 0/3 天）。</p>
+        </div>
+        <div class="points-use">
+          <h4>积分 90 天过期 · <b>别囤着</b></h4>
+          <p>积分自到账起 90 天过期，先到期先花。过期前 7 天会在这里提醒你，赶紧花掉别浪费。</p>
+          <p id="expiryText">填用户名后显示你的积分到期情况。</p>
         </div>
         <div class="points-use">
           <h4>实测报告 · <b>50 分兑换</b></h4>
@@ -568,7 +599,7 @@ footer{padding:44px 0 56px}
           <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记兑换</button>
         </div>
       </div>
-      <p class="points-note">如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      <p class="points-note">积分规则：积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天过期，先到期先花，过期前 7 天站内提醒。抽奖概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
     </div>
   </div>
 </section>
@@ -1224,7 +1255,30 @@ function validPointsUser(){
   }
   var drawBtn = document.getElementById('drawBtn');
   if(drawBtn) drawBtn.addEventListener('click', function(){
-    spendAction('/api/game/draw', drawBtn, function(d){ return '抽奖结果：' + d.prize + '。花了 ' + d.points_spent + ' 分。'; });
+    spendAction('/api/game/draw', drawBtn, function(d){ loadEngagement(); return '抽奖结果：' + d.prize + '。花了 ' + d.points_spent + ' 分。' + (d.pity_triggered ? '保底触发！' : '') + (d.draw_pity ? '离保底还差 ' + d.draw_pity.draws_to_pity + ' 抽。' : ''); });
+  });
+  function itemAction(path, item, btn){
+    var u = validPointsUser(); if(!u) return;
+    pointsMsg.className = 'pool-msg'; btn.disabled = true;
+    fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, item:item})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u); pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = res.data.note || (res.data.label + '已到账，花了 ' + res.data.points_spent + ' 分。');
+          showBalance(res.data.points); loadBoard(); loadEngagement();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '操作失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，先查积分再重试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  [['buyMakeupBtn','/api/items/buy','makeup_card'],['useMakeupBtn','/api/items/use','makeup_card'],['buyDoubleBtn','/api/items/buy','double_card'],['useDoubleBtn','/api/items/use','double_card']].forEach(function(cfg){
+    var btn = document.getElementById(cfg[0]);
+    if(btn) btn.addEventListener('click', function(){ itemAction(cfg[1], cfg[2], btn); });
   });
   var reportBtn = document.getElementById('reportBtn');
   if(reportBtn) reportBtn.addEventListener('click', function(){
@@ -1318,6 +1372,12 @@ function validPointsUser(){
       var linkEl = document.getElementById('inviteLink'), statsEl = document.getElementById('inviteStats'), shareBtn2 = document.getElementById('inviteShareBtn');
       if(linkEl && mine.invite) linkEl.textContent = mine.invite.link;
       if(statsEl && mine.invite) statsEl.textContent = '你已成功邀请 ' + mine.invite.total + ' 位朋友，今天 ' + mine.invite.today + ' / ' + mine.invite.daily_cap + ' 位。';
+      var mk = document.getElementById('makeupText'), db = document.getElementById('doubleText'), nc = document.getElementById('newcomerText'), ex = document.getElementById('expiryText'), dp = document.getElementById('drawPityText');
+      if(mk && mine.items) mk.textContent = '你有 ' + mine.items.makeup_card + ' 张补签卡。漏签了点「用补签卡」补近7天最近漏签日。';
+      if(db && mine.items) db.textContent = '你有 ' + mine.items.double_card + ' 张翻倍卡。' + (mine.items.double_active_day ? '已激活：' + mine.items.double_active_day + ' 签到翻倍。' : '用一张，下一次签到翻倍。');
+      if(nc && mine.newcomer) nc.textContent = mine.newcomer.claimed ? '新手奖励已领：签满3天 +5 分到账，够抽一次奖。' : '新手进度：签到 ' + mine.newcomer.checkin_days + '/' + mine.newcomer.target + ' 天，签满奖 +' + mine.newcomer.bonus + ' 分，正好够抽一次奖。';
+      if(ex && mine.expiry) ex.textContent = mine.expiry.expiring_soon > 0 ? '提醒：你有 ' + mine.expiry.expiring_soon + ' 分将在7天内过期（' + String(mine.expiry.expiring_soon_at || '').slice(0,10) + '），先花掉别浪费！' : (mine.expiry.next_expiry_at ? '最近一批积分 ' + String(mine.expiry.next_expiry_at).slice(0,10) + ' 过期，90天内花掉就行。' : '暂时没有要过期的积分。');
+      if(dp && mine.draw_pity) dp.textContent = '你的保底进度：已连续 ' + mine.draw_pity.since_prize + ' 抽没中5分以上，离保底还差 ' + mine.draw_pity.draws_to_pity + ' 抽（累计抽了 ' + mine.draw_pity.total_draws + ' 次）。';
       if(shareBtn2 && mine.invite){
         shareBtn2.href = 'https://x.com/intent/post?text=' + encodeURIComponent('关注领积分，积分能聊模型、领邀请码、抽奖，用我的链接你还额外 +5 分：' + mine.invite.link);
       }

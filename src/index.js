@@ -35,6 +35,16 @@ const POINTS_ARENA_VOTE = 2;
 // 参与心理设计（X 用户）：连签损失厌恶、限时稀缺、周榜竞争、徽章成就、邀请双得。
 const STREAK_MILESTONES = { 3: 5, 7: 15, 14: 30, 30: 80 };
 const POINTS_INVITE_INVITER = 10;
+// 积分飞轮：补签/翻倍回收池、90天过期、抽奖保底、新手3天兑现。
+const POINTS_EXPIRE_DAYS = 90;
+const POINTS_EXPIRY_WARN_DAYS = 7;
+const ITEM_DEFS = {
+  makeup_card: { label: "补签卡", cost: 8, desc: "补上近7天内漏签的一天，保住连签（补签当天不发签到分）" },
+  double_card: { label: "签到翻倍卡", cost: 6, desc: "使用后下一次签到总奖励翻倍（今天已签则明日生效）" },
+};
+const DRAW_PITY_EVERY = 10; // 连续9次未中>=5分，第10次必中>=5分
+const NEWCOMER_CHECKIN_TARGET = 3;
+const NEWCOMER_BONUS = 5; // 签满3天奖5分，正好够抽一次奖，完成首次兑现
 const POINTS_INVITE_INVITEE = 5;
 const INVITE_DAILY_CAP = 5;
 const FLASH_WINDOWS = [
@@ -115,7 +125,19 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_referrals_inviter_day ON referrals(inviter, day)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS point_lots (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, remaining INTEGER NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_point_lots_user_exp ON point_lots(username, expires_at, id)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS user_items (username TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (username, item))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS item_effects (username TEXT NOT NULL, item TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (username, item, day))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS draw_state (username TEXT PRIMARY KEY, total_draws INTEGER NOT NULL DEFAULT 0, since_prize INTEGER NOT NULL DEFAULT 0)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS flywheel_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"),
   ]);
+  // 存量积分一次性建批次：从升级日起算90天，不追溯扣旧分。
+  const meta = await env.DB.prepare("SELECT value FROM flywheel_meta WHERE key = 'lots_backfilled'").first();
+  if (!meta) {
+    await env.DB.prepare("INSERT INTO point_lots (username, remaining, expires_at) SELECT username, points, datetime('now', '+' || ? || ' days') FROM points WHERE points > 0").bind(POINTS_EXPIRE_DAYS).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO flywheel_meta (key, value) VALUES ('lots_backfilled', datetime('now'))").run();
+  }
 }
 function normalizeUser(raw) {
   const display = String(raw || "").trim().replace(/^@+/, "");
@@ -131,9 +153,41 @@ async function checkClaimRateLimit(db, ip) {
   return true;
 }
 // 给用户加分（供码 +5 等）；用户不存在则建行。返回最新积分。
+async function addLot(env, username, amount) {
+  if (amount > 0) await env.DB.prepare("INSERT INTO point_lots (username, remaining, expires_at) VALUES (?, ?, datetime('now', '+' || ? || ' days'))").bind(username, amount, POINTS_EXPIRE_DAYS).run();
+}
+async function consumeLots(env, username, amount) {
+  let left = amount;
+  const { results } = await env.DB.prepare("SELECT id, remaining FROM point_lots WHERE username = ? AND remaining > 0 ORDER BY expires_at ASC, id ASC").bind(username).all();
+  for (const lot of results) {
+    if (left <= 0) break;
+    const take = Math.min(lot.remaining, left);
+    await env.DB.prepare("UPDATE point_lots SET remaining = remaining - ? WHERE id = ?").bind(take, lot.id).run();
+    left -= take;
+  }
+}
+// 90天过期清扫：过期批次扣余额并记流水；返回本次过期分数。
+async function expirePoints(env, username) {
+  const row = await env.DB.prepare("SELECT COALESCE(SUM(remaining),0) AS n FROM point_lots WHERE username = ? AND remaining > 0 AND expires_at <= datetime('now')").bind(username).first();
+  const expired = row ? row.n : 0;
+  if (expired > 0) {
+    await env.DB.prepare("UPDATE point_lots SET remaining = 0 WHERE username = ? AND expires_at <= datetime('now')").bind(username).run();
+    await env.DB.prepare("UPDATE points SET points = MAX(points - ?, 0), updated_at = datetime('now') WHERE username = ?").bind(expired, username).run();
+    await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, 'points_expired')").bind(username, -expired).run();
+  }
+  return expired;
+}
+async function expiryInfo(env, username) {
+  await expirePoints(env, username);
+  const soon = await env.DB.prepare("SELECT COALESCE(SUM(remaining),0) AS n, MIN(expires_at) AS first_at FROM point_lots WHERE username = ? AND remaining > 0 AND expires_at <= datetime('now', '+' || ? || ' days')").bind(username, POINTS_EXPIRY_WARN_DAYS).first();
+  const next = await env.DB.prepare("SELECT MIN(expires_at) AS first_at FROM point_lots WHERE username = ? AND remaining > 0").bind(username).first();
+  return { expire_days: POINTS_EXPIRE_DAYS, warn_days: POINTS_EXPIRY_WARN_DAYS, expiring_soon: soon ? soon.n : 0, expiring_soon_at: soon && soon.n > 0 ? soon.first_at : null, next_expiry_at: next ? next.first_at : null };
+}
 async function addPoints(env, user, delta, reason) {
+  await expirePoints(env, user.username);
   await env.DB.prepare("INSERT INTO points (username, display_name, points) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET points = points + ?, updated_at = datetime('now')")
     .bind(user.username, user.display, delta, delta).run();
+  await addLot(env, user.username, delta);
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, ?)").bind(user.username, delta, reason).run();
   const row = await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(user.username).first();
   return row ? row.points : delta;
@@ -145,14 +199,17 @@ function beijingDay() {
 }
 // 原子扣分：余额够才扣并记流水，返回 true；不够返回 false（不扣）。
 async function spendPoints(env, user, cost, reason) {
+  await expirePoints(env, user.username);
   const upd = await env.DB.prepare("UPDATE points SET points = points - ?, updated_at = datetime('now') WHERE username = ? AND points >= ?")
     .bind(cost, user.username, cost).run();
   if (!upd.meta || upd.meta.changes === 0) return false;
+  await consumeLots(env, user.username, cost);
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, ?)").bind(user.username, -cost, reason).run();
   return true;
 }
 async function refundPoints(env, user, cost, reason) {
   await env.DB.prepare("UPDATE points SET points = points + ?, updated_at = datetime('now') WHERE username = ?").bind(cost, user.username).run();
+  await addLot(env, user.username, cost);
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, ?)").bind(user.username, cost, reason).run();
 }
 async function currentPoints(env, username) {
@@ -208,6 +265,7 @@ async function useCode(request, env) {
       .bind(POINTS_USE_COST, taker.username, POINTS_USE_COST).run();
     if (upd.meta && upd.meta.changes > 0) {
       points_deducted = POINTS_USE_COST;
+      await consumeLots(env, taker.username, POINTS_USE_COST);
       await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, 'use_code')").bind(taker.username, -POINTS_USE_COST).run();
     }
     const prow = await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(taker.username).first();
@@ -323,7 +381,14 @@ async function engagement(url, env) {
     const st = streakFrom(days, today);
     const badgeData = await userBadges(env, user, st.streak);
     const inviteToday = await env.DB.prepare("SELECT COUNT(*) AS n FROM referrals WHERE inviter = ? AND day = ?").bind(user.username, today).first();
+    const inv = await itemInventory(env, user.username);
+    const expiry = await expiryInfo(env, user.username);
+    const newcomerClaimed = await env.DB.prepare("SELECT COUNT(*) AS n FROM point_events WHERE username = ? AND reason = 'newcomer_bonus'").bind(user.username).first();
+    const drawRow = await env.DB.prepare("SELECT total_draws, since_prize FROM draw_state WHERE username = ?").bind(user.username).first();
     mine = {
+      items: inv, expiry,
+      newcomer: { checkin_days: Math.min(badgeData.stats.checkin_total, NEWCOMER_CHECKIN_TARGET), target: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, claimed: !!(newcomerClaimed && newcomerClaimed.n > 0), note: "签满3天奖5分，正好够抽一次奖；关注+10当天就能聊模型/抽奖，先兑现一次" },
+      draw_pity: { total_draws: drawRow ? drawRow.total_draws : 0, since_prize: drawRow ? drawRow.since_prize : 0, pity_every: DRAW_PITY_EVERY, draws_to_pity: DRAW_PITY_EVERY - (drawRow ? drawRow.since_prize : 0) },
       streak: st.streak, checked_today: st.checked_today, at_risk: st.at_risk,
       next_milestone: nextMilestone(st.streak),
       badges: badgeData.badges, stats: badgeData.stats,
@@ -331,7 +396,7 @@ async function engagement(url, env) {
     };
   }
   return json({ ok: true, day: today, flash: { ...flash, done: flashDone }, weekly, mine,
-    rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位" } });
+    rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零；补签卡8分补近7天漏签，翻倍卡6分下次签到翻倍", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位", expiry: "积分自到账起90天过期，先到期先花，过期前7天在这里提醒；积分仅限站内使用，不可提现、不可兑换人民币、不可转让", draw: "抽奖5分/次，概率公示：0分50%、2分25%、5分15%、10分8%、30分2%；连续9次未中5分以上，第10次保底必中5分以上" } });
 }
 // POST /api/flash/claim {user}：限时窗口内申报，过期不能补。
 async function flashClaim(request, env) {
@@ -369,6 +434,7 @@ async function claimPoints(request, env) {
     await env.DB.prepare("INSERT INTO points (username, display_name, points, claimed_follow) VALUES (?, ?, ?, 1)")
       .bind(user.username, user.display, POINTS_FOLLOW_CLAIM).run();
   }
+  await addLot(env, user.username, POINTS_FOLLOW_CLAIM);
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, 'follow_claim')").bind(user.username, POINTS_FOLLOW_CLAIM).run();
   // 邀请双得：好友用邀请链接首次领分，邀请人 +10、被邀请人额外 +5；自邀无效、每人每天最多带 5 位。
   let inviteBonus = 0, inviterName = null;
@@ -402,8 +468,10 @@ async function getPoints(url, env) {
   const { results: acts } = await env.DB.prepare("SELECT action FROM daily_actions WHERE username = ? AND day = ?").bind(user.username, day).all();
   const happy = await env.DB.prepare("SELECT score FROM happiness_checkins WHERE username = ? AND day = ?").bind(user.username, day).first();
   const daily = { like: acts.some((a) => a.action === "like"), share: acts.some((a) => a.action === "share"), checkin: acts.some((a) => a.action === "checkin"), happiness: !!happy, happiness_score: happy ? happy.score : null, day };
-  if (!row) return json({ ok: true, user: user.display, points: 0, claimed_follow: false, exists: false, daily });
-  return json({ ok: true, user: row.display_name, points: row.points, claimed_follow: !!row.claimed_follow, exists: true, daily });
+  const expiry = await expiryInfo(env, user.username);
+  const fresh = row ? await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(user.username).first() : null;
+  if (!row) return json({ ok: true, user: user.display, points: 0, claimed_follow: false, exists: false, daily, expiry });
+  return json({ ok: true, user: row.display_name, points: fresh ? fresh.points : row.points, claimed_follow: !!row.claimed_follow, exists: true, daily, expiry });
 }
 async function pointsBoard(env) {
   const { results } = await env.DB.prepare("SELECT display_name AS user, points FROM points ORDER BY points DESC, updated_at ASC LIMIT 20").all();
@@ -431,7 +499,7 @@ async function dailyAction(request, env) {
     return json({ ok: false, error: "今天已经完成「" + doneLabel + "」了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
   }
   let points = await addPoints(env, user, reward, "daily_" + action);
-  let streak = null, streakBonus = 0, milestoneBonus = 0;
+  let streak = null, streakBonus = 0, milestoneBonus = 0, doubleBonus = 0, newcomerBonus = 0;
   if (action === "checkin") {
     const days = await checkinDays(env, user.username);
     streak = streakFrom(days, day).streak;
@@ -439,8 +507,20 @@ async function dailyAction(request, env) {
     milestoneBonus = STREAK_MILESTONES[streak] || 0;
     if (streakBonus > 0) points = await addPoints(env, user, streakBonus, "streak_bonus");
     if (milestoneBonus > 0) points = await addPoints(env, user, milestoneBonus, "streak_milestone_" + streak);
+    const eff = await env.DB.prepare("SELECT day FROM item_effects WHERE username = ? AND item = 'double_card' AND day = ?").bind(user.username, day).first();
+    if (eff) {
+      doubleBonus = reward + streakBonus + milestoneBonus;
+      await env.DB.prepare("DELETE FROM item_effects WHERE username = ? AND item = 'double_card' AND day = ?").bind(user.username, day).run();
+      points = await addPoints(env, user, doubleBonus, "double_card_bonus");
+    }
+    const totalRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_actions WHERE username = ? AND action = 'checkin'").bind(user.username).first();
+    const claimedRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM point_events WHERE username = ? AND reason = 'newcomer_bonus'").bind(user.username).first();
+    if (totalRow && totalRow.n >= NEWCOMER_CHECKIN_TARGET && (!claimedRow || claimedRow.n === 0)) {
+      newcomerBonus = NEWCOMER_BONUS;
+      points = await addPoints(env, user, newcomerBonus, "newcomer_bonus");
+    }
   }
-  return json({ ok: true, user: user.display, action, day, points_added: reward + streakBonus + milestoneBonus, base_points: reward, streak, streak_bonus: streakBonus, milestone_bonus: milestoneBonus, next_milestone: streak ? nextMilestone(streak) : null, points, note: action === "checkin" ? "连签 " + streak + " 天，明天别断，断了从头算。" : "任务为自觉申报，未自动验证" });
+  return json({ ok: true, user: user.display, action, day, points_added: reward + streakBonus + milestoneBonus + doubleBonus + newcomerBonus, base_points: reward, streak, streak_bonus: streakBonus, milestone_bonus: milestoneBonus, double_bonus: doubleBonus, newcomer_bonus: newcomerBonus, next_milestone: streak ? nextMilestone(streak) : null, points, note: action === "checkin" ? "连签 " + streak + " 天，明天别断，断了从头算。" + (doubleBonus ? "翻倍卡生效，额外 +" + doubleBonus + " 分。" : "") + (newcomerBonus ? "新手签满3天奖 +" + newcomerBonus + " 分，正好够抽一次奖，去兑现吧。" : "") : "任务为自觉申报，未自动验证" });
 }
 
 // POST /api/happiness {user, score:1-5}：快乐指数心情打卡 +2 分，北京时间每天一次。
@@ -502,8 +582,13 @@ function pointsCatalog() {
       { id: "draw", label: "小游戏抽奖", cost: POINTS_DRAW_COST, url: "muse.html#points" },
       { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
+      { id: "makeup_card", label: "补签卡（补近7天漏签保连签）", cost: ITEM_DEFS.makeup_card.cost, url: "muse.html#points" },
+      { id: "double_card", label: "签到翻倍卡（下次签到总奖励翻倍）", cost: ITEM_DEFS.double_card.cost, url: "muse.html#points" },
     ],
-    note: "积分只在本站流转，不能换钱、不能转让；点赞/分享/关注为自觉申报，无法自动验证；签到与快乐打卡每天各一次（北京时间）。",
+    draw: { cost: POINTS_DRAW_COST, prizes: DRAW_PRIZES.map((x) => ({ points: x.points, label: x.label, probability: x.weight + "%" })), pity: "连续9次未中5分以上，第10次保底必中5分以上（5/10/30分按原权重比例）", expected_return: 2.65 },
+    expiry: { days: POINTS_EXPIRE_DAYS, warn_days: POINTS_EXPIRY_WARN_DAYS, rule: "积分自到账起90天过期，先到期先花，过期前7天站内提醒" },
+    newcomer: { target_checkins: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, rule: "关注+10当天即可聊模型/抽奖先兑现一次；签满3天再奖5分，正好够抽一次奖" },
+    note: "积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起90天过期。点赞/分享/关注为自觉申报，无法自动验证；签到与快乐打卡每天各一次（北京时间）。",
   });
 }
 
@@ -518,13 +603,19 @@ async function gameDraw(request, env) {
   if (!(await spendPoints(env, user, POINTS_DRAW_COST, "game_draw"))) {
     return json({ ok: false, error: "积分不足，抽奖要 " + POINTS_DRAW_COST + " 分。关注 +10、分享 +10、供码 +5，先去攒分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
   }
-  const totalWeight = DRAW_PRIZES.reduce((sum, p) => sum + p.weight, 0);
+  const stateRow = await env.DB.prepare("SELECT total_draws, since_prize FROM draw_state WHERE username = ?").bind(user.username).first();
+  const sincePrize = stateRow ? stateRow.since_prize : 0;
+  const pity = sincePrize >= DRAW_PITY_EVERY - 1;
+  const pool = pity ? DRAW_PRIZES.filter((x) => x.points >= 5) : DRAW_PRIZES;
+  const totalWeight = pool.reduce((sum, p) => sum + p.weight, 0);
   let roll = Math.random() * totalWeight;
-  let prize = DRAW_PRIZES[0];
-  for (const p of DRAW_PRIZES) { roll -= p.weight; if (roll < 0) { prize = p; break; } }
+  let prize = pool[0];
+  for (const p of pool) { roll -= p.weight; if (roll < 0) { prize = p; break; } }
+  const newSince = prize.points >= 5 ? 0 : sincePrize + 1;
+  await env.DB.prepare("INSERT INTO draw_state (username, total_draws, since_prize) VALUES (?, 1, ?) ON CONFLICT(username) DO UPDATE SET total_draws = total_draws + 1, since_prize = ?").bind(user.username, newSince, newSince).run();
   let points = await currentPoints(env, user.username);
   if (prize.points > 0) points = await addPoints(env, user, prize.points, "game_prize");
-  return json({ ok: true, prize: prize.label, prize_points: prize.points, points_spent: POINTS_DRAW_COST, points });
+  return json({ ok: true, prize: prize.label, prize_points: prize.points, points_spent: POINTS_DRAW_COST, points, pity_triggered: pity, draw_pity: { since_prize: newSince, pity_every: DRAW_PITY_EVERY, draws_to_pity: DRAW_PITY_EVERY - newSince }, probabilities: "0分50% / 2分25% / 5分15% / 10分8% / 30分2%；连续9次未中5分以上，第10次保底必中5分以上" });
 }
 
 // POST /api/report/redeem {user}：实测报告兑换 50 分（占位登记，报告上线后凭记录发放）。
@@ -540,6 +631,69 @@ async function reportRedeem(request, env) {
   }
   const ins = await env.DB.prepare("INSERT INTO report_redemptions (username, display_name, cost) VALUES (?, ?, ?)").bind(user.username, user.display, POINTS_REPORT_COST).run();
   return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, status: "pending", points_spent: POINTS_REPORT_COST, points: await currentPoints(env, user.username), note: "实测报告筹备中，已登记你的兑换，报告上线后凭此记录发放。" });
+}
+
+// ---------- 积分飞轮道具：补签卡 / 翻倍卡 ----------
+async function itemInventory(env, username) {
+  const { results } = await env.DB.prepare("SELECT item, qty FROM user_items WHERE username = ?").bind(username).all();
+  const inv = { makeup_card: 0, double_card: 0 };
+  for (const r of results) if (r.item in inv) inv[r.item] = r.qty;
+  const eff = await env.DB.prepare("SELECT day FROM item_effects WHERE username = ? AND item = 'double_card' AND day >= ? ORDER BY day ASC LIMIT 1").bind(username, beijingDay()).first();
+  return { ...inv, double_active_day: eff ? eff.day : null, defs: ITEM_DEFS };
+}
+// POST /api/items/buy {user, item}：花积分买道具，进回收池。
+async function itemBuy(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const def = ITEM_DEFS[body.item];
+  if (!def) return json({ ok: false, error: "道具不存在" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  if (!(await spendPoints(env, user, def.cost, "buy_" + body.item))) {
+    return json({ ok: false, error: "积分不足，" + def.label + "要 " + def.cost + " 分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  await env.DB.prepare("INSERT INTO user_items (username, item, qty) VALUES (?, ?, 1) ON CONFLICT(username, item) DO UPDATE SET qty = qty + 1").bind(user.username, body.item).run();
+  return json({ ok: true, item: body.item, label: def.label, points_spent: def.cost, points: await currentPoints(env, user.username), items: await itemInventory(env, user.username) });
+}
+// POST /api/items/use {user, item}：补签卡补近7天最近漏签日；翻倍卡激活下一次签到。
+async function itemUse(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const def = ITEM_DEFS[body.item];
+  if (!def) return json({ ok: false, error: "道具不存在" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  const today = beijingDay();
+  let detail = {};
+  if (body.item === "makeup_card") {
+    const days = await checkinDays(env, user.username);
+    let target = null;
+    for (let i = 1; i <= 7; i++) { const d = dayOffset(today, -i); if (!days.has(d)) { target = d; break; } }
+    if (!target) return json({ ok: false, error: "近7天没有漏签，补签卡先留着。", code: "no_missed_day", items: await itemInventory(env, user.username) }, 409);
+    detail = { makeup_day: target };
+  } else {
+    const days = await checkinDays(env, user.username);
+    const effDay = days.has(today) ? dayOffset(today, 1) : today;
+    const existing = await env.DB.prepare("SELECT day FROM item_effects WHERE username = ? AND item = 'double_card' AND day >= ?").bind(user.username, today).first();
+    if (existing) return json({ ok: false, error: "翻倍卡已激活（" + existing.day + " 签到翻倍），不用重复用。", code: "already_active", items: await itemInventory(env, user.username) }, 409);
+    detail = { double_day: effDay };
+  }
+  const upd = await env.DB.prepare("UPDATE user_items SET qty = qty - 1 WHERE username = ? AND item = ? AND qty >= 1").bind(user.username, body.item).run();
+  if (!upd.meta || upd.meta.changes === 0) return json({ ok: false, error: "你还没有" + def.label + "，先花 " + def.cost + " 分买一张。", code: "no_item", points: await currentPoints(env, user.username) }, 402);
+  if (body.item === "makeup_card") {
+    await env.DB.prepare("INSERT OR IGNORE INTO daily_actions (username, action, day) VALUES (?, 'checkin', ?)").bind(user.username, detail.makeup_day).run();
+    const days = await checkinDays(env, user.username);
+    detail.streak = streakFrom(days, today).streak;
+  } else {
+    await env.DB.prepare("INSERT OR IGNORE INTO item_effects (username, item, day) VALUES (?, 'double_card', ?)").bind(user.username, detail.double_day).run();
+  }
+  await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, 0, ?)").bind(user.username, "use_" + body.item).run();
+  return json({ ok: true, item: body.item, label: def.label, ...detail, points: await currentPoints(env, user.username), items: await itemInventory(env, user.username),
+    note: body.item === "makeup_card" ? "已补签 " + detail.makeup_day + "，连签保住了（补签当天不发签到分）。" : "翻倍卡已激活，" + detail.double_day + " 签到总奖励翻倍。" });
 }
 
 // ---------- 模型网关：积分换模型调用 ----------
@@ -819,6 +973,8 @@ export default {
         if (url.pathname === "/api/arena/vote" && request.method === "POST") return await arenaVote(request, env);
         if (url.pathname === "/api/engagement" && request.method === "GET") return await engagement(url, env);
         if (url.pathname === "/api/flash/claim" && request.method === "POST") return await flashClaim(request, env);
+        if (url.pathname === "/api/items/buy" && request.method === "POST") return await itemBuy(request, env);
+        if (url.pathname === "/api/items/use" && request.method === "POST") return await itemUse(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);
