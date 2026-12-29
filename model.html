@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>算力中心 · 模型调用｜掘金AI实验室 JingouAI Labs</title>
 <meta name="description" content="掘金AI实验室算力中心：贡献凭证调用免费大模型，1 分调用一次（小红书 Dots / AMD Token Factory）。凭证仅限站内使用，不能换钱。">
+<link rel="canonical" href="https://jingouai.com/model.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="掘金AI实验室 JingouAI Labs">
+<meta property="og:title" content="算力中心 · 模型调用｜掘金AI实验室">
+<meta property="og:description" content="掘金AI实验室算力中心：贡献凭证调用免费大模型，1 分调用一次（小红书 Dots / AMD Token Factory）。凭证仅限站内使用，不能换钱。">
+<meta property="og:url" content="https://jingouai.com/model.html">
+<meta property="og:image" content="https://jingouai.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="算力中心 · 模型调用｜掘金AI实验室">
+<meta name="twitter:description" content="掘金AI实验室算力中心：贡献凭证调用免费大模型，1 分调用一次（小红书 Dots / AMD Token Factory）。凭证仅限站内使用，不能换钱。">
+<meta name="twitter:image" content="https://jingouai.com/og.png">
 <meta name="theme-color" content="#0b0d10">
 <style>
 :root{--bg:#0b0d10;--bg-2:#0e1116;--panel:#12161d;--panel-2:#151a22;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.14);--text:#f2f3f5;--text-2:#a7adb8;--text-3:#6e7684;--gold:#c6a15b;--gold-soft:rgba(198,161,91,.12);--green:#7fc97f;--radius:14px;--max:960px}
@@ -178,7 +189,7 @@ footer{padding:44px 0 56px}
 <body>
 <nav class="nav"><div class="nav-in">
 <a class="brand" href="index.html"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
-<div class="nav-links"><a href="index.html">首页</a><a href="muse.html" class="gold">Muse 邀请码</a><a href="amd.html" class="gold">AMD 领取</a><a href="model.html" class="gold">模型聊天</a></div>
+<div class="nav-links"><a href="index.html">首页</a><a href="muse.html" class="gold">Muse 邀请码</a><a href="amd.html" class="gold">AMD 领取</a><a href="model.html" class="gold">模型聊天</a><a href="points.html" class="gold">贡献者中心</a></div>
 <a class="nav-cta" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">关注 X</a>
 </div></nav>
 
@@ -203,7 +214,7 @@ footer{padding:44px 0 56px}
 <main class="wrap">
 <section class="panel">
 <h2>第一步 · 选模型（免填，直接用）</h2>
-<p>不用填任何东西：本机自动生成匿名身份，与邀请码页共用同一个贡献账户。还没有凭证？先去 <a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心点「关注 +10」，或供一个码 +5 分。</a></p>
+<p>不用填任何东西：本机自动生成匿名身份，与邀请码页共用同一个贡献账户。还没有凭证？先去 <a href="points.html" style="color:var(--gold);font-weight:640">贡献者中心点「关注 +10」，或供一个码 +5 分。</a></p>
 <div class="setup-grid">
 <div class="field">
 <label for="modelSelect">模型通道</label>
@@ -332,7 +343,7 @@ footer{padding:44px 0 56px}
 <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
 <button class="btn btn-gold" id="flashBtn" type="button" disabled>限时任务申报</button>
 <button class="btn btn-line" id="inviteCopyBtn" type="button">复制邀请文案 · 好友领分你 +10</button>
-<a class="btn btn-line" href="muse.html#engagement">看周榜和成就徽章</a>
+<a class="btn btn-line" href="points.html#engagement">看周榜和成就徽章</a>
 </div>
 <p class="msg-line" id="engageMsg"></p>
 </section>
@@ -365,11 +376,11 @@ footer{padding:44px 0 56px}
 <div class="uses">
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
 <div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字、今日运势娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
-<div class="use"><h3>深度内容解锁 · <b>20 / 50 分</b></h3><p>验真清单与智能体流水线，贡献解锁专属阅读。</p><a class="btn btn-line" href="muse.html#points">去解锁</a></div>
+<div class="use"><h3>深度内容解锁 · <b>20 / 50 分</b></h3><p>验真清单与智能体流水线，贡献解锁专属阅读。</p><a class="btn btn-line" href="points.html">去解锁</a></div>
 <div class="use"><h3>AI 今日一图 · <b>2 分/次</b></h3><p>生成分享卡片，下载 PNG 发 X/朋友圈，分享再申报 +5 分。</p><a class="btn btn-line" href="#daily-card">去做卡片</a></div>
 <div class="use"><h3>智能体任务板 · <b>每日赚分</b></h3><p>签到、点赞、分享、验线索、提建议，每天一组任务。</p><a class="btn btn-line" href="#tasks">去做任务</a></div>
 <div class="use"><h3>模型擂台 · <b>投票 +2 分</b></h3><p>Dots vs AMD，每天站一次队。</p><a class="btn btn-line" href="#arena">去投票</a></div>
-<div class="use"><h3>实测报告 · <b>50 分激活</b></h3><p>报告筹备中，先登记激活。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
+<div class="use"><h3>实测报告 · <b>50 分激活</b></h3><p>报告筹备中，先登记激活。</p><a class="btn btn-line" href="points.html">去登记</a></div>
 </div>
 </section>
 
@@ -417,7 +428,7 @@ footer{padding:44px 0 56px}
 
   function showBalance(points){
     if (points === null || points === undefined) return;
-    balanceLine.innerHTML = '当前算力 <b>' + points + '</b> 分' + (points >= 1 ? '，可调用 ' + points + ' 次。' : '，先去<a href="muse.html#points">贡献者中心</a>记录贡献。');
+    balanceLine.innerHTML = '当前算力 <b>' + points + '</b> 分' + (points >= 1 ? '，可调用 ' + points + ' 次。' : '，先去<a href="points.html">贡献者中心</a>记录贡献。');
   }
   function refreshBalance(){
     var u = cleanUser();
@@ -493,7 +504,7 @@ footer{padding:44px 0 56px}
           chatInput.value = text;
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
           chatMsg.textContent = d.error || '发送失败，请稍后再试。';
-          if (res.status === 402) chatMsg.innerHTML = '算力不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心</a>记录贡献，关注 +10 分、供码 +5 分。';
+          if (res.status === 402) chatMsg.innerHTML = '算力不足。先去<a href="points.html" style="color:var(--gold);font-weight:640">贡献者中心</a>记录贡献，关注 +10 分、供码 +5 分。';
         }
       })
       .catch(function(){
@@ -560,7 +571,7 @@ footer{padding:44px 0 56px}
           toolResult.textContent = '这次没生成出来。';
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
           toolMsg.textContent = d.error || '生成失败，请稍后再试。';
-          if (res.status === 402) toolMsg.innerHTML = '算力不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心</a>，关注 +10、分享 +10、供码 +5。';
+          if (res.status === 402) toolMsg.innerHTML = '算力不足。先去<a href="points.html" style="color:var(--gold);font-weight:640">贡献者中心</a>，关注 +10、分享 +10、供码 +5。';
         }
       })
       .catch(function(){

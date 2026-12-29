@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贡献者中心 · 算力中心｜掘金AI实验室 JingouAI Labs</title>
+<meta name="description" content="掘金AI实验室贡献者中心：签到、关注、点赞、转发一键记分，贡献凭证可调用模型算力、做智能体核查、解锁深度内容、激活编号徽章。免填用户名，本机自动记住。">
+<link rel="canonical" href="https://jingouai.com/points.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="掘金AI实验室 JingouAI Labs">
+<meta property="og:title" content="贡献者中心 · 算力中心｜掘金AI实验室">
+<meta property="og:description" content="掘金AI实验室贡献者中心：签到、关注、点赞、转发一键记分，贡献凭证可调用模型算力、做智能体核查、解锁深度内容、激活编号徽章。免填用户名，本机自动记住。">
+<meta property="og:url" content="https://jingouai.com/points.html">
+<meta property="og:image" content="https://jingouai.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="贡献者中心 · 算力中心｜掘金AI实验室">
+<meta name="twitter:description" content="掘金AI实验室贡献者中心：签到、关注、点赞、转发一键记分，贡献凭证可调用模型算力、做智能体核查、解锁深度内容、激活编号徽章。免填用户名，本机自动记住。">
+<meta name="twitter:image" content="https://jingouai.com/og.png">
+<meta name="theme-color" content="#0b0d10">
+<style>
+:root{
+  --bg:#0b0d10; --bg-2:#0e1116; --panel:#12161d; --panel-2:#151a22;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#6e7684;
+  --gold:#c6a15b; --gold-soft:rgba(198,161,91,.12);
+  --radius:14px; --max:860px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--gold);color:#171307}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.nav{position:sticky;top:0;z-index:60;background:rgba(11,13,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1160px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:14px;font-weight:700}
+.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.14em;margin-left:2px}
+.nav-links{display:flex;gap:26px}
+.nav-links a{color:var(--text-2);font-size:14px;transition:color .18s ease}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;font-size:14px;transition:border-color .18s ease,background .18s ease;white-space:nowrap}
+.nav-cta:hover{border-color:var(--gold);background:var(--gold-soft)}
+.hero{padding:84px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
+.hero h1{font-size:clamp(34px,5.4vw,54px);line-height:1.2;font-weight:680;letter-spacing:-.01em;margin:26px 0 20px}
+.hero p{color:var(--text-2);max-width:660px;font-size:17px}
+.hero-actions{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 26px;font-size:15px;font-weight:640;cursor:pointer;font-family:inherit;transition:opacity .18s ease,border-color .18s ease,background .18s ease}
+.btn-gold{background:var(--gold);color:#171307;border:1px solid var(--gold)}
+.btn-gold:hover{opacity:.92}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line-strong)}
+.btn-ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+.notice{margin-top:32px;border:1px solid var(--line-strong);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel);padding:16px 20px;color:var(--text-2);font-size:14.5px}
+.notice strong{color:var(--text);font-weight:650}
+.section{padding:64px 0;border-bottom:1px solid var(--line)}
+.section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:12px}
+.section-num{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.2em}
+.section h2{font-size:28px;font-weight:660;letter-spacing:-.01em}
+.section-sub{color:var(--text-3);font-size:14.5px;margin-bottom:32px}
+.follow-guide{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--gold-soft);padding:18px 22px;margin-bottom:24px}
+.follow-guide p{color:var(--text-2);font-size:14.5px;flex:1;min-width:240px}
+.follow-guide strong{color:var(--text);font-weight:660}
+.follow-guide .btn{flex:none;padding:10px 22px;font-size:14.5px}
+/* 卡点排查 */
+.symptoms{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.chip{border:1px solid var(--line-strong);background:var(--panel);color:var(--text-2);border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:560;cursor:pointer;font-family:inherit;transition:all .18s ease}
+.chip:hover{color:var(--text);border-color:var(--gold)}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#171307;font-weight:660}
+.solution{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);padding:30px 32px}
+.solution .tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.solution h3{font-size:21px;font-weight:660;margin:10px 0 12px}
+.solution p{color:var(--text-2);font-size:15.5px;margin-bottom:12px}
+.solution ol{margin:6px 0 6px 20px;color:var(--text-2);font-size:15.5px}
+.solution ol li{margin-bottom:8px}
+.solution .hl{color:var(--gold);font-weight:640}
+.solution .dont{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;color:var(--text-3);font-size:14.5px}
+.solution .dont strong{color:var(--text-2)}
+/* 清单 */
+.checklist{list-style:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.checklist li{border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:none}
+.step{display:flex;gap:18px;padding:24px 26px;cursor:pointer;transition:background .18s ease}
+.step:hover{background:var(--panel-2)}
+.step input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;margin-top:4px;border:1px solid var(--line-strong);border-radius:6px;display:grid;place-items:center;color:transparent;font-size:13px;transition:all .18s ease}
+.step input:checked ~ .box{background:var(--gold);border-color:var(--gold);color:#171307}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:16.5px;font-weight:640;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.step-title .idx{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.16em}
+.step input:checked ~ .step-body .step-title{color:var(--text-3)}
+.step-desc{color:var(--text-2);font-size:14.5px;margin-top:6px}
+.step-desc .hl{color:var(--gold)}
+.progress{margin-top:18px;display:flex;align-items:center;gap:16px;color:var(--text-3);font-size:13.5px}
+.progress-bar{flex:1;height:3px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .35s ease}
+/* 邀请码 */
+.code-card{border:1px solid var(--line-strong);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel-2),var(--panel));padding:38px 36px;text-align:center}
+.code-status{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line-strong);border-radius:999px;padding:6px 16px;color:var(--text-2);font-size:13.5px}
+.code-status .dot{width:8px;height:8px;border-radius:50%;background:#8fae7c;flex:none}
+.code-status .hl{color:var(--gold);font-weight:660}
+.code-label{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin-top:26px}
+.code-value{font-size:clamp(42px,8vw,60px);font-weight:700;letter-spacing:.22em;margin:14px 0 8px}
+.code-meta{color:var(--text-2);font-size:14.5px}
+.code-meta .hl{color:var(--gold);font-weight:640}
+.code-actions{margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.copy-btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#171307;border:1px solid var(--gold);border-radius:999px;padding:13px 32px;font-size:15px;font-weight:660;cursor:pointer;font-family:inherit;transition:opacity .18s ease}
+.copy-btn:hover{opacity:.92}
+.copy-btn.copied{background:#8fae7c;border-color:#8fae7c}
+.share-btn{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--text);border:1px solid var(--line-strong);border-radius:999px;padding:13px 32px;font-size:15px;font-weight:640;cursor:pointer;font-family:inherit;transition:border-color .18s ease,background .18s ease}
+.share-btn:hover{border-color:var(--gold);background:var(--gold-soft)}
+.share-btn.copied{border-color:#8fae7c;color:#a9c496}
+.share-preview{margin:26px auto 0;max-width:560px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);padding:18px 20px;color:var(--text-3);font-size:13.5px;line-height:1.8;white-space:pre-line}
+.share-preview .pv-label{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;display:block;margin-bottom:8px}
+.code-note{margin:20px auto 0;color:var(--text-3);font-size:13.5px;max-width:540px}
+/* 邀请码集合 */
+.pool-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:start}
+.pool-col{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
+.pool-col .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.pool-col h3{font-size:19px;font-weight:660;margin:10px 0 10px}
+.pool-col p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
+.pool-col ol{margin:4px 0 16px 20px;color:var(--text-2);font-size:14.5px}
+.pool-col ol li{margin-bottom:7px}
+.pool-col .hl{color:var(--gold);font-weight:640}
+.pool-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 24px;font-size:14.5px;font-weight:640;cursor:pointer;font-family:inherit;transition:opacity .18s ease,border-color .18s ease,background .18s ease}
+.pool-btn-gold{background:var(--gold);color:#171307;border:1px solid var(--gold)}
+.pool-btn-gold:hover{opacity:.92}
+.pool-btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line-strong)}
+.pool-btn-ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+.code-list{display:grid;gap:12px;margin-bottom:16px}
+.code-item{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg-2);padding:18px 20px}
+.code-item-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.code-item-code{font-size:26px;font-weight:700;letter-spacing:.18em}
+.code-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);border-radius:999px;padding:4px 13px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.code-badge .dot{width:7px;height:7px;border-radius:50%;background:#8fae7c;flex:none}
+.code-item-meta{color:var(--text-3);font-size:13.5px;margin:10px 0 14px}
+.code-item-meta .hl{color:var(--gold);font-weight:640}
+.code-copy-btn{display:inline-flex;align-items:center;background:var(--gold);color:#171307;border:1px solid var(--gold);border-radius:999px;padding:9px 22px;font-size:14px;font-weight:660;cursor:pointer;font-family:inherit;transition:opacity .18s ease}
+.code-copy-btn:hover{opacity:.92}
+.code-copy-btn.copied{background:#8fae7c;border-color:#8fae7c}
+.code-item.is-used,.code-item.is-expired{opacity:.55}
+.code-item.is-used .code-item-code,.code-item.is-expired .code-item-code{text-decoration:line-through;color:var(--text-3)}
+.code-item.is-used .code-badge .dot,.code-item.is-expired .code-badge .dot{background:var(--text-3)}
+.code-item.is-used .code-copy-btn,.code-item.is-expired .code-copy-btn{background:transparent;color:var(--text-3);border-color:var(--line-strong);cursor:not-allowed}
+.pool-form{display:grid;gap:12px;margin:16px 0 6px}
+.pool-form label{color:var(--text-3);font-size:13px;font-weight:600;letter-spacing:.08em}
+.pool-input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:16px;font-family:inherit;letter-spacing:.14em;text-transform:uppercase}
+.pool-input:focus{outline:none;border-color:var(--gold)}
+.pool-select{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:15px;font-family:inherit}
+.pool-select:focus{outline:none;border-color:var(--gold)}
+.pool-msg{font-size:13.5px;min-height:20px}
+.pool-msg.ok{color:#8fae7c}
+.pool-msg.err{color:#d08a7a}
+.pool-empty{color:var(--text-3);font-size:14px;border:1px dashed var(--line-strong);border-radius:12px;padding:18px 20px;text-align:center}
+.pool-rules{margin-top:16px;border:1px solid var(--line-strong);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel);padding:18px 22px;color:var(--text-2);font-size:14.5px}
+.pool-rules strong{color:var(--text);font-weight:650}
+.pool-rules ul{margin:8px 0 0 20px}
+.pool-rules li{margin-bottom:6px}
+.pool-rules .hl{color:var(--gold);font-weight:640}
+/* 安全提醒 */
+.scam-list{display:grid;gap:16px}
+.scam{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 30px}
+.scam-top{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.scam h3{font-size:17.5px;font-weight:660}
+.scam .price{color:var(--gold);font-size:13.5px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.scam p{color:var(--text-2);font-size:15px;margin-bottom:10px}
+.scam p:last-child{margin-bottom:0}
+.scam .verdict{color:var(--text);font-weight:600}
+.scam .hl{color:var(--gold)}
+/* FAQ */
+.faq{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;background:none;border:none;color:var(--text);text-align:left;padding:22px 26px;font-size:16px;font-weight:620;cursor:pointer;font-family:inherit;transition:background .18s ease}
+.faq-q:hover{background:var(--panel-2)}
+.faq-q .arrow{color:var(--gold);font-size:18px;flex:none;transition:transform .25s ease}
+.faq-item.open .faq-q .arrow{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s ease}
+.faq-a-in{padding:0 26px 24px;color:var(--text-2);font-size:15px}
+.faq-a-in .hl{color:var(--gold)}
+footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
+.foot-in{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.foot-brand{color:var(--text-2);font-weight:640;margin-bottom:8px}
+.foot-links{display:flex;gap:26px}
+.foot-links a{color:var(--text-2);transition:color .18s ease}
+.foot-links a:hover{color:var(--gold)}
+.foot-note{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;line-height:1.8}
+@media (max-width:640px){
+  .wrap{padding:0 20px}
+  .nav-in{padding:0 20px}
+  .nav-links{display:none}
+  .hero{padding:56px 0 44px}
+  .section{padding:48px 0}
+  .solution{padding:24px 20px}
+  .step{padding:20px}
+  .code-card{padding:30px 20px}
+  .scam{padding:24px 20px}
+  .faq-q{padding:20px}
+  .faq-a-in{padding:0 20px 20px}
+  .chip{padding:9px 15px;font-size:14px}
+  .pool-grid{grid-template-columns:1fr}
+  .pool-col{padding:24px 20px}
+  .code-item-code{font-size:23px}
+}
+.pool-stats{display:flex;gap:12px;flex-wrap:wrap;margin:-8px 0 26px}
+.pool-stat{border:1px solid var(--line-strong);background:var(--panel);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
+.pool-stat b{color:var(--gold);font-size:19px;margin-right:4px}
+.pool-stat.warn b{color:var(--text)}
+.remain-bar{display:flex;gap:5px;margin:10px 0 4px}
+.remain-bar i{height:6px;flex:1;border-radius:99px;background:rgba(255,255,255,.12)}
+.remain-bar i.on{background:var(--gold)}
+.expiry{color:var(--gold);font-weight:650}
+.hero-live{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:650;color:var(--text);margin-top:22px}
+.hero-live .dot{width:7px;height:7px;border-radius:50%;background:#4caf50}
+/* 兑换成功滚动条：慢速横滚，悬停暂停，克制不闪 */
+.recent-ticker{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 16px;margin:-12px 0 26px;overflow:hidden}
+.recent-ticker .rt-label{flex:none;color:var(--gold);font-size:12.5px;font-weight:650;letter-spacing:.14em;white-space:nowrap}
+.recent-ticker .rt-viewport{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.recent-ticker .rt-track{display:inline-flex;gap:44px;white-space:nowrap;color:var(--text-2);font-size:13.5px;animation:rt-scroll 46s linear infinite;will-change:transform}
+.recent-ticker:hover .rt-track{animation-play-state:paused}
+.recent-ticker .rt-item b{color:var(--text);font-weight:640}
+.recent-ticker .rt-item .hl{color:var(--gold);font-weight:640}
+@keyframes rt-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.recent-ticker .rt-track{animation:none}}
+/* 积分闭环 */
+.points-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
+.points-box h3{font-size:19px;font-weight:660;margin:10px 0 10px}
+.points-box .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.points-box p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
+.points-box .hl{color:var(--gold);font-weight:640}
+.points-rules{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
+.points-rule{border:1px solid var(--line-strong);background:var(--bg-2);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
+.points-rule b{color:var(--gold);font-size:17px;margin-right:4px}
+.points-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.points-balance{font-size:15px;color:var(--text-2);min-height:24px}
+.points-balance b{color:var(--gold);font-size:22px}
+.points-board{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:16px 20px}
+.points-board h4{font-size:14px;font-weight:650;color:var(--text-2);margin-bottom:10px;letter-spacing:.08em}
+.points-board ol{list-style:none;counter-reset:rank}
+.points-board li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2)}
+.points-board li:last-child{border-bottom:none}
+.points-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
+.points-board .pb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.points-board .pb-pts{color:var(--gold);font-weight:660;white-space:nowrap}
+.points-note{margin-top:16px;color:var(--text-3);font-size:13.5px}
+.points-uses{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.points-use{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:16px 18px}
+.points-use h4{font-size:15px;font-weight:650;margin-bottom:4px}
+.points-use h4 b{color:var(--gold)}
+.points-use p{font-size:13.5px;margin-bottom:12px}
+.points-use .pool-btn{padding:9px 18px;font-size:13.5px}
+.happy-box{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:18px 20px}
+.happy-box h4{font-size:15px;font-weight:660;margin-bottom:4px}
+.happy-box h4 b{color:var(--gold)}
+.happy-box p{font-size:13.5px;margin-bottom:12px}
+.happy-stars{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.happy-star{border:1px solid var(--line-strong);background:var(--panel);color:var(--text-3);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.happy-star.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:700}
+.happy-board{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.happy-board ol{list-style:none;counter-reset:rank}
+.happy-board li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+.happy-board li:last-child{border-bottom:none}
+.happy-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
+.happy-board .hb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.happy-board .hb-score{color:var(--gold);font-weight:660;white-space:nowrap}
+.engage-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:12px;background:var(--bg-2);padding:18px 20px}
+.engage-box h4{font-size:15px;font-weight:660;margin-bottom:4px}.engage-box h4 b{color:var(--gold)}
+.engage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.engage-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px}
+.engage-card h5{font-size:14.5px;font-weight:660;margin-bottom:6px}.engage-card h5 b{color:var(--gold)}
+.engage-card p{font-size:13.5px;margin-bottom:10px}
+.engage-big{font-size:30px;font-weight:750;color:var(--gold);line-height:1.2}
+.streak-dots{display:flex;gap:6px;margin:10px 0}
+.streak-dots span{width:26px;height:26px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:11px;color:var(--text-3)}
+.streak-dots span.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:700}
+.weekly-list{list-style:none}.weekly-list li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+.weekly-list li:last-child{border-bottom:none}.weekly-list .wk-pts{color:var(--gold);font-weight:660;white-space:nowrap}
+.weekly-list li.me{color:var(--text);font-weight:660}
+.badge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.badge{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-3)}
+.badge b{display:block;font-size:13.5px;color:var(--text-2)}
+.badge.on{border-color:rgba(198,161,91,.6);background:var(--gold-soft)}.badge.on b{color:var(--gold)}
+.badge .bar{height:5px;border-radius:99px;background:var(--bg-2);overflow:hidden;margin-top:7px}
+.badge .bar i{display:block;height:100%;background:var(--gold)}
+.invite-link{word-break:break-all;font-size:13px;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+@media (max-width:640px){.engage-grid,.badge-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}.points-uses{grid-template-columns:1fr}}
+</style>
+<style id="human-layout">
+/* 全站统一排版：像人排的，不像模板套的。克制、好读、按钮好点。 */
+:root{--max:1120px;--radius:14px}
+html{scroll-padding-top:76px}
+body{font-size:16px;line-height:1.8;letter-spacing:0}
+.wrap,.nav-in{max-width:1120px;padding-left:24px;padding-right:24px}
+.nav-in{height:60px;gap:20px}
+.brand{font-size:15.5px}
+.brand small{letter-spacing:.04em}
+.nav-links{gap:22px}
+.nav-links a{padding:8px 0}
+.nav-cta{border-radius:9px;padding:8px 15px;min-height:38px;display:inline-flex;align-items:center}
+.hero{padding:68px 0 52px}
+.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.eyebrow::before{width:24px}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.28;font-weight:680;letter-spacing:0;margin-top:20px;max-width:760px}
+.hero-sub,.hero p{font-size:16.5px;line-height:1.85;max-width:640px;margin-top:18px}
+.hero-actions{margin-top:30px;gap:12px;align-items:center}
+.btn,.btn-gold,.btn-ghost,.btn-solid,.btn-line,.btn-invite,.copy-btn,.share-btn,.pool-btn,.code-copy-btn,.step-btn{
+  border-radius:10px;min-height:46px;padding:11px 22px;font-size:15px;font-weight:620;justify-content:center}
+.btn-invite{padding:12px 24px;font-size:15.5px}
+.chip{border-radius:10px;min-height:44px;padding:10px 16px}
+section{padding:68px 0}
+.section{padding:56px 0}
+.sec-head{margin-bottom:36px;gap:20px}
+.sec-head h2,.section h2{font-size:clamp(25px,3vw,32px);line-height:1.35;font-weight:680;letter-spacing:0}
+.section-head{margin-bottom:10px}
+.section-sub{margin-bottom:26px;line-height:1.8}
+.lead{font-size:15.5px;line-height:1.85}
+.card,.panel,.solution,.notice,.invite-strip,.follow-guide{border-radius:14px}
+.card{padding:24px}
+.card h3{font-size:18px;line-height:1.5;margin-bottom:8px}
+.card p{font-size:15px;line-height:1.85}
+.panel{padding:24px;margin-bottom:16px}
+.panel h2{font-size:18px;line-height:1.5;margin-bottom:8px}
+.grid,.grid-3{gap:16px}
+.hero-meta,.stats{margin-top:44px;padding-top:24px;gap:22px}
+.metric b,.stat b{font-size:26px}
+input,select,textarea,.input,.select,.textarea{border-radius:10px;min-height:46px;font-size:15px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.reveal{opacity:1;transform:none;transition:none}
+footer{padding:44px 0 56px}
+@media(max-width:760px){
+  .wrap,.nav-in{padding-left:20px;padding-right:20px}
+  .nav-in{gap:14px}
+  .brand small{display:none}
+  .nav-links{gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{white-space:nowrap}
+  .hero{padding:44px 0 38px}
+  .hero h1{font-size:32px;line-height:1.35}
+  .hero-actions .btn,.hero-actions .btn-invite{width:100%}
+  section{padding:48px 0}
+  .section{padding:42px 0}
+  .sec-head{grid-template-columns:1fr;margin-bottom:28px}
+  .lead{justify-self:start}
+  .card,.panel{padding:20px}
+  .hero-meta,.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="muse.html">Muse 邀请码</a>
+      <a href="points.html">贡献者中心</a>
+      <a href="model.html">模型聊天</a>
+      <a href="amd.html">AMD 领取</a>
+    </div>
+    <a class="nav-cta" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Contributor Center · 贡献者中心</div>
+    <h1>你的贡献，值得被看见</h1>
+    <p>签到、关注、点赞、转发一键记分。贡献凭证可调用模型算力、做智能体核查、解锁深度内容、激活编号徽章。免填用户名，本机自动记住你的身份。</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="#points">开始记录贡献</a>
+      <a class="btn btn-ghost" href="model.html">去调用模型</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="points-section">
+  <div class="wrap">
+    <div class="points-box" id="points">
+      <div class="pool-tag">Contributor Center · 贡献者中心 / 算力中心</div>
+      <h3>你的贡献，值得被看见</h3>
+      <p>积分是你的贡献印记：记录真实参与，可调用模型算力、解锁深度内容、激活身份权益。不用填任何东西：本机自动生成匿名身份记住你的贡献，点按钮直达 X，自动记分。</p>
+      <div class="pool-form" style="margin-top:0">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="pool-btn pool-btn-gold" type="button" id="checkinBtn">一键签到 +3</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="followBtn">关注 +10</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="likeBtn">点赞 +2</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="shareBtn">转发 +10</button>
+        </div>
+        <p class="pool-msg" id="pointsMsg"></p>
+        <p class="points-balance" id="pointsBalance"></p>
+        <p id="levelLine" style="margin:4px 0">等级：观察者 → 参与者 → 贡献者 → 共创者，正在加载你的位置…</p>
+        <p id="echoNums" style="margin:4px 0">回响：正在加载你的点击、新用户和排名…</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <span class="invite-link" id="echoLink" style="flex:1;min-width:220px">专属链接生成中…</span>
+          <button class="pool-btn pool-btn-ghost" type="button" id="copyEchoBtn">复制专属链接</button>
+        </div>
+        <p style="margin:4px 0;font-size:.92em">别人点你的链接进站你 +1 分（每天上限 50），带来新用户 +30 分。转发按钮会自动带上你的专属链接。</p>
+        <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+          <h4 style="margin:0 0 6px">智能体核查任务 · <b>15 分/次</b></h4>
+          <p style="margin:0 0 8px;font-size:.94em">粘贴 GitHub 仓库 / X 链接 / 项目名，输出合约·IP·叙事三维核查卡，存入你的挖掘档案，可一键复制发 X。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input id="verifyInput" type="text" placeholder="例如 github.com/owner/repo" style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit">
+            <button class="pool-btn pool-btn-gold" type="button" id="verifyBtn">15 分核查</button>
+          </div>
+          <div id="verifyResult" style="margin-top:10px"></div>
+          <p id="verifyArchive" style="margin:6px 0;font-size:.92em"></p>
+        </div>
+      </div>
+      <details id="morePlay" style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多权益：模拟盘 / 雷达订阅 / 深度内容 / 每日挑战 / 徽章（点开）</summary>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>深度内容 · <b>20 分解锁</b></h4>
+          <p>《免费额度验真清单：领之前先看这五处》——主体、门槛、期限、扣费、退出，五项核对完再注册。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-deep="verify_free_credits">20 分解锁阅读</button>
+        </div>
+        <div class="points-use">
+          <h4>深度内容 · <b>50 分解锁</b></h4>
+          <p>《一人公司智能体流水线：从挖掘到发布》——五站流水线怎么串成每天能转的系统。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-deep="agent_pipeline">50 分解锁阅读</button>
+        </div>
+        <div class="points-use">
+          <h4>机会信号模拟盘 · <b>5 分/注</b></h4>
+          <p>纯虚拟不碰真钱：押一个雷达项目，7 天后星数增长 ≥3% 命中返 10 分。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="simProject" style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit"></select>
+            <button class="pool-btn pool-btn-gold" type="button" id="simBetBtn">5 分下注</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="simSettleBtn">结算到期</button>
+          </div>
+          <p id="simMsg" style="margin-top:8px"></p>
+        </div>
+        <div class="points-use">
+          <h4>雷达信号订阅 · <b>30 分/7天</b></h4>
+          <p>订阅后看信号详情；未订阅只看标题。可叠加续订，站内查看。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="radarTopic" style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit">
+              <option value="all">全部信号</option>
+              <option value="github_agent">GitHub AI Agent 新项目</option>
+              <option value="free_credits">免费额度与羊毛</option>
+              <option value="x_viral">X 爆款结构</option>
+            </select>
+            <button class="pool-btn pool-btn-gold" type="button" id="radarBtn">30 分订阅</button>
+          </div>
+          <div id="radarSignals" style="margin-top:8px;font-size:.94em"></div>
+        </div>
+        <div class="points-use">
+          <h4>每日智能挑战 · <b>答对 +2 · 答错 -1</b></h4>
+          <p id="challengeQ">今日一题加载中，每天一次。</p>
+          <div id="challengeOpts" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          <p id="challengeMsg" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div id="deepReader" hidden style="border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:18px 20px;margin:12px 0">
+        <h4 id="deepTitle" style="margin-bottom:10px"></h4>
+        <div id="deepBody"></div>
+      </div>
+      <div class="points-rules">
+        <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
+        <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
+        <span class="points-rule"><b>+2 分</b>点赞申报（每天一次）</span>
+        <span class="points-rule"><b>+10 分</b>分享申报（每天一次）</span>
+        <span class="points-rule"><b>+3 分</b>每日签到（每天一次）</span>
+        <span class="points-rule"><b>+2 分</b>快乐打卡（每天一次）</span>
+        <span class="points-rule"><b>连签加倍</b>第2天起每天多+1，3/7/14/30天大奖</span>
+        <span class="points-rule"><b>限时任务</b>7-9 / 12-14 / 20-22 点，过期不补</span>
+        <span class="points-rule"><b>邀请双得</b>你 +10，好友额外 +5</span>
+        <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
+        <span class="points-rule"><b>核查任务</b>15 分出三维核查卡</span>
+        <span class="points-rule"><b>模拟盘</b>5 分虚拟下注，命中返 10</span>
+        <span class="points-rule"><b>雷达订阅</b>30 分/7天看信号详情</span>
+        <span class="points-rule"><b>深度解锁</b>20 / 50 分解锁专属内容</span>
+        <span class="points-rule"><b>每日挑战</b>答对 +2，答错 -1</span>
+        <span class="points-rule"><b>等级</b>观察者→参与者→贡献者→共创者</span>
+        <span class="points-rule"><b>90天有效</b>先到期先调用，过期前7天提醒</span>
+      </div>
+      <div class="points-grid">
+        <div>
+          <div class="pool-form" style="margin-top:0">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="pool-btn pool-btn-ghost" type="button" id="claimBtn">补领关注分 +10</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的贡献</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="shareCopyBtn">复制分享文案</button>
+            </div>
+          </div>
+        </div>
+        <div class="points-board">
+          <h4>贡献榜 · 前 10</h4>
+          <ol id="pointsBoard"><li><span class="pb-user">加载中…</span></li></ol>
+        </div>
+      </div>
+      <div class="happy-box" id="happiness">
+        <h4>每日快乐指数 · <b>心情打卡 +2 分</b></h4>
+        <p>今天心情几颗星？选好点打卡，每天一次（北京时间）。不开心也没关系，如实记，明天再来看看有没有涨一点。</p>
+        <div class="happy-stars" id="happyStars" role="radiogroup" aria-label="今日心情星级">
+          <button class="happy-star" type="button" data-score="1">1 星 · 有点累</button>
+          <button class="happy-star" type="button" data-score="2">2 星 · 一般般</button>
+          <button class="happy-star" type="button" data-score="3">3 星 · 还不错</button>
+          <button class="happy-star" type="button" data-score="4">4 星 · 挺开心</button>
+          <button class="happy-star" type="button" data-score="5">5 星 · 快乐拉满</button>
+        </div>
+        <button class="pool-btn pool-btn-gold" type="button" id="happyBtn">心情打卡 +2 分</button>
+        <div class="happy-board">
+          <h4>今日快乐榜</h4>
+          <p id="happyStats" style="margin-bottom:6px">加载中…</p>
+          <ol id="happyBoard"><li><span class="hb-user">加载中…</span></li></ol>
+        </div>
+      </div>
+      <div class="engage-box" id="engagement">
+        <h4>越玩越上头 · <b>连签 / 限时 / 周榜 / 徽章 / 邀请</b></h4>
+        <p id="refBanner" hidden></p>
+        <p>这里实时显示你的连签天数、限时任务、周榜排名和成就进度。断签清零、限时过期不补、周榜每周重新洗牌——来都来了，别让昨天的努力白费。</p>
+        <div class="engage-grid">
+          <div class="engage-card">
+            <h5>连签奖励 · <b>断签清零</b></h5>
+            <div class="engage-big" id="streakBig">— 天</div>
+            <div class="streak-dots" id="streakDots"></div>
+            <p id="streakText">连签进度加载中。签到基础 +3，第 2 天起每天额外 +1（上限 +7），连签 3/7/14/30 天再奖 +5/+15/+30/+80。</p>
+            <button class="pool-btn pool-btn-gold" type="button" id="engageCheckinBtn">今天签到，别断签</button>
+          </div>
+          <div class="engage-card">
+            <h5>限时任务 · <b>过期不补</b></h5>
+            <div class="engage-big" id="flashBig">加载中…</div>
+            <p id="flashText">北京时间 7-9 / 12-14 / 20-22 三场限时，做完申报领分，错过这场等下一场。</p>
+            <button class="pool-btn pool-btn-gold" type="button" id="flashBtn" disabled>限时任务申报</button>
+          </div>
+          <div class="engage-card">
+            <h5>本周掘金榜 · <b>近 7 天赚分</b></h5>
+            <p id="weeklyMine">你的排名加载中，看看离上一名还差几分。</p>
+            <ol class="weekly-list" id="weeklyBoard"><li>加载中…</li></ol>
+          </div>
+          <div class="engage-card">
+            <h5>邀请好友 · <b>双得贡献</b></h5>
+            <p>好友用你的链接首次领关注分，你 <b style="color:var(--gold)">+10 分</b>、好友额外 <b style="color:var(--gold)">+5 分</b>。每天最多带 5 位，先领过关注分的人不能补绑。</p>
+            <div class="invite-link" id="inviteLink">你的专属邀请链接生成中…</div>
+            <p id="inviteStats"></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="pool-btn pool-btn-gold" type="button" id="inviteCopyBtn">复制邀请文案</button>
+              <a class="pool-btn pool-btn-ghost" id="inviteShareBtn" href="https://x.com/intent/post?text=%E5%85%B3%E6%B3%A8%E9%A2%86%E7%A7%AF%E5%88%86%EF%BC%8C%E7%A7%AF%E5%88%86%E8%83%BD%E8%81%8A%E6%A8%A1%E5%9E%8B%E3%80%81%E9%A2%86%E9%82%80%E8%AF%B7%E7%A0%81%E3%80%81%E6%8A%BD%E5%A5%96%EF%BC%9Ahttps%3A%2F%2Fjingouai.com%2Fmuse.html%23points" target="_blank" rel="noopener">发到 X 邀请</a>
+            </div>
+          </div>
+        </div>
+        <div class="engage-card" style="margin-top:12px">
+          <h5>成就徽章 · <b id="badgeCount">0 / 10 已点亮</b></h5>
+          <p>徽章不换钱，就是个面子——但面子也是动力。看看你还差哪一枚。</p>
+          <div class="badge-grid" id="badgeGrid"><div class="badge">徽章进度加载中</div></div>
+        </div>
+        <p class="pool-msg" id="engageMsg"></p>
+      </div>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>模型聊天 · <b>1 分/次</b></h4>
+          <p>在线聊免费大模型（小红书 Dots / AMD），没响应自动退分。</p>
+          <a class="pool-btn pool-btn-gold" href="model.html">去聊模型</a>
+        </div>
+        <div class="points-use">
+          <h4>AI 工具箱 · <b>2 分/次</b></h4>
+          <p>文案生成、标题生成、钩子生成、羊毛拆解，填主题直接出稿。</p>
+          <a class="pool-btn pool-btn-gold" href="model.html#tools">去用工具箱</a>
+        </div>
+        <div class="points-use">
+          <h4>幸运探索 · <b>5 分/次 · 10次保底</b></h4>
+          <p>概率公示：0分 50% / 2分 25% / 5分 15% / 10分 8% / 30分 2%，期望返还 2.65 分。保底：连续 9 次没中 5 分以上，第 10 次必中 5 分以上。</p>
+          <p id="drawPityText">保底进度加载中。</p>
+          <button class="pool-btn pool-btn-gold" type="button" id="drawBtn">探索一次 · 5 分</button>
+        </div>
+        <div class="points-use">
+          <h4>补签卡 · <b>8 分/张</b></h4>
+          <p>漏签一天连签清零太亏。补签卡补上近 7 天内漏签的一天，保住连签（补签当天不发签到分）。</p>
+          <p id="makeupText">你有 0 张补签卡。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="pool-btn pool-btn-gold" type="button" id="buyMakeupBtn">激活补签卡 · 8 分</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="useMakeupBtn">用补签卡</button>
+          </div>
+        </div>
+        <div class="points-use">
+          <h4>签到翻倍卡 · <b>6 分/张</b></h4>
+          <p>使用后下一次签到总奖励翻倍（基础+连签+里程碑一起翻）。今天已签则明天生效。</p>
+          <p id="doubleText">你有 0 张翻倍卡。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="pool-btn pool-btn-gold" type="button" id="buyDoubleBtn">激活翻倍卡 · 6 分</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="useDoubleBtn">用翻倍卡</button>
+          </div>
+        </div>
+        <div class="points-use">
+          <h4>新手 3 天兑现 · <b>签满奖 +5</b></h4>
+          <p>关注 +10 当天即可调用模型算力（1分/次），先兑现一次贡献价值；签满 3 天再奖 +5 分。</p>
+          <p id="newcomerText">新手进度加载中（签到 0/3 天）。</p>
+        </div>
+        <div class="points-use">
+          <h4>贡献凭证 90 天有效 · <b>及时调用</b></h4>
+          <p>贡献凭证自到账起 90 天有效，先到期先调用。过期前 7 天会在这里提醒你，把贡献变成权益。</p>
+          <p id="expiryText">凭证有效期加载中。</p>
+        </div>
+        <div class="points-use">
+          <h4>实测报告 · <b>50 分激活</b></h4>
+          <p>免费额度实测报告筹备中，先用 50 分登记激活，上线后凭记录发放。</p>
+          <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记激活</button>
+        </div>
+      </div>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>话题加热 / 首页曝光 · <b>150 分</b></h4>
+          <p>你发起的话题进首页曝光，登记后 3 天内排期上站，进度看回响面板。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="topic_boost">150 分激活加热</button>
+        </div>
+        <div class="points-use">
+          <h4>帖子精选 / 置顶 · <b>100 分</b></h4>
+          <p>你的帖子或话题站内精选置顶，登记后 3 天内排期，进度看回响面板。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="pin">100 分激活置顶</button>
+        </div>
+        <div class="points-use">
+          <h4>编号身份徽章 · <b>300 分</b></h4>
+          <p id="badgeNoText">专属编号，一人一号，激活即时自动编号发放，可写进 X 简介展示。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="badge">300 分激活徽章</button>
+        </div>
+        <div class="points-use">
+          <h4>全站热度池 · <b>达标次日双倍</b></h4>
+          <p id="heatText">今天全站点赞+转发达 50 次，明天全员签到基础分双倍。</p>
+        </div>
+      </div>
+      <p class="points-note">你的每一次转发与参与，都在让好内容被更多人看见。作为回馈，贡献凭证可调用模型算力、解锁深度内容、激活身份权益。回响规则：专属链接带来有效访问 +1 分（同访客每天只算一次、自己点不算、每天上限 50 分），带来新用户 +30 分；话题加热 150 分、置顶 100 分登记后 3 天内排期，编号徽章 300 分激活即时自动编号发放。等级按累计贡献晋升：观察者 → 参与者（30）→ 贡献者（150）→ 共创者（500），调用后不降级。凭证仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天有效，先到期先调用，过期前 7 天站内提醒。幸运探索概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再申报；关注贡献每个身份一次，点赞、分享、签到、快乐打卡与每日挑战每天各一次（北京时间）。供码自动 +5 分、复制领码有分自动扣 1 分；没有凭证也不影响供码和领码，不设门槛。我们只存本机匿名身份与贡献记录，不收邮箱、密码、验证码。</p>
+      </details>
+    </div>
+    <div class="points-box" id="recovery" style="margin-top:18px">
+      <div class="pool-tag">Identity Recovery · 身份恢复码</div>
+      <h3>换设备 / 清缓存，不丢贡献</h3>
+      <p>你的身份只存在本机。生成一串恢复码存好（截图或记事本），换设备时在新设备输入恢复码，即可找回原来的贡献账户。恢复码只显示这一次，重新生成后旧码作废；不要发给别人。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="pool-btn pool-btn-gold" type="button" id="recoveryGenBtn">生成我的恢复码</button>
+        <button class="pool-btn pool-btn-ghost" type="button" id="recoveryCopyBtn" hidden>复制恢复码</button>
+      </div>
+      <p class="pool-msg" id="recoveryMsg"></p>
+      <p id="recoveryCode" class="mono" style="font-size:20px;letter-spacing:.08em;color:var(--gold)" hidden></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <input id="recoveryInput" type="text" placeholder="在新设备输入恢复码，例如 JG-XXXX-XXXX-XXXX" style="flex:1;min-width:240px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit">
+        <button class="pool-btn pool-btn-ghost" type="button" id="recoveryRestoreBtn">用恢复码找回身份</button>
+      </div>
+      <p class="pool-msg" id="recoveryRestoreMsg"></p>
+    </div>
+
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div>
+        <div class="foot-brand">掘金AI实验室 · JingouAI Labs</div>
+        <div>用 AI 智能体挖掘赚钱机会，只交证据。</div>
+      </div>
+      <div class="foot-links">
+        <a href="index.html">返回首页</a>
+        <a href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
+      </div>
+    </div>
+    <p class="foot-note">贡献凭证仅限站内使用，不可提现、不可兑换人民币、不可转让。我们只存本机匿名身份与贡献记录，不收邮箱、密码、验证码。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- 复制工具 ---------- */
+  function copyText(str, onDone, onFail){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); onDone(); }
+      catch(e){ if(onFail) onFail(); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).then(onDone).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+  function flashBtn(btn, doneText, backText){
+    btn.textContent = doneText;
+    btn.classList.add('copied');
+    setTimeout(function(){
+      btn.textContent = backText;
+      btn.classList.remove('copied');
+    }, 2400);
+  }
+
+  function esc(str){ return String(str).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  /* ---------- 贡献者中心 / 算力中心 ---------- */
+  var pointsMsg = document.getElementById('pointsMsg');
+  /* 匿名设备ID：本机自动生成并记住，不用填用户名；老用户沿用原账户不丢分 */
+  function deviceId(){
+    try {
+      var id = localStorage.getItem('jingouai_device_id');
+      if(id && /^[A-Za-z0-9_]{1,15}$/.test(id)) return id;
+      var old = localStorage.getItem('jingouai_x_user');
+      if(old && /^[A-Za-z0-9_]{1,15}$/.test(old)){ localStorage.setItem('jingouai_device_id', old); return old; }
+      var a = 'abcdefghijklmnopqrstuvwxyz0123456789', s = '', buf = new Uint8Array(10);
+      if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+      else for(var i=0;i<10;i++) buf[i] = Math.floor(Math.random()*256);
+      buf.forEach(function(b){ s += a[b % a.length]; });
+      id = 'jg_' + s;
+      localStorage.setItem('jingouai_device_id', id);
+      return id;
+    } catch(e){ return 'jg_guest'; }
+  }
+  function savedUser(){ return deviceId(); }
+  function saveUser(u){ try { localStorage.setItem('jingouai_device_id', u); } catch(e){} }
+  function cleanUser(raw){ return String(raw||'').trim().replace(/^@+/, ''); }
+  function showBalance(pts){
+    var el = document.getElementById('pointsBalance');
+    if(el && pts !== null && pts !== undefined) el.innerHTML = '当前算力：<b>' + esc(pts) + '</b> 分';
+    if(typeof scheduleContributor === 'function') scheduleContributor();
+  }
+  function loadBoard(){
+    var board = document.getElementById('pointsBoard');
+    if(!board) return;
+    fetch('/api/points/board').then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
+      if(!data.board.length){
+        board.innerHTML = '<li><span class="pb-user">还没有人上榜，来做第一位贡献者</span></li>';
+        return;
+      }
+      board.innerHTML = data.board.slice(0,10).map(function(row){
+        return '<li><span class="pb-user">@' + esc(row.user) + (row.level ? ' · ' + esc(row.level) : '') + '</span><span class="pb-pts">' + esc(row.points) + ' 分</span></li>';
+      }).join('');
+    }).catch(function(){
+      board.innerHTML = '<li><span class="pb-user">贡献榜暂时加载不了，稍后再看</span></li>';
+    });
+  }
+  function updateEchoLink(u){
+    var el = document.getElementById('echoLink');
+    if(el && u) el.textContent = 'https://jingouai.com/points.html?ref=' + encodeURIComponent(u) + '#points';
+  }
+  if(savedUser()) updateEchoLink(savedUser());
+  function loadEcho(){
+    var u = savedUser();
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)) return;
+    updateEchoLink(u);
+    fetch('/api/echo?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !data.echo) return;
+      var e = data.echo, el = document.getElementById('echoNums');
+      if(el) el.innerHTML = '回响：点击 <b>' + e.clicks_total + '</b> 次（今天 ' + e.clicks_today + '，已奖 ' + e.credited_today + '/' + e.click_daily_cap + ' 分）· 新用户 <b>' + e.new_users + '</b> 位 · 回响已赚 <b>' + e.echo_points_earned + '</b> 分' + (e.rank ? ' · 传播榜第 <b>' + e.rank + '</b> 名' : '') + (e.badge_no ? ' · 徽章 <b>' + esc(e.badge_no) + '</b>' : '');
+      var ht = document.getElementById('heatText');
+      if(ht && e.heat) ht.textContent = '今日热度 ' + e.heat.count + '/' + e.heat.target + (e.heat.unlocked ? '，已达标！明天全员签到基础分双倍。' : '，达标后明天全员签到基础分双倍。');
+      var bt = document.getElementById('badgeNoText');
+      if(bt && e.badge_no) bt.textContent = '你的编号徽章：' + e.badge_no + '，写进 X 简介：掘金AI实验室共创者 ' + e.badge_no;
+    }).catch(function(){});
+  }
+  /* ---------- 贡献者等级 / 深度内容 / 每日智能挑战 ---------- */
+  function renderLevel(level){
+    var el = document.getElementById('levelLine');
+    if(!el || !level) return;
+    el.innerHTML = '等级 <b style="color:var(--gold)">' + esc(level.name) + '</b> · 累计贡献 ' + esc(level.earned_total) + ' 分'
+      + (level.next ? ' · 距「' + esc(level.next.name) + '」还差 ' + esc(level.next.remaining) + ' 分' : ' · 已是最高等级，与实验室一起往前走');
+  }
+  function renderChallenge(data){
+    var q = document.getElementById('challengeQ'), opts = document.getElementById('challengeOpts'), msg = document.getElementById('challengeMsg');
+    if(!q || !opts || !data || !data.ok) return;
+    q.textContent = '今日一题：' + data.question + '（答对 +' + data.reward + '，答错 -' + data.penalty + '）';
+    opts.innerHTML = '';
+    data.options.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pool-btn pool-btn-ghost'; b.textContent = text;
+      if(data.mine && data.mine.answered){
+        b.disabled = true;
+        if(i === data.mine.answer) b.className = 'pool-btn pool-btn-gold';
+      } else {
+        b.addEventListener('click', function(){ answerChallenge(i, b); });
+      }
+      opts.appendChild(b);
+    });
+    if(msg && data.mine && data.mine.answered)
+      msg.textContent = (data.mine.correct ? '已答对，贡献 +' + data.mine.delta + '。' : '已作答，' + data.mine.delta + ' 分。') + data.mine.explain + ' 明天再来。';
+  }
+  function answerChallenge(choice, btn){
+    var u = validPointsUser(); if(!u) return;
+    btn.disabled = true;
+    fetch('/api/challenge/answer', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, choice:choice})})
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var msg = document.getElementById('challengeMsg');
+        if(data && (data.ok || data.code === 'already_answered')){
+          if(msg) msg.textContent = (data.correct ? '答对了，贡献 +' + data.delta + '。' : '差一点，' + data.delta + ' 分。') + (data.explain || '');
+          if(data.points !== undefined) showBalance(data.points);
+          if(data.level) renderLevel(data.level);
+          loadContributor();
+        } else if(msg) msg.textContent = (data && data.error) || '挑战暂时没通，稍后再试。';
+      })
+      .catch(function(){ var msg=document.getElementById('challengeMsg'); if(msg) msg.textContent='接口暂时没通，稍后再试。'; btn.disabled=false; });
+  }
+  var contributorTimer = null;
+  function loadContributor(){
+    var u = savedUser();
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)) return;
+    fetch('/api/points?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok){
+        var el = document.getElementById('pointsBalance');
+        if(el) el.innerHTML = '当前算力：<b>' + esc(data.points) + '</b> 分';
+        renderLevel(data.level);
+      }
+    }).catch(function(){});
+    fetch('/api/content?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok) return;
+      data.items.forEach(function(item){
+        var b = document.querySelector('[data-deep="' + item.id + '"]');
+        if(b) b.textContent = item.unlocked ? '已解锁 · 打开阅读' : item.cost + ' 分解锁阅读';
+      });
+    }).catch(function(){});
+    fetch('/api/challenge?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(renderChallenge).catch(function(){});
+  }
+  function scheduleContributor(){
+    if(contributorTimer) clearTimeout(contributorTimer);
+    contributorTimer = setTimeout(loadContributor, 350);
+  }
+  document.querySelectorAll('[data-deep]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var u = validPointsUser(); if(!u) return;
+      btn.disabled = true;
+      fetch('/api/content/unlock', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, id:btn.getAttribute('data-deep')})})
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if(data && data.ok){
+            var reader = document.getElementById('deepReader');
+            document.getElementById('deepTitle').textContent = data.title;
+            document.getElementById('deepBody').innerHTML = data.body.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('');
+            reader.hidden = false;
+            reader.scrollIntoView({behavior:'smooth', block:'nearest'});
+            pointsMsg.className = 'pool-msg ok';
+            pointsMsg.textContent = data.note || '已解锁。';
+            btn.textContent = '已解锁 · 打开阅读';
+            if(data.points !== undefined) showBalance(data.points);
+            if(data.level) renderLevel(data.level);
+          } else {
+            pointsMsg.className = 'pool-msg err';
+            pointsMsg.textContent = (data && data.error) || '解锁失败，请稍后再试。';
+            if(data && data.points !== undefined) showBalance(data.points);
+          }
+        })
+        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查贡献再重试。'; })
+        .finally(function(){ btn.disabled = false; });
+    });
+  });
+  if(savedUser()) loadContributor();
+  var copyEchoBtn = document.getElementById('copyEchoBtn');
+  if(copyEchoBtn) copyEchoBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u); updateEchoLink(u);
+    var link = 'https://jingouai.com/points.html?ref=' + encodeURIComponent(u) + '#points';
+    function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '专属链接已复制，发出去有人点你就 +1、来新用户 +30。'; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='复制失败，手动复制上面的链接。'; });
+    else { pointsMsg.className='pool-msg err'; pointsMsg.textContent='手动复制上面的链接。'; }
+  });
+  document.querySelectorAll('[data-echo-redeem]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var u = validPointsUser(); if(!u) return;
+      btn.disabled = true;
+      fetch('/api/echo/redeem', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, item:btn.getAttribute('data-echo-redeem')})})
+        .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+        .then(function(res){
+          pointsMsg.className = 'pool-msg ' + (res.data && res.data.ok ? 'ok' : 'err');
+          pointsMsg.textContent = res.data && res.data.ok ? (res.data.note || '激活成功。') : ((res.data && res.data.error) || '激活失败，请稍后再试。');
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+          loadBoard(); loadEcho();
+        })
+        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查贡献再重试。'; })
+        .finally(function(){ btn.disabled = false; });
+    });
+  });
+  var claimBtn = document.getElementById('claimBtn');
+  function doClaim(claimBtn){
+    var u = savedUser();
+    pointsMsg.className = 'pool-msg';
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '身份生成失败，刷新页面再试。';
+      return;
+    }
+    claimBtn.disabled = true;
+    fetch('/api/points/claim', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, ref: savedRef()})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = '已到账 +' + res.data.points_added + ' 分' + (res.data.invite_bonus ? '（含好友邀请额外 +' + res.data.invite_bonus + ' 分，邀请你的朋友也 +10 分）' : '') + '。供码再 +5，领码扣 1 分优先。';
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          if(res.status === 409) saveUser(u);
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '领取失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){
+        pointsMsg.className = 'pool-msg err';
+        pointsMsg.textContent = '接口暂时没通，请稍后再试。';
+      })
+      .finally(function(){ claimBtn.disabled = false; loadEcho(); });
+  }
+  if(claimBtn) claimBtn.addEventListener('click', function(){ doClaim(claimBtn); });
+  var followBtn = document.getElementById('followBtn');
+  if(followBtn) followBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u);
+    window.open('https://x.com/intent/follow?screen_name=bitcoins8888', '_blank', 'noopener');
+    pointsMsg.className = 'pool-msg ok';
+    pointsMsg.textContent = '已打开 X 关注页，点完关注回来，10 分自动申报。';
+    doClaim(followBtn);
+  });
+  var queryBtn = document.getElementById('queryBtn');
+  if(queryBtn) queryBtn.addEventListener('click', function(){
+    var u = savedUser();
+    pointsMsg.className = 'pool-msg';
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '身份生成失败，刷新页面再试。';
+      return;
+    }
+    fetch('/api/points?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok){
+        saveUser(u);
+        showBalance(data.points);
+        pointsMsg.className = 'pool-msg ok';
+        pointsMsg.textContent = data.exists
+          ? (data.claimed_follow ? '关注贡献已记录。' : '还没记录关注贡献，点「关注 +10」。')
+          : '还没有贡献记录，点「关注 +10」开始。';
+      } else {
+        pointsMsg.className = 'pool-msg err';
+        pointsMsg.textContent = (data && data.error) ? data.error : '查询失败，请稍后再试。';
+      }
+    }).catch(function(){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '接口暂时没通，请稍后再试。';
+    });
+  });
+function validPointsUser(){ return savedUser(); }
+  function dailyClaim(action, btn, doneText){
+    var u = validPointsUser();
+    if(!u) return;
+    pointsMsg.className = 'pool-msg';
+    btn.disabled = true;
+    fetch('/api/points/action', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, action:action})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = doneText + ' +' + res.data.points_added + ' 分已到账。' + (res.data.streak ? '已连签 ' + res.data.streak + ' 天' + (res.data.milestone_bonus ? '，里程碑大奖 +' + res.data.milestone_bonus + ' 分' : '') + '，明天别断。' : '');
+          loadEngagement(); loadEcho();
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '申报失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  var likeBtn = document.getElementById('likeBtn');
+  if(likeBtn) likeBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u);
+    window.open('https://x.com/bitcoins8888', '_blank', 'noopener');
+    dailyClaim('like', likeBtn, '谢谢点赞');
+  });
+  var shareBtn = document.getElementById('shareBtn');
+  if(shareBtn) shareBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u); updateEchoLink(u);
+    var link = 'https://jingouai.com/points.html?ref=' + encodeURIComponent(u) + '#points';
+    var text = '掘金AI实验室：Muse 邀请码供需对接、验过的免费额度、贡献能调用模型与解锁深度内容。用我的链接来，你额外 +5 分：' + link;
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    dailyClaim('share', shareBtn, '谢谢转发');
+  });
+  var checkinBtn = document.getElementById('checkinBtn');
+  if(checkinBtn) checkinBtn.addEventListener('click', function(){ dailyClaim('checkin', checkinBtn, '签到成功，今天也要开心'); });
+  var happyScore = 0;
+  var happyStars = document.querySelectorAll('#happyStars .happy-star');
+  happyStars.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      happyScore = Number(btn.getAttribute('data-score')) || 0;
+      happyStars.forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-score')) <= happyScore); });
+    });
+  });
+  function loadHappyBoard(){
+    var board = document.getElementById('happyBoard');
+    var stats = document.getElementById('happyStats');
+    if(!board) return;
+    fetch('/api/happiness/board').then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
+      if(stats) stats.textContent = data.total
+        ? '今天已有 ' + data.total + ' 人打卡，平均快乐指数 ' + data.average + ' 星。'
+        : '今天还没人打卡，来做第一个，把快乐指数带起来。';
+      if(!data.board.length){
+        board.innerHTML = '<li><span class="hb-user">暂无打卡记录</span></li>';
+        return;
+      }
+      board.innerHTML = data.board.slice(0,10).map(function(row){
+        var stars = '';
+        for(var i=0;i<row.score;i++) stars += '★';
+        return '<li><span class="hb-user">@' + esc(row.user) + '</span><span class="hb-score">' + stars + ' ' + esc(row.score) + ' 星</span></li>';
+      }).join('');
+    }).catch(function(){
+      if(stats) stats.textContent = '今日快乐榜暂时加载不了，稍后再看。';
+      board.innerHTML = '<li><span class="hb-user">加载失败</span></li>';
+    });
+  }
+  var happyBtn = document.getElementById('happyBtn');
+  if(happyBtn) happyBtn.addEventListener('click', function(){
+    var u = validPointsUser();
+    if(!u) return;
+    if(!happyScore){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '先选今天的心情星级，再打卡。';
+      return;
+    }
+    pointsMsg.className = 'pool-msg';
+    happyBtn.disabled = true;
+    fetch('/api/happiness', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, score:happyScore})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = '快乐打卡成功，今日 ' + res.data.score + ' 星，+' + res.data.points_added + ' 分已到账。';
+          showBalance(res.data.points);
+          loadBoard();
+          loadHappyBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '打卡失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+          loadHappyBoard();
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ happyBtn.disabled = false; });
+  });
+  var shareCopyBtn = document.getElementById('shareCopyBtn');
+  if(shareCopyBtn) shareCopyBtn.addEventListener('click', function(){
+    var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。贡献可调用模型算力、解锁深度内容。 jingouai.com/muse.html';
+    function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '分享文案已复制，发到 X 或群里后回来领 +10 分。'; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '复制失败，手动分享本站链接也可以，分享后回来领分。'; });
+    } else {
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '浏览器不支持一键复制，手动分享本站链接也可以，分享后回来领分。';
+    }
+  });
+  function spendAction(url, btn, okText){
+    var u = validPointsUser();
+    if(!u) return;
+    pointsMsg.className = 'pool-msg';
+    btn.disabled = true;
+    fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = okText(res.data);
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '操作失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，未确认是否扣分，先查积分再重试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  var drawBtn = document.getElementById('drawBtn');
+  if(drawBtn) drawBtn.addEventListener('click', function(){
+    spendAction('/api/game/draw', drawBtn, function(d){ loadEngagement(); return '探索结果：' + d.prize + '。调用了 ' + d.points_spent + ' 分。' + (d.pity_triggered ? '保底触发。' : '') + (d.draw_pity ? '离保底还差 ' + d.draw_pity.draws_to_pity + ' 次。' : ''); });
+  });
+  function itemAction(path, item, btn){
+    var u = validPointsUser(); if(!u) return;
+    pointsMsg.className = 'pool-msg'; btn.disabled = true;
+    fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, item:item})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u); pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = res.data.note || (res.data.label + '已到账，花了 ' + res.data.points_spent + ' 分。');
+          showBalance(res.data.points); loadBoard(); loadEngagement();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '操作失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，先查积分再重试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  [['buyMakeupBtn','/api/items/buy','makeup_card'],['useMakeupBtn','/api/items/use','makeup_card'],['buyDoubleBtn','/api/items/buy','double_card'],['useDoubleBtn','/api/items/use','double_card']].forEach(function(cfg){
+    var btn = document.getElementById(cfg[0]);
+    if(btn) btn.addEventListener('click', function(){ itemAction(cfg[1], cfg[2], btn); });
+  });
+  var reportBtn = document.getElementById('reportBtn');
+  if(reportBtn) reportBtn.addEventListener('click', function(){
+    spendAction('/api/report/redeem', reportBtn, function(d){ return '已登记激活（编号 ' + (d.redemption_id || '—') + '），调用了 ' + d.points_spent + ' 分。' + (d.note || ''); });
+  });
+
+  /* ---------- 参与激励：连签/限时/周榜/徽章/邀请 ---------- */
+  function savedRef(){ try { return localStorage.getItem('jingouai_ref') || ''; } catch(e){ return ''; } }
+  (function captureRef(){
+    try {
+      var ref = new URLSearchParams(location.search).get('ref') || '';
+      ref = cleanUser(ref);
+      if(/^[A-Za-z0-9_]{1,15}$/.test(ref)){
+        localStorage.setItem('jingouai_ref', ref);
+        var banner = document.getElementById('refBanner');
+        if(ref.toLowerCase() !== savedUser().toLowerCase()){
+          try {
+            if(!sessionStorage.getItem('jingouai_echo_sent_' + ref.toLowerCase())){
+              sessionStorage.setItem('jingouai_echo_sent_' + ref.toLowerCase(), '1');
+              fetch('/api/echo/click', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ref:ref, user:savedUser()})}).catch(function(){});
+            }
+          } catch(e2){}
+        }
+        if(banner){ banner.hidden = false; banner.innerHTML = '朋友 <span class="hl">@' + esc(ref) + '</span> 邀请你来：点上面「关注 +10」按钮领分，你额外多得 <span class="hl">+5 分</span>，朋友得 +10 分。'; }
+      }
+    } catch(e){}
+  })();
+  var flashTimer = null, flashSeconds = 0, flashActive = false;
+  function fmtCountdown(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s2 = sec%60;
+    return (h ? h + ' 小时 ' : '') + m + ' 分 ' + (s2 < 10 ? '0' : '') + s2 + ' 秒';
+  }
+  function tickFlash(){
+    var big = document.getElementById('flashBig');
+    if(!big || flashSeconds <= 0) return;
+    flashSeconds--;
+    big.textContent = (flashActive ? '还剩 ' : '下一场还有 ') + fmtCountdown(flashSeconds);
+    if(flashSeconds <= 0) loadEngagement();
+  }
+  function loadEngagement(){
+    var u = savedUser();
+    var url = '/api/engagement' + (/^[A-Za-z0-9_]{1,15}$/.test(u) ? '?user=' + encodeURIComponent(u) : '');
+    fetch(url).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok) return;
+      var flash = data.flash || {};
+      flashActive = !!flash.active;
+      flashSeconds = flashActive ? (flash.ends_in_seconds || 0) : (flash.starts_in_seconds || 0);
+      var big = document.getElementById('flashBig'), text = document.getElementById('flashText'), btn = document.getElementById('flashBtn');
+      if(big) big.textContent = (flashActive ? '还剩 ' : '下一场还有 ') + fmtCountdown(flashSeconds);
+      if(flashTimer) clearInterval(flashTimer);
+      flashTimer = setInterval(tickFlash, 1000);
+      if(text) text.textContent = flashActive
+        ? '「' + flash.label + '」进行中：' + flash.task + '，申报 +' + flash.points + ' 分，窗口一关过期不补。'
+        : '下一场「' + (flash.next ? flash.next.label : '限时任务') + '」北京时间 ' + (flash.next ? flash.next.start : '') + ':00 开始：' + (flash.next ? flash.next.task : '') + '，+' + (flash.next ? flash.next.points : '') + ' 分。先定个闹钟，别错过。';
+      if(btn){
+        btn.disabled = !flashActive || !!flash.done;
+        btn.textContent = flash.done ? '这场已领，下一场见' : (flashActive ? '做完了，申报 +' + flash.points + ' 分' : '还没开始，到点再来');
+      }
+      var weekly = data.weekly || {}, board = document.getElementById('weeklyBoard'), mineLine = document.getElementById('weeklyMine');
+      if(board){
+        board.innerHTML = (weekly.board && weekly.board.length)
+          ? weekly.board.map(function(row){
+              var me = u && row.user.toLowerCase() === u.toLowerCase();
+              return '<li' + (me ? ' class="me"' : '') + '><span>' + row.rank + '. @' + esc(row.user) + (me ? '（你）' : '') + '</span><span class="wk-pts">' + esc(row.earned) + ' 分</span></li>';
+            }).join('')
+          : '<li>本周还没人上榜，来抢第一个位置</li>';
+      }
+      if(mineLine && weekly.my){
+        mineLine.textContent = weekly.my.rank
+          ? (weekly.my.rank === 1 ? '你现在是本周第 1 名，守住它，后面的人正追着你。' : '你本周第 ' + weekly.my.rank + ' 名（' + weekly.my.earned + ' 分），再赚 ' + weekly.my.gap_to_next + ' 分就能超过 @' + weekly.my.next_user + '。')
+          : '你本周赚了 ' + weekly.my.earned + ' 分，还没进前 10，再赚 ' + weekly.my.gap_to_next + ' 分就能上榜。';
+      }
+      var mine = data.mine;
+      if(!mine) return;
+      var streakBig = document.getElementById('streakBig'), streakText = document.getElementById('streakText'), dots = document.getElementById('streakDots');
+      if(streakBig) streakBig.textContent = mine.streak + ' 天';
+      if(dots){
+        var html = '';
+        for(var i=1;i<=7;i++) html += '<span class="' + (i <= Math.min(mine.streak,7) ? 'on' : '') + '">' + i + '</span>';
+        dots.innerHTML = html;
+      }
+      if(streakText){
+        streakText.textContent = mine.at_risk
+          ? '警告：你已连签 ' + mine.streak + ' 天，今天还没签——今天不签，明天清零从头算。现在点下面签到保住它。'
+          : (mine.checked_today
+            ? '今天已签，连签 ' + mine.streak + ' 天。' + (mine.next_milestone ? '再连 ' + mine.next_milestone.left + ' 天到 ' + mine.next_milestone.days + ' 天里程碑，奖 +' + mine.next_milestone.bonus + ' 分。' : '最高里程碑已达成，继续保持。')
+            : '还没开始连签，今天签到就是第 1 天，连到第 3 天奖 +5、第 7 天奖 +15。');
+      }
+      var grid = document.getElementById('badgeGrid'), count = document.getElementById('badgeCount');
+      if(grid && mine.badges){
+        var lit = mine.badges.filter(function(b){ return b.unlocked; }).length;
+        if(count) count.textContent = lit + ' / ' + mine.badges.length + ' 已点亮';
+        grid.innerHTML = mine.badges.map(function(b){
+          var pct = Math.min(100, Math.round(b.progress / b.target * 100));
+          return '<div class="badge' + (b.unlocked ? ' on' : '') + '"><b>' + (b.unlocked ? '已点亮 · ' : '') + esc(b.name) + '</b>' + esc(b.desc) + '（' + b.progress + '/' + b.target + '）<span class="bar"><i style="width:' + pct + '%"></i></span></div>';
+        }).join('');
+      }
+      var linkEl = document.getElementById('inviteLink'), statsEl = document.getElementById('inviteStats'), shareBtn2 = document.getElementById('inviteShareBtn');
+      if(linkEl && mine.invite) linkEl.textContent = mine.invite.link;
+      if(statsEl && mine.invite) statsEl.textContent = '你已成功邀请 ' + mine.invite.total + ' 位朋友，今天 ' + mine.invite.today + ' / ' + mine.invite.daily_cap + ' 位。';
+      var mk = document.getElementById('makeupText'), db = document.getElementById('doubleText'), nc = document.getElementById('newcomerText'), ex = document.getElementById('expiryText'), dp = document.getElementById('drawPityText');
+      if(mk && mine.items) mk.textContent = '你有 ' + mine.items.makeup_card + ' 张补签卡。漏签了点「用补签卡」补近7天最近漏签日。';
+      if(db && mine.items) db.textContent = '你有 ' + mine.items.double_card + ' 张翻倍卡。' + (mine.items.double_active_day ? '已激活：' + mine.items.double_active_day + ' 签到翻倍。' : '用一张，下一次签到翻倍。');
+      if(nc && mine.newcomer) nc.textContent = mine.newcomer.claimed ? '新手奖励已到账：签满3天 +5 分。' : '新手进度：签到 ' + mine.newcomer.checkin_days + '/' + mine.newcomer.target + ' 天，签满奖 +' + mine.newcomer.bonus + ' 分。';
+      if(ex && mine.expiry) ex.textContent = mine.expiry.expiring_soon > 0 ? '提醒：你有 ' + mine.expiry.expiring_soon + ' 分将在7天内到期（' + String(mine.expiry.expiring_soon_at || '').slice(0,10) + '），及时调用成权益。' : (mine.expiry.next_expiry_at ? '最近一批凭证 ' + String(mine.expiry.next_expiry_at).slice(0,10) + ' 到期，90天内调用即可。' : '暂时没有临近到期的凭证。');
+      if(dp && mine.draw_pity) dp.textContent = '你的保底进度：已连续 ' + mine.draw_pity.since_prize + ' 抽没中5分以上，离保底还差 ' + mine.draw_pity.draws_to_pity + ' 抽（累计抽了 ' + mine.draw_pity.total_draws + ' 次）。';
+      if(shareBtn2 && mine.invite){
+        shareBtn2.href = 'https://x.com/intent/post?text=' + encodeURIComponent('在掘金AI实验室，贡献能调用模型算力、解锁深度内容。用我的链接你额外 +5 分：' + mine.invite.link);
+      }
+    }).catch(function(){});
+  }
+  var flashBtn = document.getElementById('flashBtn');
+  if(flashBtn) flashBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    var msg = document.getElementById('engageMsg');
+    flashBtn.disabled = true;
+    fetch('/api/flash/claim', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(msg){ msg.className = 'pool-msg ' + (res.data && res.data.ok ? 'ok' : 'err'); msg.textContent = res.data && res.data.ok ? '限时任务 +' + res.data.points_added + ' 分到账，赶上了。' : ((res.data && res.data.error) || '申报失败，请稍后再试。'); }
+        if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        loadBoard(); loadEngagement();
+      })
+      .catch(function(){ if(msg){ msg.className = 'pool-msg err'; msg.textContent = '接口暂时没通，请稍后再试。'; } flashBtn.disabled = false; });
+  });
+  var engageCheckinBtn = document.getElementById('engageCheckinBtn');
+  if(engageCheckinBtn) engageCheckinBtn.addEventListener('click', function(){ dailyClaim('checkin', engageCheckinBtn, '签到成功，连签保住了'); });
+  var inviteCopyBtn = document.getElementById('inviteCopyBtn');
+  if(inviteCopyBtn) inviteCopyBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u);
+    var link = 'https://jingouai.com/points.html?ref=' + encodeURIComponent(u) + '#points';
+    var text = '在掘金AI实验室，贡献能调用模型算力、解锁深度内容、参与每日智能挑战。用我的链接首次记录贡献你额外 +5 分：' + link;
+    var msg = document.getElementById('engageMsg');
+    function done(){ if(msg){ msg.className = 'pool-msg ok'; msg.textContent = '邀请文案已复制，发到 X 或群里，朋友领分你就 +10。'; } loadEngagement(); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){ if(msg){ msg.className = 'pool-msg err'; msg.textContent = '复制失败，手动复制上面的链接也可以。'; } });
+    else if(msg){ msg.className = 'pool-msg err'; msg.textContent = '浏览器不支持一键复制，手动复制上面的链接也可以。'; }
+  });
+
+  /* ---------- 核查任务 / 模拟盘 / 雷达订阅 ---------- */
+  function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function loadVerifyArchive(){
+    var el = document.getElementById('verifyArchive'); if(!el) return;
+    fetch('/api/verify?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.ok && d.cards.length) el.textContent = '我的挖掘档案：' + d.cards.slice(0,5).map(function(c){ return c.card_no + ' ' + c.verdict + '(' + c.score + ')'; }).join(' · ');
+    }).catch(function(){});
+  }
+  var verifyBtn = document.getElementById('verifyBtn');
+  if(verifyBtn) verifyBtn.addEventListener('click', function(){
+    var input = document.getElementById('verifyInput'), box = document.getElementById('verifyResult');
+    var target = input ? input.value.trim() : '';
+    if(!target){ box.textContent = '先粘贴一个仓库、链接或项目名。'; return; }
+    verifyBtn.disabled = true; box.textContent = '智能体核查中…';
+    fetch('/api/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), target:target})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(!d.ok){ box.textContent = d.error || '核查失败'; return; }
+        var c = d.card;
+        box.innerHTML = '<div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg-2)">'
+          + '<b>核查卡 ' + escHtml(c.card_no) + ' · ' + escHtml(c.verdict) + '（' + c.score + '/100）</b>'
+          + c.evidence.map(function(e){ return '<p style="margin:6px 0"><b>' + escHtml(e.dim) + '：</b>' + escHtml(e.finding) + '</p>'; }).join('')
+          + '<p style="margin:6px 0;font-size:.9em">' + escHtml(c.source) + '</p>'
+          + '<button class="pool-btn pool-btn-ghost" type="button" id="verifyShareBtn">复制核查卡文案发 X</button></div>';
+        showBalance(d.points); loadVerifyArchive();
+        var sb = document.getElementById('verifyShareBtn');
+        if(sb) sb.addEventListener('click', function(){
+          if(navigator.clipboard) navigator.clipboard.writeText(d.share_text).then(function(){ sb.textContent = '已复制，去 X 粘贴发布'; });
+        });
+      }).catch(function(){ box.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ verifyBtn.disabled = false; });
+  });
+  function loadSim(){
+    var sel = document.getElementById('simProject'), msg = document.getElementById('simMsg'); if(!sel) return;
+    fetch('/api/sim?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.ok) return;
+      if(!sel.options.length) d.projects.forEach(function(pr){ var o = document.createElement('option'); o.value = pr.id; o.textContent = pr.name + ' · ' + pr.note; sel.appendChild(o); });
+      var open = d.mine.filter(function(b){ return b.status === 'open'; }).length;
+      msg.textContent = '我的模拟盘：共 ' + d.stats.total + ' 注，进行中 ' + open + '，已结算 ' + d.stats.settled
+        + (d.stats.win_rate === null ? '' : '，胜率 ' + d.stats.win_rate + '%') + '。' + d.note;
+    }).catch(function(){});
+  }
+  var simBetBtn = document.getElementById('simBetBtn');
+  if(simBetBtn) simBetBtn.addEventListener('click', function(){
+    var sel = document.getElementById('simProject'), msg = document.getElementById('simMsg');
+    simBetBtn.disabled = true;
+    fetch('/api/sim/bet', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), project:sel.value})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        msg.textContent = d.ok ? ('已下注 ' + d.project.name + '，基线 ' + d.baseline_stars + ' 星。' + d.note) : (d.error || '下注失败');
+        if(d.ok) showBalance(d.points); loadSim();
+      }).catch(function(){ msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ simBetBtn.disabled = false; });
+  });
+  var simSettleBtn = document.getElementById('simSettleBtn');
+  if(simSettleBtn) simSettleBtn.addEventListener('click', function(){
+    var msg = document.getElementById('simMsg'); simSettleBtn.disabled = true;
+    fetch('/api/sim/settle', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser()})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        msg.textContent = d.ok ? (d.settled.length ? d.settled.map(function(x){ return x.repo + ' ' + x.baseline_stars + '→' + x.settle_stars + ' 星 ' + (x.won ? '命中 +' + x.payout : '未命中'); }).join('；') : d.note) : (d.error || '结算失败');
+        if(d.ok) showBalance(d.points); loadSim();
+      }).catch(function(){ msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ simSettleBtn.disabled = false; });
+  });
+  function loadRadar(){
+    var box = document.getElementById('radarSignals'); if(!box) return;
+    fetch('/api/radar?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.ok) return;
+      var subLine = d.subs.length ? '<p style="margin:4px 0">已订阅：' + d.subs.map(function(x){ return escHtml((d.topics[x.topic]||{}).label || x.topic) + ' 至 ' + escHtml(String(x.expires_at).slice(0,10)); }).join(' · ') + '</p>' : '';
+      box.innerHTML = subLine + d.signals.map(function(sig){
+        return '<p style="margin:6px 0"><b>' + escHtml(sig.day) + ' · ' + escHtml(sig.title) + '</b><br>'
+          + (sig.detail ? escHtml(sig.detail) : '订阅后看详情（坑与步骤）。') + '</p>';
+      }).join('');
+    }).catch(function(){});
+  }
+  var radarBtn = document.getElementById('radarBtn');
+  if(radarBtn) radarBtn.addEventListener('click', function(){
+    var sel = document.getElementById('radarTopic'); radarBtn.disabled = true;
+    fetch('/api/radar/subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), topic:sel.value})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(d.ok){ showBalance(d.points); loadRadar(); }
+        else { var box = document.getElementById('radarSignals'); if(box) box.textContent = d.error || '订阅失败'; }
+      }).catch(function(){})
+      .finally(function(){ radarBtn.disabled = false; });
+  });
+  loadVerifyArchive(); loadSim(); loadRadar();
+  loadBoard();
+  loadHappyBoard();
+  loadEngagement();
+  loadEcho();
+  if(savedUser()){
+    fetch('/api/points?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok) showBalance(data.points);
+    }).catch(function(){});
+  }
+
+
+  /* ---------- 身份恢复码 ---------- */
+  var recoveryCodeValue = '';
+  var recoveryGenBtn = document.getElementById('recoveryGenBtn');
+  if(recoveryGenBtn) recoveryGenBtn.addEventListener('click', function(){
+    var msg = document.getElementById('recoveryMsg');
+    recoveryGenBtn.disabled = true;
+    fetch('/api/identity/recovery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser()})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.ok && d.recovery_code){
+          recoveryCodeValue = d.recovery_code;
+          var el = document.getElementById('recoveryCode');
+          el.textContent = d.recovery_code; el.hidden = false;
+          document.getElementById('recoveryCopyBtn').hidden = false;
+          msg.className = 'pool-msg ok';
+          msg.textContent = '恢复码已生成，只显示这一次，请立刻存好。重新生成后旧码作废。';
+        } else { msg.className = 'pool-msg err'; msg.textContent = (d && d.error) || '生成失败，请稍后再试。'; }
+      })
+      .catch(function(){ msg.className = 'pool-msg err'; msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ recoveryGenBtn.disabled = false; });
+  });
+  var recoveryCopyBtn = document.getElementById('recoveryCopyBtn');
+  if(recoveryCopyBtn) recoveryCopyBtn.addEventListener('click', function(){
+    if(recoveryCodeValue) copyText(recoveryCodeValue,
+      function(){ flashBtn(recoveryCopyBtn, '已复制，存好它', '复制恢复码'); },
+      function(){ recoveryCopyBtn.textContent = '复制失败，请长按恢复码手动复制'; });
+  });
+  var recoveryRestoreBtn = document.getElementById('recoveryRestoreBtn');
+  if(recoveryRestoreBtn) recoveryRestoreBtn.addEventListener('click', function(){
+    var msg = document.getElementById('recoveryRestoreMsg');
+    var code = document.getElementById('recoveryInput').value.trim();
+    if(!code){ msg.className = 'pool-msg err'; msg.textContent = '先输入恢复码。'; return; }
+    recoveryRestoreBtn.disabled = true;
+    fetch('/api/identity/restore', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:code})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.ok && d.user){
+          saveUser(d.user);
+          msg.className = 'pool-msg ok';
+          msg.textContent = '身份已找回，正在刷新你的贡献…';
+          setTimeout(function(){ location.reload(); }, 800);
+        } else { msg.className = 'pool-msg err'; msg.textContent = (d && d.error) || '恢复码不对，请检查后再试。'; }
+      })
+      .catch(function(){ msg.className = 'pool-msg err'; msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ recoveryRestoreBtn.disabled = false; });
+  });
+
+})();
+</script>
+</body>
+</html>

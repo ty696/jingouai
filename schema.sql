@@ -29,3 +29,5 @@ CREATE INDEX IF NOT EXISTS idx_verify_cards_user ON verify_cards(username, id DE
 CREATE TABLE IF NOT EXISTS sim_bets (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, project_id TEXT NOT NULL, repo TEXT NOT NULL, cost INTEGER NOT NULL, baseline_stars INTEGER, settle_stars INTEGER, status TEXT NOT NULL DEFAULT 'open', payout INTEGER NOT NULL DEFAULT 0, settle_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE INDEX IF NOT EXISTS idx_sim_bets_user ON sim_bets(username, id DESC);
 CREATE TABLE IF NOT EXISTS radar_subs (username TEXT NOT NULL, topic TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, topic));
+CREATE TABLE IF NOT EXISTS identity_recovery (username TEXT PRIMARY KEY, display_name TEXT NOT NULL, code_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_identity_recovery_hash ON identity_recovery(code_hash);

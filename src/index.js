@@ -228,6 +228,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sim_bets (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, project_id TEXT NOT NULL, repo TEXT NOT NULL, cost INTEGER NOT NULL, baseline_stars INTEGER, settle_stars INTEGER, status TEXT NOT NULL DEFAULT 'open', payout INTEGER NOT NULL DEFAULT 0, settle_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sim_bets_user ON sim_bets(username, id DESC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS radar_subs (username TEXT NOT NULL, topic TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, topic))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS identity_recovery (username TEXT PRIMARY KEY, display_name TEXT NOT NULL, code_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_identity_recovery_hash ON identity_recovery(code_hash)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS challenge_answers (username TEXT NOT NULL, day TEXT NOT NULL, choice INTEGER NOT NULL, correct INTEGER NOT NULL, delta INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
   ]);
   // 存量积分一次性建批次：从升级日起算90天，不追溯扣旧分。
@@ -885,7 +887,7 @@ async function echoPanel(url, env) {
   if (!user) return json({ ok: false, error: "请提供有效的 X 用户名" }, 400);
   return json({ ok: true, user: user.display, echo: await echoSummary(env, user) });
 }
-// POST /api/echo/redeem {user, item, detail?}：话题加热150/置顶100/编号徽章300，登记待排期。
+// POST /api/echo/redeem {user, item, detail?}：话题加热150/置顶100登记3天内排期，编号徽章300自动编号即时交付。
 async function echoRedeem(request, env) {
   const body = await parseBody(request);
   if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
@@ -908,9 +910,43 @@ async function echoRedeem(request, env) {
     const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM echo_redemptions WHERE item = 'badge' AND badge_no IS NOT NULL").first();
     badgeNo = "JG-" + String((cnt ? cnt.n : 0) + 1).padStart(4, "0");
   }
-  const ins = await env.DB.prepare("INSERT INTO echo_redemptions (username, display_name, item, cost, detail, badge_no) VALUES (?, ?, ?, ?, ?, ?)").bind(user.username, user.display, body.item, def.cost, detail, badgeNo).run();
-  return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, item: body.item, label: def.label, badge_no: badgeNo, status: "pending", points_spent: def.cost, points: await currentPoints(env, user.username),
-    note: badgeNo ? "编号徽章 " + badgeNo + " 已发放，写进 X 简介：掘金AI实验室共创者 " + badgeNo : def.label + "已登记，我们会按登记顺序排期上站，进度看回响面板。" });
+  const status = badgeNo ? "delivered" : "pending";
+  const ins = await env.DB.prepare("INSERT INTO echo_redemptions (username, display_name, item, cost, detail, badge_no, status) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(user.username, user.display, body.item, def.cost, detail, badgeNo, status).run();
+  return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, item: body.item, label: def.label, badge_no: badgeNo, status, points_spent: def.cost, points: await currentPoints(env, user.username),
+    note: badgeNo ? "编号徽章 " + badgeNo + " 已即时发放，写进 X 简介：掘金AI实验室共创者 " + badgeNo : def.label + "已登记，3 天内按登记顺序排期上站，进度看回响面板。" });
+}
+
+
+// ---------- 身份恢复码：换设备/清缓存找回匿名身份 ----------
+// POST /api/identity/recovery {user}：生成恢复码（只存哈希，重新生成旧码作废，只显示一次）。
+async function identityRecoveryCreate(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "身份无效，请刷新页面再试" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf = new Uint8Array(12);
+  crypto.getRandomValues(buf);
+  const raw = [...buf].map((b) => alphabet[b % alphabet.length]).join("");
+  const code = "JG-" + raw.slice(0, 4) + "-" + raw.slice(4, 8) + "-" + raw.slice(8, 12);
+  const codeHash = await hashIp(code);
+  await env.DB.prepare("INSERT INTO identity_recovery (username, display_name, code_hash) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET display_name = excluded.display_name, code_hash = excluded.code_hash, created_at = datetime('now')")
+    .bind(user.username, user.display, codeHash).run();
+  return json({ ok: true, recovery_code: code, note: "恢复码只显示这一次，请立刻存好。重新生成后旧码作废，不要发给别人。" });
+}
+// POST /api/identity/restore {code}：凭恢复码找回身份（返回本机应保存的身份标识）。
+async function identityRestore(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const code = String(body.code || "").trim().toUpperCase();
+  if (!/^JG-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return json({ ok: false, error: "恢复码格式不对，应为 JG-XXXX-XXXX-XXXX" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "尝试太频繁，请稍后再试" }, 429);
+  const row = await env.DB.prepare("SELECT username, display_name FROM identity_recovery WHERE code_hash = ?").bind(await hashIp(code)).first();
+  if (!row) return json({ ok: false, error: "恢复码不对或已作废（重新生成过），请检查后再试" }, 404);
+  return json({ ok: true, user: row.display_name, points: await currentPoints(env, row.username), note: "身份已找回。" });
 }
 
 // ---------- 贡献者中心：深度内容解锁 / 每日智能挑战 ----------
@@ -1442,6 +1478,8 @@ export default {
         if (url.pathname === "/api/echo" && request.method === "GET") return await echoPanel(url, env);
         if (url.pathname === "/api/echo/heat" && request.method === "GET") return json({ ok: true, heat: await heatPool(env, beijingDay()) });
         if (url.pathname === "/api/echo/redeem" && request.method === "POST") return await echoRedeem(request, env);
+        if (url.pathname === "/api/identity/recovery" && request.method === "POST") return await identityRecoveryCreate(request, env);
+        if (url.pathname === "/api/identity/restore" && request.method === "POST") return await identityRestore(request, env);
         if (url.pathname === "/api/content" && request.method === "GET") return await deepContentList(url, env);
         if (url.pathname === "/api/content/unlock" && request.method === "POST") return await deepContentUnlock(request, env);
         if (url.pathname === "/api/challenge" && request.method === "GET") return await challengeStatus(url, env);
