@@ -205,6 +205,7 @@ footer{padding:44px 0 56px}
 <span class="rule"><b>+2 分</b>快乐打卡（每天一次）</span>
 <span class="rule"><b>−1 分</b>在线聊一次模型</span>
 <span class="rule"><b>−2 分</b>AI 工具箱一次</span>
+<span class="rule"><b>推文生成</b>短帖 −1 分 · 长帖 −5 分 · 深度 −10 分</span>
 <span class="rule"><b>任务板</b>每日任务赚积分</span>
 <span class="rule"><b>擂台投票</b>每天 +2 分</span>
 </div>
@@ -246,13 +247,16 @@ footer{padding:44px 0 56px}
 
 
 <section class="panel" id="tools">
-<h2>AI 工具箱 · 2 分/次</h2>
-<p>文案、标题、钩子、羊毛拆解，填主题直接出稿。还有 AI 算命、AI 测名字、AI 今日运势娱乐小工具，仅供娱乐参考、不迷信。通道没响应自动退分。与贡献者中心共用同一个匿名账户。</p>
+<h2>AI 工具箱 · 推文生成 1/5/10 分</h2>
+<p>推文生成三档：短帖 1 分（280 加权字内，中文约140字，普通号可直接发）、长帖 5 分（蓝V长文）、深度 10 分（结构化深度长文）。文案、标题、钩子、羊毛拆解等其他工具 2 分/次，填主题直接出稿。还有 AI 算命、AI 测名字、AI 今日运势娱乐小工具，仅供娱乐参考、不迷信。通道没响应自动退分。与贡献者中心共用同一个匿名账户。</p>
 <div class="setup-grid">
 <div class="field">
 <label for="toolSelect">选工具</label>
 <select class="select" id="toolSelect">
-<option value="copy">文案生成（X 短帖）</option>
+<option value="tweet_short">推文生成·短帖（280加权 · 1分）</option>
+<option value="tweet_long">推文生成·长帖（蓝V长文 · 5分）</option>
+<option value="tweet_deep">推文生成·深度（深度长文 · 10分）</option>
+<option value="copy">文案生成（X 短帖 · 2分）</option>
 <option value="title">标题生成（10 个）</option>
 <option value="hook">钩子生成（10 个开头）</option>
 <option value="breakdown">羊毛拆解（是什么/怎么领/坑/值不值）</option>
@@ -267,7 +271,7 @@ footer{padding:44px 0 56px}
 </div>
 </div>
 <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn btn-gold" id="toolBtn" type="button">生成 · 扣 2 分</button>
+<button class="btn btn-gold" id="toolBtn" type="button">生成 · 扣 1 分</button>
 <button class="btn btn-line" id="toolCopyBtn" type="button">复制结果</button>
 </div>
 <div class="tool-result" id="toolResult">结果会显示在这里。</div>
@@ -374,7 +378,7 @@ footer{padding:44px 0 56px}
 <p>赚分：签到 +3/天、快乐打卡 +2/天、供码 +5、专属链接回响访问 +1/次（每天上限 50）、新用户首次签到 +30。花分：</p>
 <div class="uses">
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
-<div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字、今日运势娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
+<div class="use"><h3>推文生成 · <b>短帖1/长帖5/深度10 分</b></h3><p>短帖280加权普通号直发，长帖蓝V长文，深度结构化长文；工具箱其他工具2分/次，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
 <div class="use"><h3>深度内容解锁 · <b>20 / 50 分</b></h3><p>验真清单与智能体流水线，贡献解锁专属阅读。</p><a class="btn btn-line" href="points.html">去解锁</a></div>
 <div class="use"><h3>AI 今日一图 · <b>2 分/次</b></h3><p>生成分享卡片，下载 PNG 发 X/朋友圈，分享带专属链接按真实回响记分。</p><a class="btn btn-line" href="#daily-card">去做卡片</a></div>
 <div class="use"><h3>智能体任务板 · <b>每日赚分</b></h3><p>签到、快乐打卡、验线索、提建议，每天一组任务。</p><a class="btn btn-line" href="#tasks">去做任务</a></div>
@@ -540,8 +544,10 @@ footer{padding:44px 0 56px}
   var toolResult = document.getElementById('toolResult');
   var toolMsg = document.getElementById('toolMsg');
   var toolBusy = false;
-  var toolHints = { copy:'例如：小红书 Dots API 免费，512K 上下文', title:'填要起标题的内容', hook:'填视频/帖子主题', breakdown:'填羊毛信息，例如：某平台免费额度怎么领', fortune:'填生日或生肖星座，例如：1995年属猪天秤座（娱乐参考）', name:'填要测的名字，例如：李小明（娱乐参考）', daily_fortune:'可填生肖/星座/关注方向，例如：属猪天秤座，今天想搞钱（也可不填）' };
-  if (toolSelect) toolSelect.addEventListener('change', function(){ toolInput.placeholder = toolHints[toolSelect.value] || '填主题或内容'; });
+  var toolHints = { tweet_short:'填主题/素材，例如：Keenable每月免费400美元搜索额度，域名邮箱可领', tweet_long:'填主题/素材，长帖约800-1500字', tweet_deep:'填主题/素材，深度长文约1500-3000字', copy:'例如：小红书 Dots API 免费，512K 上下文', title:'填要起标题的内容', hook:'填视频/帖子主题', breakdown:'填羊毛信息，例如：某平台免费额度怎么领', fortune:'填生日或生肖星座，例如：1995年属猪天秤座（娱乐参考）', name:'填要测的名字，例如：李小明（娱乐参考）', daily_fortune:'可填生肖/星座/关注方向，例如：属猪天秤座，今天想搞钱（也可不填）' };
+  var toolCosts = { tweet_short:1, tweet_long:5, tweet_deep:10 };
+  function toolCost(){ return toolCosts[toolSelect.value] || 2; }
+  if (toolSelect) toolSelect.addEventListener('change', function(){ toolInput.placeholder = toolHints[toolSelect.value] || '填主题或内容'; if (!toolBusy) toolBtn.textContent = '生成 · 扣 ' + toolCost() + ' 分'; });
   if (toolBtn) toolBtn.addEventListener('click', function(){
     if (toolBusy) return;
     var u = cleanUser();
@@ -565,7 +571,7 @@ footer{padding:44px 0 56px}
         if (d.ok && d.result) {
           toolResult.textContent = d.result;
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
-          toolMsg.textContent = (d.tool || '工具') + '完成，已调用 2 分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
+          toolMsg.textContent = (d.tool || '工具') + '完成，已调用 ' + (d.points_deducted || toolCost()) + ' 分' + (d.weighted_chars ? '，加权 ' + d.weighted_chars + '/' + d.weighted_limit + ' 字' + (d.over_limit ? '（超了，删减后再发）' : '（可直接发）') : '') + '，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
         } else {
           toolResult.textContent = '这次没生成出来。';
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
@@ -581,7 +587,7 @@ footer{padding:44px 0 56px}
       .finally(function(){
         toolBusy = false;
         toolBtn.disabled = false;
-        toolBtn.textContent = '生成 · 扣 2 分';
+        toolBtn.textContent = '生成 · 扣 ' + toolCost() + ' 分';
       });
   });
   if (toolCopyBtn) toolCopyBtn.addEventListener('click', function(){

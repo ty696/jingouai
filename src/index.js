@@ -3,7 +3,7 @@
 // 只存邀请码、剩余次数、X 用户名与积分；不存邮箱/密码/验证码。CORS 只允许 https://jingouai.com。
 // 积分规则：关注纯跳转不发分；转发带专属链接，按真实访问/新用户回响记分；供码 +5 分；领码有分扣 1 分（没分不设门槛）；
 //   每日签到 +3 分、快乐指数心情打卡（1-5 星）+2 分（北京时间每天各一次，今日快乐榜按星级展示）。
-// 算力用途：模型聊天 1 分/次、AI 工具箱 2 分/次、深度内容解锁 20/50 分、每日智能挑战答对 +2/答错 -1。
+// 算力用途：模型聊天 1 分/次、AI 工具箱 2 分/次、推文生成短帖 1 分（280 加权）/长帖 5 分/深度 10 分、深度内容解锁 20/50 分、每日智能挑战答对 +2/答错 -1。
 // 说明：不预发动作分，只奖励可归因的真实回响。
 // 模型网关：POST /api/chat 扣 1 积分转发免费模型（OpenAI 兼容格式）。
 //   密钥只放 Cloudflare 变量/密钥，绝不写进代码或仓库：
@@ -25,6 +25,9 @@ const CHAT_MAX_CONTENT_CHARS = 4000;
 const POINTS_CHECKIN_DAILY = 3;
 const POINTS_HAPPINESS_DAILY = 2;
 const POINTS_TOOL_COST = 2;
+const POINTS_TWEET_SHORT_COST = 1; // 短帖：280 加权字内（中文约140字，链接计23）
+const POINTS_TWEET_LONG_COST = 5; // 长帖：蓝V长文档
+const POINTS_TWEET_DEEP_COST = 10; // 深度推文：结构化深度长文
 const POINTS_DRAW_COST = 5;
 const POINTS_REPORT_COST = 50;
 const DAILY_ACTIONS = { checkin: POINTS_CHECKIN_DAILY, task_verify: 5, task_card: 5, task_feedback: 3 };
@@ -673,6 +676,9 @@ function pointsCatalog() {
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
       { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势/今日一图，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
       { id: "daily_card", label: "AI 今日一图分享卡片", cost: POINTS_TOOL_COST, url: "model.html#daily-card" },
+      { id: "tweet_short", label: "推文生成·短帖（280 加权字内，普通号可直接发）", cost: POINTS_TWEET_SHORT_COST, url: "model.html#tools" },
+      { id: "tweet_long", label: "推文生成·长帖（蓝V长文档）", cost: POINTS_TWEET_LONG_COST, url: "model.html#tools" },
+      { id: "tweet_deep", label: "推文生成·深度（结构化深度长文）", cost: POINTS_TWEET_DEEP_COST, url: "model.html#tools" },
       { id: "deep_verify", label: "解锁深度内容《" + DEEP_CONTENT[0].title + "》", cost: DEEP_CONTENT[0].cost, url: "points.html" },
       { id: "deep_pipeline", label: "解锁深度内容《" + DEEP_CONTENT[1].title + "》", cost: DEEP_CONTENT[1].cost, url: "points.html" },
       { id: "draw", label: "幸运探索（概率与保底公示）", cost: POINTS_DRAW_COST, url: "points.html" },
@@ -1134,16 +1140,32 @@ const AI_TOOLS = {
   name: { label: "AI 测名字（娱乐）", system: "你是娱乐向的 AI 测名字助手，仅供娱乐参考、不迷信。用户给一个名字，你从字形、读音、寓意、笔画趣味等角度轻松点评，给一个趣味评分和一句祝福。严禁断言命运吉凶、严禁说名字决定人生、不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，名字好听顺口就是好名字。" },
   daily_card: { label: "AI 今日一图", system: "你是分享卡片文案助手。用户给主题（没给就围绕 AI 搞钱/免费额度/今日好心情），生成一张适合发 X/朋友圈的今日一图卡片文案，严格按这个格式输出，不要多余解释：\n标题：一句话大标题（不超过18字）\n金句：一句有共鸣的话（不超过30字）\n要点1：具体信息或行动\n要点2：具体信息或行动\n要点3：具体信息或行动\n分享文案：配图发帖的一句话，带 jingouai.com。不夸大、不承诺收益、不荐币；数字没核实就不要编。" },
   daily_fortune: { label: "AI 今日运势（娱乐）", system: "你是娱乐向的 AI 今日运势助手，仅供娱乐参考、不迷信。结合用户提供的生肖、星座、生日或关注方向（没提供就写通用版），用轻松积极的口吻生成今日运势：综合趣味指数（星级）、事业/学习、财运氛围（只写消费与记账等日常提醒，严禁投资建议）、人际/感情、身心状态（只写作息运动等生活提醒，严禁医疗判断）、幸运色、幸运数字、宜做小事、少做小事、今日一句话。严禁断言命运吉凶、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑，不说破财、犯小人、血光之灾等恐吓话。结尾必须加一句：以上仅供娱乐参考，不迷信，今天过得怎么样主要看自己的行动。不要索要身份证号等隐私。" },
+  tweet_short: { label: "推文生成·短帖", cost: POINTS_TWEET_SHORT_COST, weighted_limit: 280, system: "你是中文 X 推文助手。把用户给的主题/素材写成一条普通号可直接发布的短帖：严格控制在 280 加权字以内（中文每字计2、链接计23，即中文约140字内，宁短勿超）；开头钩子选一（反常识/具体数字/提问/信息缺口），中间给结论或步骤，结尾留互动钩子；不夸大、不承诺收益、不荐币喊单；数字没核实不要编，用户没给的事实不要虚构。只输出推文正文本身，不要解释、不要字数说明。" },
+  tweet_long: { label: "推文生成·长帖", cost: POINTS_TWEET_LONG_COST, system: "你是中文 X 长帖助手（蓝V长文档）。把用户给的主题/素材写成一篇可直接发布的长帖，约800-1500字：第一行强钩子，随后分段讲清是什么、怎么做、坑在哪、结论，段落短、空行分隔，适当用编号清单；结尾留互动问题；不夸大、不承诺收益、不荐币喊单；数字与事实只用用户给的，没给的标注以官方为准，不要虚构。只输出长帖正文本身。" },
+  tweet_deep: { label: "推文生成·深度", cost: POINTS_TWEET_DEEP_COST, system: "你是中文 X 深度长文助手。把用户给的主题/素材写成一篇结构化深度推文，约1500-3000字：标题行钩子、核心结论先行、背景与证据、拆解分析（机制/成本/风险/适合谁）、实操步骤、避坑清单、结尾判断与互动钩子；小标题分节，清单化表达；不夸大、不承诺收益、不荐币喊单；只用用户提供的事实与数字，缺失处明确标注待核实/以官方为准，绝不编造数据、来源或实测结果。只输出正文本身。" },
 };
 
-// POST /api/tools {user, tool, input, model}：2 分/次，先确认通道再扣分，失败退款。
+// X 加权字数近似：链接计23，中文/日韩/emoji 计2，其余计1（与 X 计数口径对齐）。
+function xWeightedLength(text) {
+  const urls = String(text).match(/https?:\/\/\S+/g) || [];
+  let rest = String(text);
+  for (const u of urls) rest = rest.replace(u, "");
+  let n = urls.length * 23;
+  for (const ch of rest) {
+    const cp = ch.codePointAt(0);
+    n += (cp >= 0x1100 && (cp <= 0x11ff || cp >= 0x2e80)) ? 2 : 1;
+  }
+  return n;
+}
+
+// POST /api/tools {user, tool, input, model}：工具箱 2 分/次，推文短帖1/长帖5/深度10 分，先确认通道再扣分，失败退款。
 async function aiTool(request, env) {
   const body = await parseBody(request);
   if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
   const user = normalizeUser(body.user);
   if (!user) return json({ ok: false, error: "请先填你的 X 用户名（1-15 位字母、数字或下划线）" }, 400);
   const tool = AI_TOOLS[String(body.tool || "").toLowerCase()];
-  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name / daily_fortune / daily_card" }, 400);
+  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name / daily_fortune / daily_card / tweet_short / tweet_long / tweet_deep" }, 400);
   let input = String(body.input || "").trim().slice(0, CHAT_MAX_CONTENT_CHARS);
   if (!input && String(body.tool || "").toLowerCase() === "daily_fortune") input = "请生成今天的通用版今日运势";
   if (!input && String(body.tool || "").toLowerCase() === "daily_card") input = "AI 搞钱与免费额度，今日好心情";
@@ -1166,19 +1188,20 @@ async function aiTool(request, env) {
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "用得太频繁了，请稍后再试" }, 429);
-  if (!(await spendPoints(env, user, POINTS_TOOL_COST, "ai_tool"))) {
-    return json({ ok: false, error: "算力不足，AI 工具箱调用要 " + POINTS_TOOL_COST + " 分/次。签到 +3、供码 +5，或分享专属链接赚回响。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  const cost = tool.cost || POINTS_TOOL_COST;
+  if (!(await spendPoints(env, user, cost, "ai_tool"))) {
+    return json({ ok: false, error: "算力不足，" + tool.label + " 要 " + cost + " 分/次。签到 +3、供码 +5，或分享专属链接赚回响。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
   }
 
   const messages = [{ role: "system", content: tool.system }, { role: "user", content: input }];
   for (const provider of candidates) {
     try {
       const reply = await callProvider(provider, messages);
-      return json({ ok: true, tool: tool.label, result: reply, provider: provider.id, provider_label: provider.label, model: provider.model, points_deducted: POINTS_TOOL_COST, points: await currentPoints(env, user.username) });
+      return json({ ok: true, tool: tool.label, result: reply, provider: provider.id, provider_label: provider.label, model: provider.model, points_deducted: cost, weighted_chars: tool.weighted_limit ? xWeightedLength(reply) : undefined, weighted_limit: tool.weighted_limit || undefined, over_limit: tool.weighted_limit ? xWeightedLength(reply) > tool.weighted_limit : undefined, points: await currentPoints(env, user.username) });
     } catch (e) { /* auto 模式继续试下一个通道 */ }
   }
-  await refundPoints(env, user, POINTS_TOOL_COST, "ai_tool_refund");
-  return json({ ok: false, error: "模型暂时没响应，积分已退回，请稍后再试。", code: "upstream_failed", points_refunded: POINTS_TOOL_COST, points: await currentPoints(env, user.username) }, 502);
+  await refundPoints(env, user, cost, "ai_tool_refund");
+  return json({ ok: false, error: "模型暂时没响应，积分已退回，请稍后再试。", code: "upstream_failed", points_refunded: cost, points: await currentPoints(env, user.username) }, 502);
 }
 
 // GET /api/tasks?user=xxx：智能体任务板，返回今日任务与完成状态。
