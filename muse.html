@@ -129,6 +129,16 @@ a{color:inherit;text-decoration:none}
 .code-item.is-used .code-item-code,.code-item.is-expired .code-item-code{text-decoration:line-through;color:var(--text-3)}
 .code-item.is-used .code-badge .dot,.code-item.is-expired .code-badge .dot{background:var(--text-3)}
 .code-item.is-used .code-copy-btn,.code-item.is-expired .code-copy-btn{background:transparent;color:var(--text-3);border-color:var(--line-strong);cursor:not-allowed}
+.pool-form{display:grid;gap:12px;margin:16px 0 6px}
+.pool-form label{color:var(--text-3);font-size:13px;font-weight:600;letter-spacing:.08em}
+.pool-input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:16px;font-family:inherit;letter-spacing:.14em;text-transform:uppercase}
+.pool-input:focus{outline:none;border-color:var(--gold)}
+.pool-select{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:15px;font-family:inherit}
+.pool-select:focus{outline:none;border-color:var(--gold)}
+.pool-msg{font-size:13.5px;min-height:20px}
+.pool-msg.ok{color:#8fae7c}
+.pool-msg.err{color:#d08a7a}
+.pool-empty{color:var(--text-3);font-size:14px;border:1px dashed var(--line-strong);border-radius:12px;padding:18px 20px;text-align:center}
 .pool-rules{margin-top:16px;border:1px solid var(--line-strong);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel);padding:18px 22px;color:var(--text-2);font-size:14.5px}
 .pool-rules strong{color:var(--text);font-weight:650}
 .pool-rules ul{margin:8px 0 0 20px}
@@ -308,12 +318,23 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         <h3>有闲置邀请码？供出来</h3>
         <p>你的邀请码没用完，放着也是过期。供到这里，需要的人直接领，你也能拿到邀请奖励。</p>
         <ol>
-          <li>私信 X <span class="hl">@bitcoins8888</span>，只发邀请码本身和剩余次数。</li>
-          <li>我们核实格式与状态后，<span class="hl">上架到右侧清单</span>，标注更新时间。</li>
-          <li>用完或过期后及时下架，不让领码的人白跑。</li>
+          <li>在下方填邀请码和剩余次数，点提交。</li>
+          <li>提交后<span class="hl">立即上架到右侧清单</span>，标注剩余次数与时间。</li>
+          <li>超过 3 天或用完后<span class="hl">自动下架</span>，不让领码的人白跑。</li>
         </ol>
-        <a class="pool-btn pool-btn-gold" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">去 X 私信提交邀请码</a>
-        <p style="margin-top:14px;color:var(--text-3);font-size:13.5px">只发邀请码本身。不要发邮箱、密码、验证码，我们也不会要。</p>
+        <div class="pool-form">
+          <label for="supplyCode">邀请码（6 位字母或数字）</label>
+          <input class="pool-input" id="supplyCode" type="text" maxlength="6" autocomplete="off" placeholder="例如 19PX6X">
+          <label for="supplyRemaining">剩余次数</label>
+          <select class="pool-select" id="supplyRemaining">
+            <option value="3">还可使用 3 次</option>
+            <option value="2">还可使用 2 次</option>
+            <option value="1">还可使用 1 次</option>
+          </select>
+          <button class="pool-btn pool-btn-gold" type="button" id="supplyBtn" style="justify-content:center">提交上架</button>
+          <p class="pool-msg" id="supplyMsg"></p>
+        </div>
+        <p style="margin-top:8px;color:var(--text-3);font-size:13.5px">只填邀请码本身。不要填邮箱、密码、验证码，我们也不会要。提交不了也可以私信 X <span class="hl">@bitcoins8888</span>。</p>
       </div>
       <div class="pool-col">
         <div class="pool-tag">需方 · 我需要邀请码</div>
@@ -339,7 +360,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       <strong>集合规则（先说清）：</strong>
       <ul>
         <li>这里<span class="hl">只展示邀请码本身</span>，不收邮箱、密码、验证码，不代注册、不卖账号。</li>
-        <li>邀请码由供方自愿提供、免费领取；<span class="hl">用完或过期及时下架</span>，状态以清单标注为准，领前看更新时间。</li>
+        <li>邀请码由供方自愿提供、免费领取；<span class="hl">超过 3 天或用完自动下架</span>，剩余次数实时显示，领前看更新时间。</li>
         <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
         <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
       </ul>
@@ -547,14 +568,97 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       function(){ shareBtn.textContent = '复制失败，请长按上方文案手动复制'; });
   });
 
-  /* ---------- 邀请码清单复制 ---------- */
-  document.querySelectorAll('#codeList .code-copy-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if(btn.disabled) return;
-      copyText(btn.getAttribute('data-copy'),
-        function(){ flashBtn(btn, '已复制，去兑换吧', '一键复制'); },
-        function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
+  /* ---------- 邀请码集合：接口动态清单 ---------- */
+  var codeList = document.getElementById('codeList');
+  function esc(str){ return String(str).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtDate(str){
+    if(!str) return '';
+    var d = new Date(String(str).replace(' ', 'T') + 'Z');
+    if(isNaN(d)) return esc(String(str).slice(0,10));
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function bindCopyBtns(){
+    codeList.querySelectorAll('.code-copy-btn').forEach(function(btn){
+      if(btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        if(btn.disabled) return;
+        var c = btn.getAttribute('data-copy');
+        copyText(c,
+          function(){
+            flashBtn(btn, '已复制，去兑换吧', '一键复制');
+            fetch('/api/codes/use', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c})})
+              .then(function(){ setTimeout(loadCodes, 1200); }).catch(function(){});
+          },
+          function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
+      });
     });
+  }
+  function renderCodes(codes){
+    if(!codes || !codes.length){
+      codeList.innerHTML = '<div class="pool-empty">清单暂时没码了。去 X 求码，或等供方上架。</div>';
+      return;
+    }
+    codeList.innerHTML = codes.map(function(item){
+      return '<div class="code-item">'
+        + '<div class="code-item-top"><span class="code-item-code mono">' + esc(item.code) + '</span>'
+        + '<span class="code-badge"><span class="dot"></span>可用</span></div>'
+        + '<p class="code-item-meta">还可使用 <span class="hl">' + esc(item.remaining) + ' 次</span>'
+        + (item.created_at ? ' · 上架于 ' + fmtDate(item.created_at) + ' · 超过 3 天自动下架' : '')
+        + '</p>'
+        + '<button class="code-copy-btn" type="button" data-copy="' + esc(item.code) + '">一键复制</button></div>';
+    }).join('');
+    bindCopyBtns();
+  }
+  function loadCodes(){
+    fetch('/api/codes').then(function(r){
+      if(!r.ok) throw new Error('bad');
+      return r.json();
+    }).then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.codes)) throw new Error('bad');
+      renderCodes(data.codes);
+    }).catch(function(){
+      /* 接口没通：保留静态 19PX6X 兜底，只绑复制 */
+      bindCopyBtns();
+    });
+  }
+  loadCodes();
+
+  /* ---------- 供方提交 ---------- */
+  var supplyBtn = document.getElementById('supplyBtn');
+  var supplyMsg = document.getElementById('supplyMsg');
+  supplyBtn.addEventListener('click', function(){
+    var c = document.getElementById('supplyCode').value.trim().toUpperCase();
+    var remaining = Number(document.getElementById('supplyRemaining').value);
+    supplyMsg.className = 'pool-msg';
+    if(!/^[A-Z0-9]{6}$/.test(c)){
+      supplyMsg.className = 'pool-msg err';
+      supplyMsg.textContent = '邀请码须为 6 位字母或数字，请检查后再提交。';
+      return;
+    }
+    supplyBtn.disabled = true;
+    supplyBtn.textContent = '提交中…';
+    fetch('/api/codes', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, remaining:remaining})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          supplyMsg.className = 'pool-msg ok';
+          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，超过 3 天自动下架。';
+          document.getElementById('supplyCode').value = '';
+          loadCodes();
+        } else {
+          supplyMsg.className = 'pool-msg err';
+          supplyMsg.textContent = (res.data && res.data.error) ? res.data.error : '提交失败，请稍后再试，或私信 X 提交。';
+        }
+      })
+      .catch(function(){
+        supplyMsg.className = 'pool-msg err';
+        supplyMsg.textContent = '接口暂时没通，请稍后再试，或私信 X @bitcoins8888 提交。';
+      })
+      .finally(function(){
+        supplyBtn.disabled = false;
+        supplyBtn.textContent = '提交上架';
+      });
   });
 
   /* ---------- FAQ 折叠 ---------- */

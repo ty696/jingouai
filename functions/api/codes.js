@@ -7,10 +7,23 @@ export async function onRequestGet({ request, env }) {
   const blocked = checkOrigin(request);
   if (blocked) return blocked;
   try {
+    // 自动清除：超过3天下架、用完下架
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE codes SET status = 'expired', updated_at = datetime('now') " +
+          "WHERE status = 'available' AND created_at < datetime('now', '-3 days')"
+      ),
+      env.DB.prepare(
+        "UPDATE codes SET status = 'used', updated_at = datetime('now') " +
+          "WHERE status = 'available' AND remaining <= 0"
+      ),
+    ]);
     const { results } = await env.DB
       .prepare(
-        "SELECT code, remaining, created_at, updated_at FROM codes " +
-          "WHERE status = 'available' AND remaining > 0 ORDER BY created_at DESC LIMIT 100"
+        "SELECT code, remaining, created_at FROM codes " +
+          "WHERE status = 'available' AND remaining > 0 " +
+          "AND created_at >= datetime('now', '-3 days') " +
+          "ORDER BY created_at DESC LIMIT 100"
       )
       .all();
     return json({ ok: true, codes: results });
