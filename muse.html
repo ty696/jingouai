@@ -240,6 +240,20 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .points-use h4 b{color:var(--gold)}
 .points-use p{font-size:13.5px;margin-bottom:12px}
 .points-use .pool-btn{padding:9px 18px;font-size:13.5px}
+.happy-box{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:18px 20px}
+.happy-box h4{font-size:15px;font-weight:660;margin-bottom:4px}
+.happy-box h4 b{color:var(--gold)}
+.happy-box p{font-size:13.5px;margin-bottom:12px}
+.happy-stars{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.happy-star{border:1px solid var(--line-strong);background:var(--panel);color:var(--text-3);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.happy-star.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:700}
+.happy-board{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.happy-board ol{list-style:none;counter-reset:rank}
+.happy-board li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+.happy-board li:last-child{border-bottom:none}
+.happy-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
+.happy-board .hb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.happy-board .hb-score{color:var(--gold);font-weight:660;white-space:nowrap}
 @media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}.points-uses{grid-template-columns:1fr}}
 </style>
 </head>
@@ -348,13 +362,15 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     </div>
     <div class="points-box" id="points">
       <div class="pool-tag">Points · 积分闭环</div>
-      <h3>关注、点赞、分享攒积分，聊天、工具、抽奖花积分</h3>
-      <p>积分在这里流转：关注、点赞、分享、供码都能赚；领码、聊模型、用 AI 工具、抽奖、换实测报告都能花。积分只在本页使用，不能换钱、不能转让。</p>
+      <h3>关注、点赞、分享、签到攒积分，聊天、工具、抽奖花积分</h3>
+      <p>积分在这里流转：关注、点赞、分享、供码、每日签到、快乐打卡都能赚；领码、聊模型、用 AI 工具、抽奖、换实测报告都能花。每天来签个到、记一下心情，快乐指数一点点涨。</p>
       <div class="points-rules">
         <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
         <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
         <span class="points-rule"><b>+2 分</b>点赞申报（每天一次）</span>
         <span class="points-rule"><b>+10 分</b>分享申报（每天一次）</span>
+        <span class="points-rule"><b>+3 分</b>每日签到（每天一次）</span>
+        <span class="points-rule"><b>+2 分</b>快乐打卡（每天一次）</span>
         <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
       </div>
       <div class="points-grid">
@@ -373,6 +389,9 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
               <button class="pool-btn pool-btn-ghost" type="button" id="shareCopyBtn">复制分享文案</button>
               <button class="pool-btn pool-btn-gold" type="button" id="shareBtn">分享后领 +10 分</button>
             </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="pool-btn pool-btn-gold" type="button" id="checkinBtn">每日签到 +3 分</button>
+            </div>
             <p class="pool-msg" id="pointsMsg"></p>
             <p class="points-balance" id="pointsBalance"></p>
           </div>
@@ -380,6 +399,23 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         <div class="points-board">
           <h4>积分榜 · 前 10</h4>
           <ol id="pointsBoard"><li><span class="pb-user">加载中…</span></li></ol>
+        </div>
+      </div>
+      <div class="happy-box" id="happiness">
+        <h4>每日快乐指数 · <b>心情打卡 +2 分</b></h4>
+        <p>今天心情几颗星？选好点打卡，每天一次（北京时间）。不开心也没关系，如实记，明天再来看看有没有涨一点。</p>
+        <div class="happy-stars" id="happyStars" role="radiogroup" aria-label="今日心情星级">
+          <button class="happy-star" type="button" data-score="1">1 星 · 有点累</button>
+          <button class="happy-star" type="button" data-score="2">2 星 · 一般般</button>
+          <button class="happy-star" type="button" data-score="3">3 星 · 还不错</button>
+          <button class="happy-star" type="button" data-score="4">4 星 · 挺开心</button>
+          <button class="happy-star" type="button" data-score="5">5 星 · 快乐拉满</button>
+        </div>
+        <button class="pool-btn pool-btn-gold" type="button" id="happyBtn">心情打卡 +2 分</button>
+        <div class="happy-board">
+          <h4>今日快乐榜</h4>
+          <p id="happyStats" style="margin-bottom:6px">加载中…</p>
+          <ol id="happyBoard"><li><span class="hb-user">加载中…</span></li></ol>
         </div>
       </div>
       <div class="points-uses">
@@ -404,7 +440,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
           <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记兑换</button>
         </div>
       </div>
-      <p class="points-note">如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞和分享分每天各一次（北京时间）。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      <p class="points-note">如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
     </div>
   </div>
 </section>
@@ -959,6 +995,70 @@ function validPointsUser(){
   if(likeBtn) likeBtn.addEventListener('click', function(){ dailyClaim('like', likeBtn, '谢谢点赞'); });
   var shareBtn = document.getElementById('shareBtn');
   if(shareBtn) shareBtn.addEventListener('click', function(){ dailyClaim('share', shareBtn, '谢谢分享'); });
+  var checkinBtn = document.getElementById('checkinBtn');
+  if(checkinBtn) checkinBtn.addEventListener('click', function(){ dailyClaim('checkin', checkinBtn, '签到成功，今天也要开心'); });
+  var happyScore = 0;
+  var happyStars = document.querySelectorAll('#happyStars .happy-star');
+  happyStars.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      happyScore = Number(btn.getAttribute('data-score')) || 0;
+      happyStars.forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-score')) <= happyScore); });
+    });
+  });
+  function loadHappyBoard(){
+    var board = document.getElementById('happyBoard');
+    var stats = document.getElementById('happyStats');
+    if(!board) return;
+    fetch('/api/happiness/board').then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
+      if(stats) stats.textContent = data.total
+        ? '今天已有 ' + data.total + ' 人打卡，平均快乐指数 ' + data.average + ' 星。'
+        : '今天还没人打卡，来做第一个，把快乐指数带起来。';
+      if(!data.board.length){
+        board.innerHTML = '<li><span class="hb-user">暂无打卡记录</span></li>';
+        return;
+      }
+      board.innerHTML = data.board.slice(0,10).map(function(row){
+        var stars = '';
+        for(var i=0;i<row.score;i++) stars += '★';
+        return '<li><span class="hb-user">@' + esc(row.user) + '</span><span class="hb-score">' + stars + ' ' + esc(row.score) + ' 星</span></li>';
+      }).join('');
+    }).catch(function(){
+      if(stats) stats.textContent = '今日快乐榜暂时加载不了，稍后再看。';
+      board.innerHTML = '<li><span class="hb-user">加载失败</span></li>';
+    });
+  }
+  var happyBtn = document.getElementById('happyBtn');
+  if(happyBtn) happyBtn.addEventListener('click', function(){
+    var u = validPointsUser();
+    if(!u) return;
+    if(!happyScore){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '先选今天的心情星级，再打卡。';
+      return;
+    }
+    pointsMsg.className = 'pool-msg';
+    happyBtn.disabled = true;
+    fetch('/api/happiness', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, score:happyScore})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = '快乐打卡成功，今日 ' + res.data.score + ' 星，+' + res.data.points_added + ' 分已到账。';
+          showBalance(res.data.points);
+          loadBoard();
+          loadHappyBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '打卡失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+          loadHappyBoard();
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ happyBtn.disabled = false; });
+  });
   var shareCopyBtn = document.getElementById('shareCopyBtn');
   if(shareCopyBtn) shareCopyBtn.addEventListener('click', function(){
     var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。关注、点赞、分享还能攒积分换模型聊天。 jingouai.com/muse.html';
@@ -1002,6 +1102,7 @@ function validPointsUser(){
     spendAction('/api/report/redeem', reportBtn, function(d){ return '已登记兑换（编号 ' + (d.redemption_id || '—') + '），花了 ' + d.points_spent + ' 分。' + (d.note || ''); });
   });
   loadBoard();
+  loadHappyBoard();
 
   /* ---------- FAQ 折叠 ---------- */
   var items = document.querySelectorAll('#faqList .faq-item');

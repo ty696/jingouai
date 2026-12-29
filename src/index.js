@@ -1,7 +1,8 @@
 // 掘金AI实验室 Workers 入口：静态资产 + 邀请码 API + 积分闭环（D1 env.DB）
 // 只存邀请码、剩余次数、X 用户名与积分；不存邮箱/密码/验证码。CORS 只允许 https://jingouai.com。
 // 积分规则：关注 X 自觉申报领 10 分（每用户名一次）；供码 +5 分；领码有分扣 1 分（没分不设门槛）；
-//   每日点赞申报 +2 分、每日分享申报 +10 分（北京时间每天各一次，自觉申报无法自动验证）。
+//   每日点赞申报 +2 分、每日分享申报 +10 分（北京时间每天各一次，自觉申报无法自动验证）；
+//   每日签到 +3 分、快乐指数心情打卡（1-5 星）+2 分（北京时间每天各一次，今日快乐榜按星级展示）。
 // 积分用途：模型聊天 1 分/次、AI 工具箱 2 分/次、小游戏抽奖 5 分/次、实测报告兑换 50 分（占位登记）。
 // 说明：无法自动验证是否真关注，靠自觉申报，如实标注，不装作已验证。
 // 模型网关：POST /api/chat 扣 1 积分转发免费模型（OpenAI 兼容格式）。
@@ -24,10 +25,12 @@ const CHAT_MAX_MESSAGES = 12;
 const CHAT_MAX_CONTENT_CHARS = 4000;
 const POINTS_LIKE_DAILY = 2;
 const POINTS_SHARE_DAILY = 10;
+const POINTS_CHECKIN_DAILY = 3;
+const POINTS_HAPPINESS_DAILY = 2;
 const POINTS_TOOL_COST = 2;
 const POINTS_DRAW_COST = 5;
 const POINTS_REPORT_COST = 50;
-const DAILY_ACTIONS = { like: POINTS_LIKE_DAILY, share: POINTS_SHARE_DAILY };
+const DAILY_ACTIONS = { like: POINTS_LIKE_DAILY, share: POINTS_SHARE_DAILY, checkin: POINTS_CHECKIN_DAILY };
 // 小游戏抽奖奖池（期望返还约 2.65 分 < 5 分成本，积分净消耗，不刷分）
 const DRAW_PRIZES = [
   { points: 0, label: "谢谢参与", weight: 50 },
@@ -84,6 +87,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limit_chat (ip_hash TEXT NOT NULL, window_hour TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_hash, window_hour))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS daily_actions (username TEXT NOT NULL, action TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, action, day))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS report_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, cost INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS happiness_checkins (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, score INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_happiness_day_score ON happiness_checkins(day, score DESC, created_at ASC)"),
   ]);
 }
 function normalizeUser(raw) {
@@ -228,7 +233,8 @@ async function getPoints(url, env) {
   const row = await env.DB.prepare("SELECT display_name, points, claimed_follow FROM points WHERE username = ?").bind(user.username).first();
   const day = beijingDay();
   const { results: acts } = await env.DB.prepare("SELECT action FROM daily_actions WHERE username = ? AND day = ?").bind(user.username, day).all();
-  const daily = { like: acts.some((a) => a.action === "like"), share: acts.some((a) => a.action === "share"), day };
+  const happy = await env.DB.prepare("SELECT score FROM happiness_checkins WHERE username = ? AND day = ?").bind(user.username, day).first();
+  const daily = { like: acts.some((a) => a.action === "like"), share: acts.some((a) => a.action === "share"), checkin: acts.some((a) => a.action === "checkin"), happiness: !!happy, happiness_score: happy ? happy.score : null, day };
   if (!row) return json({ ok: true, user: user.display, points: 0, claimed_follow: false, exists: false, daily });
   return json({ ok: true, user: row.display_name, points: row.points, claimed_follow: !!row.claimed_follow, exists: true, daily });
 }
@@ -238,7 +244,7 @@ async function pointsBoard(env) {
 }
 
 
-// POST /api/points/action {user, action:"like"|"share"}：每日点赞 +2 / 分享 +10，自觉申报、每天各一次。
+// POST /api/points/action {user, action:"like"|"share"|"checkin"}：每日点赞 +2 / 分享 +10 / 签到 +3，每天各一次。
 async function dailyAction(request, env) {
   const body = await parseBody(request);
   if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
@@ -246,17 +252,51 @@ async function dailyAction(request, env) {
   if (!user) return json({ ok: false, error: "X 用户名须为 1-15 位字母、数字或下划线" }, 400);
   const action = String(body.action || "").toLowerCase();
   const reward = DAILY_ACTIONS[action];
-  if (!reward) return json({ ok: false, error: "action 须为 like 或 share" }, 400);
+  if (!reward) return json({ ok: false, error: "action 须为 like、share 或 checkin" }, 400);
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "申报太频繁，请稍后再试" }, 429);
   const day = beijingDay();
   // 先占位防重复：主键 (username, action, day)，冲突即今天已领。
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO daily_actions (username, action, day) VALUES (?, ?, ?)").bind(user.username, action, day).run();
   if (!ins.meta || ins.meta.changes === 0) {
-    return json({ ok: false, error: action === "like" ? "今天已经领过点赞积分了，明天再来。" : "今天已经领过分享积分了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
+    const doneLabel = action === "like" ? "点赞" : action === "share" ? "分享" : "签到";
+    return json({ ok: false, error: "今天已经领过" + doneLabel + "积分了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
   }
   const points = await addPoints(env, user, reward, "daily_" + action);
-  return json({ ok: true, user: user.display, action, day, points_added: reward, points, note: "点赞/分享为自觉申报，未自动验证" });
+  return json({ ok: true, user: user.display, action, day, points_added: reward, points, note: action === "checkin" ? "每日签到成功，明天继续。" : "点赞/分享为自觉申报，未自动验证" });
+}
+
+// POST /api/happiness {user, score:1-5}：快乐指数心情打卡 +2 分，北京时间每天一次。
+async function happinessCheckin(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "X 用户名须为 1-15 位字母、数字或下划线" }, 400);
+  const score = Number(body.score);
+  if (!Number.isInteger(score) || score < 1 || score > 5) return json({ ok: false, error: "心情须选 1 到 5 星" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "打卡太频繁，请稍后再试" }, 429);
+  const day = beijingDay();
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO happiness_checkins (username, display_name, day, score) VALUES (?, ?, ?, ?)")
+    .bind(user.username, user.display, day, score).run();
+  if (!ins.meta || ins.meta.changes === 0) {
+    const existing = await env.DB.prepare("SELECT score FROM happiness_checkins WHERE username = ? AND day = ?").bind(user.username, day).first();
+    return json({ ok: false, error: "今天已经打过卡了，明天再来记录快乐指数。", code: "already_claimed_today", score: existing ? existing.score : null, points: await currentPoints(env, user.username) }, 409);
+  }
+  const points = await addPoints(env, user, POINTS_HAPPINESS_DAILY, "daily_happiness");
+  return json({ ok: true, user: user.display, day, score, points_added: POINTS_HAPPINESS_DAILY, points });
+}
+
+// GET /api/happiness/board：今日快乐榜（星级高到低、同星先打卡在前）+ 今日统计。
+async function happinessBoard(env) {
+  const day = beijingDay();
+  const { results } = await env.DB.prepare(
+    "SELECT display_name AS user, score, created_at FROM happiness_checkins WHERE day = ? ORDER BY score DESC, created_at ASC LIMIT 20"
+  ).bind(day).all();
+  const stat = await env.DB.prepare(
+    "SELECT COUNT(*) AS total, COALESCE(AVG(score), 0) AS average FROM happiness_checkins WHERE day = ?"
+  ).bind(day).first();
+  return json({ ok: true, day, total: stat ? stat.total : 0, average: stat ? Math.round(stat.average * 10) / 10 : 0, board: results });
 }
 
 // GET /api/points/catalog：积分赚取与用途清单（前端展示用，数字以服务端为准）。
@@ -268,6 +308,8 @@ function pointsCatalog() {
       { id: "like", label: "给我们的帖子点赞后申报", points: POINTS_LIKE_DAILY, limit: "每天一次" },
       { id: "share", label: "分享我们的帖子/网站后申报", points: POINTS_SHARE_DAILY, limit: "每天一次" },
       { id: "supply", label: "供一个邀请码上架", points: POINTS_SUPPLY, limit: "每次供码" },
+      { id: "checkin", label: "每日签到", points: POINTS_CHECKIN_DAILY, limit: "每天一次" },
+      { id: "happiness", label: "快乐指数心情打卡（1-5 星）", points: POINTS_HAPPINESS_DAILY, limit: "每天一次" },
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
@@ -276,7 +318,7 @@ function pointsCatalog() {
       { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
     ],
-    note: "积分只在本站流转，不能换钱、不能转让；点赞/分享/关注为自觉申报，无法自动验证。",
+    note: "积分只在本站流转，不能换钱、不能转让；点赞/分享/关注为自觉申报，无法自动验证；签到与快乐打卡每天各一次（北京时间）。",
   });
 }
 
@@ -526,6 +568,8 @@ export default {
         if (url.pathname === "/api/chat" && request.method === "POST") return await chat(request, env);
         if (url.pathname === "/api/points/action" && request.method === "POST") return await dailyAction(request, env);
         if (url.pathname === "/api/points/catalog" && request.method === "GET") return pointsCatalog();
+        if (url.pathname === "/api/happiness" && request.method === "POST") return await happinessCheckin(request, env);
+        if (url.pathname === "/api/happiness/board" && request.method === "GET") return await happinessBoard(env);
         if (url.pathname === "/api/tools" && request.method === "POST") return await aiTool(request, env);
         if (url.pathname === "/api/game/draw" && request.method === "POST") return await gameDraw(request, env);
         if (url.pathname === "/api/report/redeem" && request.method === "POST") return await reportRedeem(request, env);

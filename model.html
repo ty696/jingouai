@@ -72,6 +72,16 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 .use p{font-size:13.5px;margin-bottom:12px}
 .use .btn{padding:9px 18px;font-size:13.5px}
 .tool-result{white-space:pre-wrap;word-break:break-word;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px;color:var(--text);min-height:64px;margin-top:14px}
+.happy-stars{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.happy-star{border:1px solid var(--line-strong);background:var(--bg-2);color:var(--text-3);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.happy-star.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:700}
+.happy-board{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.happy-board ol{list-style:none;counter-reset:rank}
+.happy-board li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+.happy-board li:last-child{border-bottom:none}
+.happy-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
+.happy-board .hb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.happy-board .hb-score{color:var(--gold);font-weight:660;white-space:nowrap}
 @media(max-width:720px){.uses{grid-template-columns:1fr}}
 @media(max-width:900px){.nav-links{display:none}}
 @media(max-width:720px){.wrap,.nav-in{padding:0 20px}.brand small{display:none}.hero{padding:52px 0 32px}.setup-grid{grid-template-columns:1fr}.panel{padding:22px 20px}.msg{max-width:94%}.composer{grid-template-columns:1fr}.btn{width:100%}}
@@ -94,6 +104,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <span class="rule"><b>+5 分</b>供一个邀请码上架</span>
 <span class="rule"><b>+2 分</b>点赞申报（每天一次）</span>
 <span class="rule"><b>+10 分</b>分享申报（每天一次）</span>
+<span class="rule"><b>+3 分</b>每日签到（每天一次）</span>
+<span class="rule"><b>+2 分</b>快乐打卡（每天一次）</span>
 <span class="rule"><b>−1 分</b>在线聊一次模型</span>
 <span class="rule"><b>−2 分</b>AI 工具箱一次</span>
 </div>
@@ -167,9 +179,31 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <p class="msg-line" id="toolMsg"></p>
 </section>
 
+<section class="panel" id="happiness">
+<h2>每日快乐指数 · 签到 +3 分 · 心情打卡 +2 分</h2>
+<p>每天来签个到，再记一下今天心情几颗星（每天各一次，北京时间）。用户名用上面填的同一个积分账户，积分攒够就能聊模型、用工具。</p>
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-gold" id="checkinBtn" type="button">每日签到 +3 分</button>
+</div>
+<div class="happy-stars" id="happyStars" role="radiogroup" aria-label="今日心情星级">
+<button class="happy-star" type="button" data-score="1">1 星 · 有点累</button>
+<button class="happy-star" type="button" data-score="2">2 星 · 一般般</button>
+<button class="happy-star" type="button" data-score="3">3 星 · 还不错</button>
+<button class="happy-star" type="button" data-score="4">4 星 · 挺开心</button>
+<button class="happy-star" type="button" data-score="5">5 星 · 快乐拉满</button>
+</div>
+<button class="btn btn-gold" id="happyBtn" type="button">心情打卡 +2 分</button>
+<p class="msg-line" id="happyMsg"></p>
+<div class="happy-board">
+<h2 style="font-size:15px">今日快乐榜</h2>
+<p id="happyStats">加载中…</p>
+<ol id="happyBoard"><li><span class="hb-user">加载中…</span></li></ol>
+</div>
+</section>
+
 <section class="panel">
 <h2>积分还能干嘛</h2>
-<p>赚分：关注 +10、点赞 +2/天、分享 +10/天、供码 +5。花分：</p>
+<p>赚分：关注 +10、点赞 +2/天、分享 +10/天、供码 +5、签到 +3/天、快乐打卡 +2/天。花分：</p>
 <div class="uses">
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
 <div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字、今日运势娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
@@ -376,6 +410,70 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
       toolMsg.textContent = '浏览器不支持一键复制，手动选中复制也可以。';
     }
   });
+
+  var happyMsg = document.getElementById('happyMsg');
+  var happyScore = 0;
+  var happyStars = document.querySelectorAll('#happyStars .happy-star');
+  function escHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  happyStars.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      happyScore = Number(btn.getAttribute('data-score')) || 0;
+      happyStars.forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-score')) <= happyScore); });
+    });
+  });
+  function loadHappyBoard(){
+    var board = document.getElementById('happyBoard');
+    var stats = document.getElementById('happyStats');
+    if (!board) return;
+    fetch('/api/happiness/board').then(function(r){ return r.json(); }).then(function(data){
+      if (!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
+      if (stats) stats.textContent = data.total
+        ? '今天已有 ' + data.total + ' 人打卡，平均快乐指数 ' + data.average + ' 星。'
+        : '今天还没人打卡，来做第一个，把快乐指数带起来。';
+      if (!data.board.length) { board.innerHTML = '<li><span class="hb-user">暂无打卡记录</span></li>'; return; }
+      board.innerHTML = data.board.slice(0,10).map(function(row){
+        var stars = '';
+        for (var i=0;i<row.score;i++) stars += '★';
+        return '<li><span class="hb-user">@' + escHtml(row.user) + '</span><span class="hb-score">' + stars + ' ' + escHtml(row.score) + ' 星</span></li>';
+      }).join('');
+    }).catch(function(){
+      if (stats) stats.textContent = '今日快乐榜暂时加载不了，稍后再看。';
+      board.innerHTML = '<li><span class="hb-user">加载失败</span></li>';
+    });
+  }
+  function dailyEarn(url, payload, btn, okText){
+    var u = cleanUser();
+    if (!validUser(u)) { happyMsg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    saveUser(u);
+    btn.disabled = true;
+    payload.user = u;
+    fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { status:r.status, data:d }; }); })
+      .then(function(res){
+        var d = res.data || {};
+        if (d.ok) {
+          happyMsg.textContent = okText(d);
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          loadHappyBoard();
+        } else {
+          happyMsg.textContent = d.error || '操作失败，请稍后再试。';
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          loadHappyBoard();
+        }
+      })
+      .catch(function(){ happyMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  var checkinBtn = document.getElementById('checkinBtn');
+  if (checkinBtn) checkinBtn.addEventListener('click', function(){
+    dailyEarn('/api/points/action', { action:'checkin' }, checkinBtn, function(d){ return '签到成功，今天也要开心，+' + d.points_added + ' 分已到账。'; });
+  });
+  var happyBtn = document.getElementById('happyBtn');
+  if (happyBtn) happyBtn.addEventListener('click', function(){
+    if (!happyScore) { happyMsg.textContent = '先选今天的心情星级，再打卡。'; return; }
+    dailyEarn('/api/happiness', { score:happyScore }, happyBtn, function(d){ return '快乐打卡成功，今日 ' + d.score + ' 星，+' + d.points_added + ' 分已到账。'; });
+  });
+  loadHappyBoard();
 
   var saved = savedUser();
   if (saved) userInput.value = saved;
