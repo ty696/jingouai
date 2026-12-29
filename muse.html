@@ -203,6 +203,16 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .expiry{color:var(--gold);font-weight:650}
 .hero-live{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:650;color:var(--text);margin-top:22px}
 .hero-live .dot{width:7px;height:7px;border-radius:50%;background:#4caf50}
+/* 兑换成功滚动条：慢速横滚，悬停暂停，克制不闪 */
+.recent-ticker{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 16px;margin:-12px 0 26px;overflow:hidden}
+.recent-ticker .rt-label{flex:none;color:var(--gold);font-size:12.5px;font-weight:650;letter-spacing:.14em;white-space:nowrap}
+.recent-ticker .rt-viewport{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.recent-ticker .rt-track{display:inline-flex;gap:44px;white-space:nowrap;color:var(--text-2);font-size:13.5px;animation:rt-scroll 46s linear infinite;will-change:transform}
+.recent-ticker:hover .rt-track{animation-play-state:paused}
+.recent-ticker .rt-item b{color:var(--text);font-weight:640}
+.recent-ticker .rt-item .hl{color:var(--gold);font-weight:640}
+@keyframes rt-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.recent-ticker .rt-track{animation:none}}
 /* 积分闭环 */
 .points-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
 .points-box h3{font-size:19px;font-weight:660;margin:10px 0 10px}
@@ -272,6 +282,10 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       <span class="pool-stat"><b id="statTotal">—</b>次剩余领取机会</span>
       <span class="pool-stat warn"><b>3 天</b>过期自动下架</span>
       <span class="pool-stat warn"><b>48 小时</b>内兑换</span>
+    </div>
+    <div class="recent-ticker" id="recentTicker" hidden>
+      <span class="rt-label">最近兑换</span>
+      <div class="rt-viewport"><div class="rt-track" id="recentTrack"></div></div>
     </div>
     <div class="pool-grid">
       <div class="pool-col">
@@ -668,7 +682,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
           function(){
             flashBtn(btn, '已复制，去兑换吧', '一键复制');
             fetch('/api/codes/use', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, user:savedUser()})})
-              .then(function(r){ return r.json().catch(function(){return {};}); }).then(function(d){ if(d && d.points_deducted) showBalance(d.points); loadBoard(); setTimeout(loadCodes, 1200); }).catch(function(){});
+              .then(function(r){ return r.json().catch(function(){return {};}); }).then(function(d){ if(d && d.points_deducted) showBalance(d.points); loadBoard(); loadRecent(); setTimeout(loadCodes, 1200); }).catch(function(){});
           },
           function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
       });
@@ -721,6 +735,29 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     });
   }
   loadCodes();
+
+  function relTime(str){
+    var d = new Date(String(str||'').replace(' ', 'T') + 'Z');
+    if(isNaN(d)) return '';
+    var mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+    if(mins < 1) return '刚刚';
+    if(mins < 60) return mins + ' 分钟前';
+    if(mins < 1440) return Math.floor(mins/60) + ' 小时前';
+    return Math.floor(mins/1440) + ' 天前';
+  }
+  function loadRecent(){
+    fetch('/api/codes/recent').then(function(r){ return r.json(); }).then(function(data){
+      var box = document.getElementById('recentTicker'), track = document.getElementById('recentTrack');
+      if(!box || !track || !data || !data.ok || !Array.isArray(data.recent) || !data.recent.length) return;
+      var items = data.recent.map(function(it){
+        return '<span class="rt-item"><b>' + esc(it.user || '一位朋友') + '</b> ' + esc(relTime(it.created_at))
+          + ' 领走了尾号 <span class="hl">' + esc(it.code_tail || '') + '</span> 的邀请码</span>';
+      }).join('');
+      track.innerHTML = items + items; /* 两份拼接无缝横滚 */
+      box.hidden = false;
+    }).catch(function(){});
+  }
+  loadRecent();
 
   /* ---------- 供方提交 ---------- */
   var supplyBtn = document.getElementById('supplyBtn');

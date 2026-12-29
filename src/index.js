@@ -63,6 +63,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS point_events (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_point_events_user ON point_events(username, created_at DESC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limit_points (ip_hash TEXT NOT NULL, window_hour TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_hash, window_hour))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS code_events (id INTEGER PRIMARY KEY AUTOINCREMENT, display_name TEXT, code_tail TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_code_events_time ON code_events(created_at DESC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limit_chat (ip_hash TEXT NOT NULL, window_hour TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_hash, window_hour))"),
   ]);
 }
@@ -126,6 +128,8 @@ async function useCode(request, env) {
   const remaining = row.remaining - 1;
   const status = remaining <= 0 ? "used" : "available";
   await env.DB.prepare("UPDATE codes SET remaining = ?, status = ?, updated_at = datetime('now') WHERE code = ?").bind(remaining, status, code).run();
+  const takerEarly = normalizeUser(body.user);
+  await env.DB.prepare("INSERT INTO code_events (display_name, code_tail) VALUES (?, ?)").bind(takerEarly ? takerEarly.display : null, code.slice(-2)).run();
   // 积分闭环：领码人填了 X 用户名且有积分，扣 1 分优先领码；没分也能领，不设门槛
   let points = null, points_deducted = 0;
   const taker = normalizeUser(body.user);
@@ -140,6 +144,18 @@ async function useCode(request, env) {
     points = prow ? prow.points : 0;
   }
   return json({ ok: true, code, remaining, status, points_deducted, points });
+}
+
+// GET /api/codes/recent：最近领码动态，用户名脱敏、只露码尾号。
+function maskName(name) {
+  if (!name) return "一位朋友";
+  const n = String(name);
+  if (n.length <= 2) return n[0] + "***";
+  return n[0] + "***" + n[n.length - 1];
+}
+async function recentCodes(env) {
+  const { results } = await env.DB.prepare("SELECT display_name, code_tail, created_at FROM code_events ORDER BY id DESC LIMIT 20").all();
+  return json({ ok: true, recent: results.map((r) => ({ user: maskName(r.display_name), code_tail: r.code_tail, created_at: r.created_at })) });
 }
 
 // POST /api/points/claim {user}：关注 X 后自觉申报领 10 分，每用户名一次，IP 限流。
@@ -331,6 +347,7 @@ export default {
         if (url.pathname === "/api/codes" && request.method === "GET") return await listCodes(env);
         if (url.pathname === "/api/codes" && request.method === "POST") return await submitCode(request, env);
         if (url.pathname === "/api/codes/use" && request.method === "POST") return await useCode(request, env);
+        if (url.pathname === "/api/codes/recent" && request.method === "GET") return await recentCodes(env);
         if (url.pathname === "/api/chat/status" && request.method === "GET") return chatStatus(env);
         if (url.pathname === "/api/chat" && request.method === "POST") return await chat(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
