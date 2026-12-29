@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>积分模型聊天｜掘金AI实验室 JingouAI Labs</title>
+<meta name="description" content="掘金AI实验室积分模型网关：关注领积分、供码攒积分，1 积分在线聊一次免费大模型（小红书 Dots / AMD Token Factory）。积分只在本页使用，不能换钱。">
+<meta name="theme-color" content="#0b0d10">
+<style>
+:root{--bg:#0b0d10;--bg-2:#0e1116;--panel:#12161d;--panel-2:#151a22;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.14);--text:#f2f3f5;--text-2:#a7adb8;--text-3:#6e7684;--gold:#c6a15b;--gold-soft:rgba(198,161,91,.12);--green:#7fc97f;--radius:14px;--max:960px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:#171307}a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.nav{position:sticky;top:0;z-index:60;background:rgba(11,13,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1160px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;white-space:nowrap}
+.brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:14px;font-weight:700}
+.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.14em}
+.nav-links{display:flex;gap:28px}.nav-links a{color:var(--text-2);font-size:14px}.nav-links a:hover{color:var(--text)}
+.nav-links a.gold{color:var(--gold);font-weight:700}
+.nav-cta{border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;font-size:14px;white-space:nowrap}
+.nav-cta:hover{border-color:var(--gold);background:var(--gold-soft)}
+.hero{padding:72px 0 40px}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.18;font-weight:700;margin:22px 0 0}
+.hero h1 .dim{color:var(--text-3)}
+.hero-sub{margin-top:18px;font-size:17px;color:var(--text-2);max-width:700px}
+.rules{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.rule{border:1px solid var(--line-strong);background:var(--bg-2);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
+.rule b{color:var(--gold);font-size:17px;margin-right:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;margin-bottom:20px}
+.panel h2{font-size:18px;font-weight:660;margin-bottom:6px}
+.panel p{color:var(--text-2);font-size:14.5px}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.field label{display:block;font-size:13.5px;color:var(--text-2);margin-bottom:8px}
+.input,.select,.textarea{width:100%;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:10px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--gold)}
+.balance{margin-top:16px;font-size:15px;color:var(--text-2);min-height:26px}
+.balance b{color:var(--gold);font-size:22px}
+.balance a{color:var(--gold);font-weight:640}
+.status-line{margin-top:8px;font-size:13.5px;color:var(--text-3)}
+.status-line .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text-3);margin-right:6px;vertical-align:1px}
+.status-line .dot.on{background:var(--green)}
+.chat-box{display:flex;flex-direction:column;gap:14px;min-height:280px;max-height:560px;overflow-y:auto;padding:6px 2px}
+.msg{max-width:86%;border-radius:14px;padding:14px 18px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.msg .who{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;margin-bottom:5px}
+.msg.user{align-self:flex-end;background:var(--gold-soft);border:1px solid rgba(198,161,91,.45)}
+.msg.user .who{color:var(--gold)}
+.msg.assistant{align-self:flex-start;background:var(--bg-2);border:1px solid var(--line)}
+.msg.assistant .who{color:var(--text-3)}
+.msg.system{align-self:center;background:none;border:1px dashed var(--line-strong);color:var(--text-2);font-size:14px;text-align:center}
+.composer{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:18px;align-items:end}
+.textarea{resize:vertical;min-height:52px;max-height:160px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:650;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn-gold{background:var(--gold);color:#171307}.btn-gold:hover{opacity:.92}
+.btn-gold:disabled{opacity:.45;cursor:not-allowed}
+.btn-line{background:none;border-color:var(--line-strong);color:var(--text-2)}
+.btn-line:hover{border-color:var(--gold);color:var(--gold)}
+.composer-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--text-3);font-size:13px}
+.msg-line{min-height:24px;margin-top:10px;font-size:14.5px;color:var(--gold)}
+.notice{border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:var(--radius);padding:18px 22px;color:var(--text-2);font-size:14.5px;margin-bottom:56px}
+.notice b{color:var(--text)}
+footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.foot a{color:var(--text-2)}.foot a:hover{color:var(--gold)}
+@media(max-width:900px){.nav-links{display:none}}
+@media(max-width:720px){.wrap,.nav-in{padding:0 20px}.brand small{display:none}.hero{padding:52px 0 32px}.setup-grid{grid-template-columns:1fr}.panel{padding:22px 20px}.msg{max-width:94%}.composer{grid-template-columns:1fr}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="index.html"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
+<div class="nav-links"><a href="index.html">首页</a><a href="muse.html" class="gold">Muse 邀请码</a><a href="amd.html" class="gold">AMD 领取</a><a href="model.html" class="gold">模型聊天</a></div>
+<a class="nav-cta" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">关注 X</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Model Gateway · 积分换模型</div>
+<h1>积分不光能领码，<br><span class="dim">还能直接聊模型。</span></h1>
+<p class="hero-sub">我们把领到的免费模型额度接成网关：关注领积分、供码攒积分，1 积分在线聊一次。通道没响应会自动退分，不让你白花。</p>
+<div class="rules">
+<span class="rule"><b>+10 分</b>关注 X 后申报领取</span>
+<span class="rule"><b>+5 分</b>供一个邀请码上架</span>
+<span class="rule"><b>−1 分</b>在线聊一次模型</span>
+</div>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<h2>第一步 · 填用户名，选模型</h2>
+<p>用户名和邀请码页共用同一个积分账户。还没积分？先去 <a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页领 10 分</a>，或供一个码 +5 分。</p>
+<div class="setup-grid">
+<div class="field">
+<label for="userInput">你的 X 用户名</label>
+<input class="input" id="userInput" type="text" maxlength="16" autocomplete="off" placeholder="例如 @yourname">
+</div>
+<div class="field">
+<label for="modelSelect">模型通道</label>
+<select class="select" id="modelSelect">
+<option value="auto">自动（哪个开通走哪个，失败自动换）</option>
+<option value="dots">小红书 Dots · dots3-note-prev</option>
+<option value="amd">AMD Token Factory</option>
+</select>
+</div>
+</div>
+<p class="balance" id="balanceLine">填好用户名后显示积分余额。</p>
+<p class="status-line" id="statusLine">正在查询模型通道状态…</p>
+</section>
+
+<section class="panel">
+<h2>第二步 · 开始聊天</h2>
+<div class="chat-box" id="chatBox">
+<div class="msg system">填好用户名、确认有积分，就可以在下面提问。每次发送扣 1 积分，模型没响应自动退回。</div>
+</div>
+<div class="composer">
+<textarea class="textarea" id="chatInput" rows="2" maxlength="4000" placeholder="问点什么：比如「帮我把这个选题改成一条能发的帖子」"></textarea>
+<button class="btn btn-gold" id="sendBtn" type="button">发送 · 扣 1 分</button>
+</div>
+<div class="composer-foot">
+<span class="hint">回车发送，Shift + 回车换行。对话只保存在当前页面，刷新即清空。</span>
+<button class="btn btn-line" id="clearBtn" type="button" style="padding:8px 18px;font-size:13.5px">清空对话</button>
+</div>
+<p class="msg-line" id="chatMsg"></p>
+</section>
+
+<div class="notice"><b>如实说明：</b>这里接的是免费/预览模型额度（小红书 Dots、AMD Token Factory 等），回答可能不准确，重要事情请自己复核；通道随时可能因额度或官方政策暂停。积分只在本站流转，不能换钱、不能转让。请不要在聊天里输入密码、验证码、API Key 或其他隐私信息。关注领分靠自觉申报，无法自动验证。</div>
+</main>
+
+<footer><div class="wrap foot">
+<span>掘金AI实验室 JingouAI Labs · 别人吹羊毛，我们验羊毛</span>
+<span><a href="index.html">首页</a> · <a href="muse.html">Muse 邀请码</a> · <a href="amd.html">AMD 领取</a> · <a href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var userInput = document.getElementById('userInput');
+  var modelSelect = document.getElementById('modelSelect');
+  var balanceLine = document.getElementById('balanceLine');
+  var statusLine = document.getElementById('statusLine');
+  var chatBox = document.getElementById('chatBox');
+  var chatInput = document.getElementById('chatInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var chatMsg = document.getElementById('chatMsg');
+  var history = [];
+  var sending = false;
+
+  function savedUser(){ try { return localStorage.getItem('jingouai_x_user') || ''; } catch(e){ return ''; } }
+  function saveUser(u){ try { localStorage.setItem('jingouai_x_user', u); } catch(e){} }
+  function cleanUser(){ return userInput.value.trim().replace(/^@+/, ''); }
+  function validUser(u){ return /^[A-Za-z0-9_]{1,15}$/.test(u); }
+
+  function showBalance(points){
+    if (points === null || points === undefined) return;
+    balanceLine.innerHTML = '当前积分 <b>' + points + '</b> 分' + (points >= 1 ? '，可以聊 ' + points + ' 次。' : '，先去<a href="muse.html#points">领积分</a>再来聊。');
+  }
+  function refreshBalance(){
+    var u = cleanUser();
+    if (!validUser(u)) { balanceLine.textContent = '填好用户名后显示积分余额。'; return; }
+    saveUser(u);
+    fetch('/api/points?user=' + encodeURIComponent(u))
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d && d.ok) showBalance(d.points); })
+      .catch(function(){ balanceLine.textContent = '积分查询暂时失败，不影响发送时以服务端余额为准。'; });
+  }
+  function refreshStatus(){
+    fetch('/api/chat/status')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || !d.ok) throw new Error('bad');
+        var parts = [];
+        ['dots','amd'].forEach(function(k){
+          var p = d.providers[k];
+          parts.push('<span class="dot' + (p.configured ? ' on' : '') + '"></span>' + p.label + (p.configured ? ' 已开通' : ' 未开通'));
+        });
+        statusLine.innerHTML = '通道状态：' + parts.join('　·　');
+      })
+      .catch(function(){ statusLine.textContent = '通道状态查询失败，发送时以服务端返回为准。'; });
+  }
+
+  function addMsg(role, text, who){
+    var div = document.createElement('div');
+    div.className = 'msg ' + role;
+    if (who) {
+      var w = document.createElement('span');
+      w.className = 'who';
+      w.textContent = who;
+      div.appendChild(w);
+    }
+    div.appendChild(document.createTextNode(text));
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return div;
+  }
+
+  function send(){
+    if (sending) return;
+    var u = cleanUser();
+    var text = chatInput.value.trim();
+    chatMsg.textContent = '';
+    if (!validUser(u)) { chatMsg.textContent = '先填你的 X 用户名（1-15 位字母、数字或下划线）。'; userInput.focus(); return; }
+    if (!text) { chatMsg.textContent = '先输入要问的内容。'; chatInput.focus(); return; }
+    saveUser(u);
+    sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '模型思考中…';
+    addMsg('user', text, '@' + u);
+    history.push({ role: 'user', content: text });
+    chatInput.value = '';
+    var pending = addMsg('assistant', '正在调用模型…', '模型');
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: u, model: modelSelect.value, messages: history.slice(-12) })
+    })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { status: r.status, data: d }; }); })
+      .then(function(res){
+        var d = res.data || {};
+        if (d.ok && d.reply) {
+          pending.remove();
+          addMsg('assistant', d.reply, (d.provider_label || '模型') + (d.model ? ' · ' + d.model : ''));
+          history.push({ role: 'assistant', content: d.reply });
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          chatMsg.textContent = '已扣 1 积分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
+        } else {
+          pending.remove();
+          history.pop();
+          chatInput.value = text;
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          chatMsg.textContent = d.error || '发送失败，请稍后再试。';
+          if (res.status === 402) chatMsg.innerHTML = '积分不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页领积分</a>，关注 +10 分、供码 +5 分。';
+        }
+      })
+      .catch(function(){
+        pending.remove();
+        history.pop();
+        chatInput.value = text;
+        chatMsg.textContent = '网络请求失败，未确认是否扣分；请先查积分余额再重试，避免重复发送。';
+        refreshBalance();
+      })
+      .finally(function(){
+        sending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送 · 扣 1 分';
+        chatInput.focus();
+      });
+  }
+
+  sendBtn.addEventListener('click', send);
+  chatInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  clearBtn.addEventListener('click', function(){
+    history = [];
+    chatBox.innerHTML = '';
+    addMsg('system', '对话已清空。填好用户名、确认有积分，就可以重新提问。');
+    chatMsg.textContent = '';
+  });
+  userInput.addEventListener('change', refreshBalance);
+  userInput.addEventListener('blur', refreshBalance);
+
+  var saved = savedUser();
+  if (saved) userInput.value = saved;
+  refreshBalance();
+  refreshStatus();
+})();
+</script>
+</body>
+</html>
