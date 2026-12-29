@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse 注册清单｜掘金AI实验室 JingouAI Labs</title>
+<meta name="description" content="掘金AI实验室整理的 Muse 注册清单：非官方第三方清单页，注册步骤、绑卡验证说明、邀请码兑换与防骗提示。只认官方渠道，不代注册。">
+<meta name="theme-color" content="#0b0d10">
+<style>
+:root{
+  --bg:#0b0d10; --bg-2:#0e1116; --panel:#12161d; --panel-2:#151a22;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#6e7684;
+  --gold:#c6a15b; --gold-soft:rgba(198,161,91,.12);
+  --radius:14px; --max:860px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--gold);color:#171307}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* 导航 */
+.nav{position:sticky;top:0;z-index:60;background:rgba(11,13,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1160px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:14px;font-weight:700}
+.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.14em;margin-left:2px}
+.nav-links{display:flex;gap:30px}
+.nav-links a{color:var(--text-2);font-size:14px;transition:color .18s ease}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;font-size:14px;transition:border-color .18s ease,background .18s ease;white-space:nowrap}
+.nav-cta:hover{border-color:var(--gold);background:var(--gold-soft)}
+
+/* 头部 */
+.hero{padding:84px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
+.hero h1{font-size:clamp(36px,5.4vw,56px);line-height:1.18;font-weight:680;letter-spacing:-.01em;margin:26px 0 20px}
+.hero p{color:var(--text-2);max-width:640px;font-size:17px}
+.notice{margin-top:32px;border:1px solid var(--line-strong);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel);padding:16px 20px;color:var(--text-2);font-size:14.5px}
+.notice strong{color:var(--text);font-weight:650}
+
+/* 板块 */
+.section{padding:64px 0;border-bottom:1px solid var(--line)}
+.section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:12px}
+.section-num{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.2em}
+.section h2{font-size:28px;font-weight:660;letter-spacing:-.01em}
+.section-sub{color:var(--text-3);font-size:14.5px;margin-bottom:36px}
+
+/* 清单 */
+.checklist{list-style:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.checklist li{border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:none}
+.step{display:flex;gap:18px;padding:24px 26px;cursor:pointer;transition:background .18s ease}
+.step:hover{background:var(--panel-2)}
+.step input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;margin-top:4px;border:1px solid var(--line-strong);border-radius:6px;display:grid;place-items:center;color:transparent;font-size:13px;transition:all .18s ease}
+.step input:checked ~ .box{background:var(--gold);border-color:var(--gold);color:#171307}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:16.5px;font-weight:640;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.step-title .idx{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.16em}
+.step input:checked ~ .step-body .step-title{color:var(--text-3)}
+.step-desc{color:var(--text-2);font-size:14.5px;margin-top:6px}
+.step-desc .hl{color:var(--gold)}
+.progress{margin-top:18px;display:flex;align-items:center;gap:16px;color:var(--text-3);font-size:13.5px}
+.progress-bar{flex:1;height:3px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .35s ease}
+
+/* 邀请码 */
+.code-card{border:1px solid var(--line-strong);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel-2),var(--panel));padding:36px;text-align:center}
+.code-label{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.code-value{font-size:clamp(40px,8vw,58px);font-weight:700;letter-spacing:.22em;margin:16px 0 6px;color:var(--text)}
+.code-meta{color:var(--text-2);font-size:14.5px}
+.code-meta .hl{color:var(--gold);font-weight:640}
+.copy-btn{margin-top:26px;display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#171307;border:none;border-radius:999px;padding:13px 34px;font-size:15px;font-weight:660;cursor:pointer;font-family:inherit;transition:opacity .18s ease,transform .18s ease}
+.copy-btn:hover{opacity:.92}
+.copy-btn:active{transform:scale(.98)}
+.copy-btn.copied{background:#8fae7c}
+.code-note{margin-top:20px;color:var(--text-3);font-size:13.5px;max-width:520px;margin-left:auto;margin-right:auto}
+
+/* 防骗 */
+.warn-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.warn{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:26px}
+.warn h3{font-size:16px;font-weight:640;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.warn h3::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.warn p{color:var(--text-2);font-size:14.5px}
+
+/* 页脚 */
+footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
+.foot-in{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.foot-brand{color:var(--text-2);font-weight:640;margin-bottom:8px}
+.foot-links{display:flex;gap:26px}
+.foot-links a{color:var(--text-2);transition:color .18s ease}
+.foot-links a:hover{color:var(--gold)}
+.foot-note{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;line-height:1.8}
+
+@media (max-width:640px){
+  .wrap{padding:0 20px}
+  .nav-in{padding:0 20px}
+  .nav-links{display:none}
+  .hero{padding:56px 0 44px}
+  .section{padding:48px 0}
+  .step{padding:20px}
+  .code-card{padding:28px 20px}
+  .warn-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="#steps">注册清单</a>
+      <a href="#code">邀请码</a>
+      <a href="#safety">防骗提示</a>
+    </div>
+    <a class="nav-cta" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Checklist · 注册清单</div>
+    <h1>Muse 注册清单</h1>
+    <p>把注册流程拆成四步，一步步勾完再动手。绑卡验证、邀请码兑换这些容易卡住的地方，都写清楚了。</p>
+    <div class="notice"><strong>先说清楚：</strong>本页是掘金AI实验室整理的<strong>非官方第三方清单页</strong>，与 Muse / Meta 无隶属关系。我们不收集你的邮箱、密码和验证码，不提供代注册服务。注册只走官方渠道。</div>
+  </div>
+</header>
+
+<section class="section" id="steps">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">01</span><h2>注册步骤</h2></div>
+    <p class="section-sub">点任意一步即可勾选，进度会自动计算。清单只存在你自己的浏览器里。</p>
+    <ul class="checklist" id="checklist">
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 1</span>准备邮箱</span>
+            <span class="step-desc">用你自己长期在用的邮箱注册，密码自己设、自己保管。不要用别人的邮箱，也不要把密码发给任何人——包括我们。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 2</span>走官方渠道注册</span>
+            <span class="step-desc">只在 Muse 官方网站和官方应用里注册。搜索引擎里排在前面的仿冒站很多，认准官方域名再输邮箱密码。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 3</span>绑卡验证，别慌</span>
+            <span class="step-desc">注册时可能要求绑卡做身份检查，会有一笔 <span class="hl">140 日元</span> 的临时扣款（约合人民币 6 元多）。这是验证扣款，<span class="hl">会退回原卡</span>，一般几天到账。验证没通过就等审核结果，别反复绑卡、别换卡重试，容易锁得更久。</span>
+          </span>
+        </label>
+      </li>
+      <li>
+        <label class="step">
+          <input type="checkbox">
+          <span class="box">✓</span>
+          <span class="step-body">
+            <span class="step-title"><span class="idx">STEP 4</span>48 小时内兑换邀请码</span>
+            <span class="step-desc">加入后 <span class="hl">48 小时内</span>，在「设置」里兑换邀请码，你和邀请人各得 10 亿 Muse 词元。过期就兑不了，注册完先把这一步做了。</span>
+          </span>
+        </label>
+      </li>
+    </ul>
+    <div class="progress">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0 / 4 已完成</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="code">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">02</span><h2>邀请码</h2></div>
+    <p class="section-sub">实验室的邀请码，先到先得。用完会在 X 上更新。</p>
+    <div class="code-card">
+      <div class="code-label">Invite Code</div>
+      <div class="code-value mono" id="codeValue">19PX6X</div>
+      <div class="code-meta">还可使用 <span class="hl">3 次</span> · 加入后 48 小时内在设置中兑换</div>
+      <button class="copy-btn" id="copyBtn" type="button">一键复制邀请码</button>
+      <p class="code-note">兑换成功后双方各得 10 亿词元。如果提示次数已用完，说明这轮已经领完了，关注 X @bitcoins8888 等下一轮。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="safety">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">03</span><h2>防骗提示</h2></div>
+    <p class="section-sub">免费的东西最容易被拿来骗人，这四条记牢。</p>
+    <div class="warn-grid">
+      <div class="warn">
+        <h3>验证码不外泄</h3>
+        <p>邮箱验证码、短信验证码只输在官方页面里。任何人向你要验证码，都是在盗你的账号，没有例外。</p>
+      </div>
+      <div class="warn">
+        <h3>不代注册</h3>
+        <p>不要把邮箱密码交给别人帮你注册。代注册的账号随时能被找回，你充的额度、存的资料都不是你的。</p>
+      </div>
+      <div class="warn">
+        <h3>不买账号、不刷额度</h3>
+        <p>买来的账号和刷出来的额度，随时会被官方回收封禁。便宜占一时，账号没了什么都没了。</p>
+      </div>
+      <div class="warn">
+        <h3>只认官方渠道</h3>
+        <p>注册、登录、兑换只走 Muse 官方网站和官方应用。仿冒站做得再像，输进去的密码也是送给骗子的。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div>
+        <div class="foot-brand">掘金AI实验室 · JingouAI Labs</div>
+        <div>用 AI 智能体挖掘赚钱机会，只交证据。</div>
+      </div>
+      <div class="foot-links">
+        <a href="index.html">返回首页</a>
+        <a href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
+      </div>
+    </div>
+    <p class="foot-note">本页为非官方第三方清单页，与 Muse / Meta 无隶属或合作关系；页面内容为经验整理，注册规则以官方最新说明为准。本页不收集任何个人信息。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 清单进度
+  var boxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+  var fill = document.getElementById('progressFill');
+  var text = document.getElementById('progressText');
+  function update(){
+    var done = 0;
+    boxes.forEach(function(b){ if(b.checked) done++; });
+    fill.style.width = (done / boxes.length * 100) + '%';
+    text.textContent = done + ' / ' + boxes.length + ' 已完成' + (done === boxes.length ? '，注册清单走完了' : '');
+  }
+  boxes.forEach(function(b){ b.addEventListener('change', update); });
+  update();
+
+  // 一键复制邀请码
+  var btn = document.getElementById('copyBtn');
+  var code = document.getElementById('codeValue').textContent.trim();
+  btn.addEventListener('click', function(){
+    function done(){
+      btn.textContent = '已复制，去兑换吧';
+      btn.classList.add('copied');
+      setTimeout(function(){
+        btn.textContent = '一键复制邀请码';
+        btn.classList.remove('copied');
+      }, 2400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(function(){ fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ btn.textContent = '复制失败，请长按邀请码手动复制'; }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
