@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金狗AI实验室 JingouAI Labs｜用AI智能体挖掘赚钱机会</title>
+<meta name="description" content="金狗AI实验室：GitHub开源项目挖掘实测、AI智能体一人公司实操记录、金狗与羊毛避坑。不荐币、不喊单、不吹稳赚。">
+<style>
+:root{--bg:#05070d;--panel:rgba(20,26,40,.72);--gold:#f5c542;--cyan:#38e1ff;--text:#eef2f8;--muted:#93a1b8;--line:rgba(120,150,200,.18)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:
+radial-gradient(700px 420px at 18% -5%,rgba(245,197,66,.16),transparent 60%),
+radial-gradient(800px 500px at 85% 8%,rgba(56,225,255,.13),transparent 60%),
+linear-gradient(rgba(90,130,190,.07) 1px,transparent 1px),
+linear-gradient(90deg,rgba(90,130,190,.07) 1px,transparent 1px);
+background-size:auto,auto,44px 44px,44px 44px;pointer-events:none;z-index:0}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{font-weight:800;letter-spacing:1px}
+.brand span{color:var(--gold)}
+nav .links a{color:var(--muted);margin-left:22px;font-size:15px}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:64px 0 54px;text-align:center}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 16px;color:var(--cyan);font-size:13px;letter-spacing:2px}
+.logo{font-size:64px;margin:22px 0 4px;filter:drop-shadow(0 0 26px rgba(245,197,66,.45))}
+h1{font-size:52px;line-height:1.15;background:linear-gradient(92deg,#fff 20%,var(--gold) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.en{color:var(--muted);letter-spacing:4px;font-size:13px;margin-top:10px}
+.slogan{font-size:22px;margin:26px 0 8px}
+.sub{color:var(--muted)}
+.btns{margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{background:linear-gradient(92deg,var(--gold),#ffd970);color:#161200;padding:12px 28px;border-radius:999px;font-weight:800;box-shadow:0 8px 30px rgba(245,197,66,.28)}
+.btn.ghost{background:transparent;color:var(--cyan);border:1px solid rgba(56,225,255,.5);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:48px 0 6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(8px)}
+.stat b{font-size:28px;color:var(--gold);display:block}
+.stat span{color:var(--muted);font-size:14px}
+section{padding:42px 0;border-top:1px solid var(--line)}
+h2{font-size:27px;margin-bottom:6px}
+h2 .tag{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;font-size:20px}
+.lead{color:var(--muted);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:rgba(245,197,66,.55)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.badge{display:inline-block;background:rgba(245,197,66,.1);color:var(--gold);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:2px 12px;font-size:13px;margin-bottom:12px}
+.term{background:#070b13;border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#b9f3c9;overflow-x:auto;white-space:pre}
+.term .c{color:#5f718c}.term .g{color:var(--gold)}
+ul{list-style:none}
+li{padding:12px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+li b{color:var(--text)}
+li .date{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;margin-right:10px}
+footer{padding:42px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:640px){h1{font-size:38px}.slogan{font-size:19px}nav .links{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="brand">🐕 金狗<span>AI</span>实验室</div>
+<div class="links"><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#diary">一人公司</a><a href="#rules">避坑原则</a></div>
+</nav>
+
+<header>
+<span class="pill">JINGOUAI LABS · EST. 2026</span>
+<div class="logo">🐕</div>
+<h1>金狗AI实验室</h1>
+<div class="en">JINGOUAI.COM</div>
+<p class="slogan">用 AI 智能体挖掘赚钱机会</p>
+<p class="sub">GitHub 项目实测 · 一人公司实操 · 金狗羊毛避坑<br>别人列清单，我交核查报告。</p>
+<div class="btns">
+<a class="btn" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X：金狗挖掘｜AI搞钱</a>
+<a class="btn ghost" href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub 仓库</a>
+</div>
+<div class="stats">
+<div class="stat"><b>每天</b><span>挖掘帖更新</span></div>
+<div class="stat"><b>实测</b><span>真装真跑交报告</span></div>
+<div class="stat"><b>雷达</b><span>自研打分系统</span></div>
+<div class="stat"><b>0</b><span>荐币喊单</span></div>
+</div>
+</header>
+
+<section id="test">
+<h2><span class="tag">01 /</span> 挖掘实测</h2>
+<p class="lead">全球先进技术与开源项目，先核查、再实测，最后才下结论。</p>
+<div class="grid">
+<div class="card">
+<span class="badge">核查完成 · 2026-12-29</span>
+<h3>Agent-Reach</h3>
+<p>约 12.8 万星，让 AI 读 B站、小红书、X、GitHub。结论：B站/GitHub/V2EX 免登录最值；X 是实验档要登录，主号别绑；PyPI 有同名假包，只认官方 GitHub。</p>
+</div>
+<div class="card">
+<span class="badge">挖掘帖已发 · 2026-12-28</span>
+<h3>Orca</h3>
+<p>GitHub 涨星猛的 AI 编程机器人编排工具，一人指挥一群 AI 干活。真正的卡点不在生成，在验收。</p>
+</div>
+<div class="card">
+<span class="badge">排队中</span>
+<h3>Horizon</h3>
+<p>AI 新闻雷达，生成中英文每日简报。计划接免费模型额度，给每日挖掘供料。</p>
+</div>
+</div>
+</section>
+
+<section id="software">
+<h2><span class="tag">02 /</span> 自研软件</h2>
+<p class="lead">不只看项目，自己也造工具。每个软件独立仓库，主仓库做索引。</p>
+<div class="grid">
+<div class="card">
+<span class="badge">v0.1 已交付</span>
+<h3>GitHub 搞钱项目挖掘雷达</h3>
+<p>扫 GitHub 热门项目，按能不能变现、门槛、风险打分排序，生成每日挖掘清单。下一版接自动扫描与免费模型分析。</p>
+</div>
+<div class="card">
+<span class="badge">开发中</span>
+<h3>金狗信号 + 模拟盘</h3>
+<p>新币风险打分，先用模拟资金跑胜率，信号提醒、人工确认。不接真钱自动交易，不碰私钥。</p>
+</div>
+</div>
+<div style="height:16px"></div>
+<div class="term"><span class="c"># jingouai radar — daily scan</span>
+$ radar scan --source github --score money,barrier,risk
+<span class="g">[1]</span> Agent-Reach   热度★★★★★ 变现★★★★ 风险★★
+<span class="g">[2]</span> Horizon       热度★★★★★ 变现★★★  风险★
+<span class="c"># 结论先行，数据注明来源与日期，不编数字</span></div>
+</section>
+
+<section id="diary">
+<h2><span class="tag">03 /</span> 一人公司日记</h2>
+<p class="lead">AI 智能体负责生产，人负责验收、发布和收款。过程如实记录。</p>
+<ul>
+<li><span class="date">2026-12-29</span><b>jingouai.com 拿下</b>，框架与目标定版，网站开建，Agent-Reach 核查报告交付。</li>
+<li><span class="date">2026-12-28</span><b>品牌定版</b>，GitHub 仓库上线，挖掘雷达第一版交付，X 首批三条帖子发布。</li>
+<li><span class="date">2026-12-27</span><b>X 定位升级</b>为「用 AI 智能体挖掘赚钱机会」，置顶帖发布并收到互动。</li>
+</ul>
+</section>
+
+<section id="rules">
+<h2><span class="tag">04 /</span> 避坑原则</h2>
+<p class="lead">赚钱先保命，这四条不破。</p>
+<ul>
+<li><b>不荐币、不喊单、不吹稳赚。</b>投资类只讲信息、风险和方法，决策自己做。</li>
+<li><b>看金狗先看三样：</b>合约、IP、叙事。一样不过关就不碰。</li>
+<li><b>工具只认官方来源。</b>同名假包、网页代理、来路不明的免费 VPN，一律不用。</li>
+<li><b>私钥和密码不经任何人的手。</b>谁要私钥谁是偷币。</li>
+</ul>
+</section>
+
+<footer>
+金狗AI实验室 JingouAI Labs · jingouai.com<br>
+项目挖掘与实测记录，不构成投资建议，不保证赚钱。
+</footer>
+</div>
+</body>
+</html>
