@@ -189,6 +189,16 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
   .pool-col{padding:24px 20px}
   .code-item-code{font-size:23px}
 }
+.pool-stats{display:flex;gap:12px;flex-wrap:wrap;margin:-8px 0 26px}
+.pool-stat{border:1px solid var(--line-strong);background:var(--panel);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
+.pool-stat b{color:var(--gold);font-size:19px;margin-right:4px}
+.pool-stat.warn b{color:var(--text)}
+.remain-bar{display:flex;gap:5px;margin:10px 0 4px}
+.remain-bar i{height:6px;flex:1;border-radius:99px;background:rgba(255,255,255,.12)}
+.remain-bar i.on{background:var(--gold)}
+.expiry{color:var(--gold);font-weight:650}
+.hero-live{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:650;color:var(--text);margin-top:22px}
+.hero-live .dot{width:7px;height:7px;border-radius:50%;background:#4caf50}
 </style>
 </head>
 <body>
@@ -214,9 +224,10 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     <h1>Muse 注册卡住了？<br>先别绑卡，先看这里</h1>
     <p>绑卡等待、140 日元扣款、收不到验证码——多数人卡住的就这几个地方。点选你的症状，直接看解法；需要邀请码的，下面有现成的。</p>
     <div class="hero-actions">
-      <a class="btn btn-gold" href="#fix">开始排查</a>
-      <a class="btn btn-ghost" href="#code">直接拿邀请码</a>
+      <a class="btn btn-gold" href="#pool">邀请码供需对接</a>
+      <a class="btn btn-ghost" href="#fix">注册卡住了，先排查</a>
     </div>
+    <div class="hero-live"><span class="dot"></span><span id="heroLive">邀请码清单实时查询中…</span></div>
     <div class="notice"><strong>先说清楚：</strong>本页是掘金AI实验室整理的<strong>非官方第三方清单页</strong>，与 Muse / Meta 无隶属关系。我们不收集你的邮箱、密码和验证码，不代注册、不卖账号。注册只走官方渠道。</div>
   </div>
 </header>
@@ -312,6 +323,12 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
   <div class="wrap">
     <div class="section-head"><span class="section-num">04</span><h2>邀请码集合</h2></div>
     <p class="section-sub">有码的人供码，需要的人领码。供需分开，解决邀请码闭塞：不用到处求，也不用买。</p>
+    <div class="pool-stats" id="poolStats">
+      <span class="pool-stat"><b id="statCodes">—</b>个可用邀请码</span>
+      <span class="pool-stat"><b id="statTotal">—</b>次剩余领取机会</span>
+      <span class="pool-stat warn"><b>3 天</b>过期自动下架</span>
+      <span class="pool-stat warn"><b>48 小时</b>内兑换</span>
+    </div>
     <div class="pool-grid">
       <div class="pool-col">
         <div class="pool-tag">供方 · 我有邀请码</div>
@@ -415,6 +432,14 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       <div class="faq-item">
         <button class="faq-q" type="button">邀请码过期了 / 用完了怎么办？<span class="arrow">+</span></button>
         <div class="faq-a"><div class="faq-a-in">邀请码要在加入后 <span class="hl">48 小时内</span>兑换，过期无法补兑。这一轮次数用完后，关注 X <a href="https://x.com/bitcoins8888" target="_blank" rel="noopener" style="color:var(--gold)">@bitcoins8888</a>，下一轮会在那里更新。不要去买码，买码和买账号是同一类风险。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">供码 / 领码要收费吗？要私信吗？<span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-in">免费，不用私信。供方在本页填邀请码和剩余次数直接上架，需方在清单里一键复制。只填邀请码本身，<span class="hl">不要填邮箱、密码、验证码</span>。有人借供码收费或索要验证码的，不要理。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">清单上的码为什么会消失？<span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-in">两个原因：<span class="hl">次数用完自动下架</span>，或<span class="hl">上架超过 3 天自动下架</span>。这样清单上留下的都是大概率还能用的码。复制后请尽快在 48 小时内兑换。</div></div>
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">这个页面是官方的吗？你们会收集我的信息吗？<span class="arrow">+</span></button>
@@ -557,7 +582,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 
   /* ---------- 分享文案 ---------- */
   var shareCopy = '先等等，Muse 邀请码别到处求了，这里有现成的。\n\n'
-    + '邀请码：' + code + '，加入后 48 小时内在设置里兑换，双方各得 10 亿词元，先到先得。\n\n'
+    + '邀请码供需对接：有闲置码的填上架，需要的直接复制，剩余次数实时显示，超过 3 天自动下架。\n\n'
     + '绑卡被扣 140 日元别慌，那是临时验证款会退回；卡在等待、收不到验证码的，排查清单都在这里：jingouai.com/muse.html\n\n'
     + '掘金AI实验室，只发验过的羊毛。';
   document.getElementById('shareText').textContent = shareCopy;
@@ -594,17 +619,35 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       });
     });
   }
+  function updateStats(codes){
+    var total = 0;
+    (codes||[]).forEach(function(c){ total += Number(c.remaining)||0; });
+    var sc=document.getElementById('statCodes'), st=document.getElementById('statTotal'), hl=document.getElementById('heroLive');
+    if(sc) sc.textContent = codes ? codes.length : '—';
+    if(st) st.textContent = codes ? total : '—';
+    if(hl) hl.textContent = codes && codes.length
+      ? '现在有 ' + codes.length + ' 个可用邀请码 · 共 ' + total + ' 次，先到先得'
+      : '清单暂时没码了，供方上架后这里实时更新';
+  }
+  function remainBar(n){
+    var out='<div class="remain-bar" aria-hidden="true">';
+    for(var i=0;i<3;i++) out += '<i class="' + (i<n?'on':'') + '"></i>';
+    return out+'</div>';
+  }
   function renderCodes(codes){
+    updateStats(codes);
     if(!codes || !codes.length){
       codeList.innerHTML = '<div class="pool-empty">清单暂时没码了。去 X 求码，或等供方上架。</div>';
       return;
     }
     codeList.innerHTML = codes.map(function(item){
+      var n = Math.max(0, Math.min(3, Number(item.remaining)||0));
       return '<div class="code-item">'
         + '<div class="code-item-top"><span class="code-item-code mono">' + esc(item.code) + '</span>'
         + '<span class="code-badge"><span class="dot"></span>可用</span></div>'
+        + remainBar(n)
         + '<p class="code-item-meta">还可使用 <span class="hl">' + esc(item.remaining) + ' 次</span>'
-        + (item.created_at ? ' · 上架于 ' + fmtDate(item.created_at) + ' · 超过 3 天自动下架' : '')
+        + (item.created_at ? ' · 上架于 ' + fmtDate(item.created_at) + ' · <span class="expiry">超过 3 天自动下架</span>' : '')
         + '</p>'
         + '<button class="code-copy-btn" type="button" data-copy="' + esc(item.code) + '">一键复制</button></div>';
     }).join('');

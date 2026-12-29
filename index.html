@@ -48,6 +48,18 @@ a{color:inherit;text-decoration:none}
 .btn-solid:hover{background:#fff}
 .btn-line{border:1px solid var(--line-strong);color:var(--text)}
 .btn-line:hover{border-color:var(--gold);color:var(--gold)}
+.btn-invite{background:var(--gold);color:#171307;border:1px solid var(--gold);padding:16px 30px;font-size:16.5px}
+.btn-invite:hover{opacity:.92}
+.invite-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(23,19,7,.14);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.invite-badge .dot{width:7px;height:7px;border-radius:50%;background:#2e7d32}
+.nav-badge{display:inline-block;background:var(--gold);color:#171307;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+.invite-strip{margin-top:22px;border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:14px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;transition:border-color .18s ease}
+.invite-strip:hover{border-color:var(--gold)}
+.invite-strip b{font-size:16px}
+.invite-strip p{color:var(--text-2);font-size:14px;margin-top:3px}
+.invite-strip .go{color:var(--gold);font-weight:700;white-space:nowrap}
+@media(max-width:640px){.btn-invite{width:100%;justify-content:center}.invite-strip{padding:16px 18px}}
+
 .hero-meta{margin-top:64px;padding-top:28px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
 .metric b{display:block;font-size:30px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
 .metric b em{font-style:normal;color:var(--gold)}
@@ -190,7 +202,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 72px}
   <div class="nav-in">
     <a class="brand" href="#top"><span class="brand-mark">掘</span>掘金AI实验室<small>JINGOUAI LABS</small></a>
     <div class="nav-links">
-      <a href="#matrix">产品矩阵</a><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#plan">项目规划</a><a href="#rules">避坑原则</a><a href="muse.html" style="color:var(--gold);font-weight:600">Muse 邀请码</a>
+      <a href="#matrix">产品矩阵</a><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#plan">项目规划</a><a href="#rules">避坑原则</a><a href="muse.html" style="color:var(--gold);font-weight:700">Muse 邀请码<span class="nav-badge" id="navInviteBadge">实时</span></a>
     </div>
     <a class="nav-cta" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">关注 X</a>
   </div>
@@ -202,10 +214,15 @@ footer{border-top:1px solid var(--line);padding:64px 0 72px}
     <h1>让智能体先看清机会，<br><span class="dim">再决定是否下注。</span></h1>
     <p class="hero-sub">掘金AI实验室以 AI 智能体为引擎，全天候挖掘、核查并实测前沿机会——开源项目、智能体工具与一人公司实践。不堆清单，只交经得起复核的结论。</p>
     <div class="hero-actions">
-      <a class="btn btn-solid" href="muse.html">Muse 邀请码供需对接</a>
+      <a class="btn btn-invite" href="muse.html">Muse 邀请码供需对接<span class="invite-badge"><span class="dot"></span><span id="inviteCountBadge">实时查询中</span></span></a>
       <a class="btn btn-line" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X：掘金挖掘｜AI搞钱</a>
       <a class="btn btn-line" href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub 仓库</a>
     </div>
+    <a class="invite-strip" href="muse.html">
+      <div><b>有闲置邀请码？需要邀请码？</b>
+      <p>供方填码直接上架 · 需方复制直接领 · 剩余次数实时显示 · 超过 3 天自动下架 · 免费，不收验证码</p></div>
+      <span class="go">进入供需对接 →</span>
+    </a>
     <div class="hero-meta">
       <div class="metric"><b>4<em> 类</em></b><span>受众产品线，逐款交付</span></div>
       <div class="metric"><b>24<em>h</em></b><span>雷达全天候扫描</span></div>
@@ -526,6 +543,17 @@ if(panel.classList.contains('open')&&!greeted){greeted=true;add('你好，我是
 if(panel.classList.contains('open'))input.focus();};
 document.getElementById('chatClose').onclick=function(){panel.classList.remove('open');};
 form.onsubmit=function(e){e.preventDefault();var v=input.value.trim();input.value='';ask(v);};
+})();
+
+// 邀请码实时状态徽章
+(function(){
+var badge=document.getElementById('inviteCountBadge'),nav=document.getElementById('navInviteBadge');
+fetch('/api/codes').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+  var codes=(d&&d.codes)||[],total=0;
+  codes.forEach(function(c){total+=Number(c.remaining)||0;});
+  if(codes.length){badge.textContent=codes.length+' 个可用码 · 共 '+total+' 次';nav.textContent=codes.length+' 个可用';}
+  else{badge.textContent='暂无可用码 · 去求码';nav.textContent='求码中';}
+}).catch(function(){badge.textContent='查看实时清单';nav.textContent='实时';});
 })();
 </script>
 </body>
