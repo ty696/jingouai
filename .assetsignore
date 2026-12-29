@@ -1,0 +1,6 @@
+functions/
+src/
+wrangler.toml
+.assetsignore
+schema.sql
+worker-api.js

@@ -1,0 +1,12 @@
+name = "jingouai"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jingouai-codes"
+database_id = "90bd68a5-0be7-45de-ada7-ba5514528d06"
