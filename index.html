@@ -150,10 +150,57 @@ li .date{display:block;margin-bottom:2px}
 .chat-form button{background:linear-gradient(92deg,var(--gold),var(--gold2));border:none;color:#161200;font-weight:800;border-radius:999px;padding:0 20px;cursor:pointer;font-family:inherit}
 @media(max-width:760px){.chat-panel{right:12px;bottom:74px}.chat-fab{right:12px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ===== 视觉升级 v3：极光/噪点/景深/spotlight ===== */
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:.5;filter:blur(60px);
+background:conic-gradient(from 120deg at 30% 20%,transparent 0deg,rgba(56,225,255,.18) 60deg,transparent 130deg,rgba(245,197,66,.16) 200deg,transparent 280deg,rgba(139,123,255,.18) 330deg,transparent 360deg);
+animation:aurora 26s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:rotate(8deg) scale(1.15) translateY(4%)}}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+background-image:repeating-conic-gradient(rgba(255,255,255,.9) 0 .0001turn,transparent .0002turn .0004turn);background-size:180px 180px}
+#glow{position:fixed;width:560px;height:560px;border-radius:50%;z-index:1;pointer-events:none;left:0;top:0;
+background:radial-gradient(circle,rgba(245,197,66,.13),rgba(56,225,255,.07) 42%,transparent 68%);transform:translate(-50%,-50%);transition:opacity .4s;opacity:0}
+#progress{position:fixed;top:0;left:0;height:3px;z-index:100;width:0;background:linear-gradient(90deg,var(--gold),var(--cyan),var(--violet));box-shadow:0 0 14px rgba(56,225,255,.7)}
+header{padding-top:104px}
+.ghost-title{position:absolute;left:50%;top:118px;transform:translateX(-50%);font-size:clamp(64px,13vw,150px);font-weight:900;letter-spacing:.08em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(140,180,230,.16);pointer-events:none;user-select:none}
+h1{font-size:clamp(50px,9vw,92px);text-shadow:0 0 60px rgba(245,197,66,.25)}
+.type-line{margin:22px auto 0;max-width:640px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;color:var(--cyan);background:rgba(5,9,17,.65);border:1px solid var(--line);border-radius:12px;padding:11px 18px;position:relative;min-height:46px}
+.type-line::before{content:"$ ";color:var(--gold)}
+.hero-metrics{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:36px;position:relative}
+.hero-metrics div{text-align:center}
+.hero-metrics b{font-size:34px;font-family:ui-monospace,Menlo,monospace;background:linear-gradient(92deg,var(--gold),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;display:block;line-height:1.15}
+.hero-metrics span{color:var(--muted);font-size:13px;letter-spacing:1px}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-80%}85%,100%{left:130%}}
+.card,.rule,.stat{transform-style:preserve-3d;will-change:transform}
+.card::before,.rule::before{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;
+background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(245,197,66,.16),rgba(56,225,255,.06) 45%,transparent 68%)}
+.card:hover::before,.rule:hover::before{opacity:1}
+.rule{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.rule:hover{transform:translateY(-5px);border-color:rgba(56,225,255,.4);box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.badge{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 16px rgba(245,197,66,.28)}}
+.meter i{transform-origin:left;animation:meterIn 1.4s cubic-bezier(.22,1,.36,1) both}
+@keyframes meterIn{from{transform:scaleX(0)}}
+h2{font-size:clamp(30px,5vw,42px);letter-spacing:.5px}
+h2::after{content:attr(data-en);display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400;letter-spacing:4px;color:rgba(147,161,184,.75);margin-top:6px}
+.sec-head{border-left:3px solid;border-image:linear-gradient(180deg,var(--gold),var(--cyan)) 1;padding-left:18px}
+nav{transition:box-shadow .3s,background .3s}
+nav.scrolled{background:rgba(8,12,22,.92);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(245,197,66,.12)}
+.chat-fab{animation:fabPulse 2.6s ease-in-out infinite}
+@keyframes fabPulse{50%{box-shadow:0 14px 44px rgba(245,197,66,.6)}}
+.ring.r2{width:820px;height:820px;border-color:rgba(139,123,255,.16);animation-duration:110s;animation-direction:reverse}
+@media(max-width:760px){.ghost-title{top:96px}.hero-metrics{gap:22px}.hero-metrics b{font-size:27px}#glow{display:none}}
+@media(prefers-reduced-motion:reduce){.aurora,.btn::after,.badge,.chat-fab{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="progress"></div>
 <div class="sky"></div>
+<div class="aurora"></div>
+<div class="noise"></div>
+<div id="glow"></div>
 <div class="grid-bg"></div>
 <canvas id="stars"></canvas>
 <div class="orb a"></div>
@@ -168,13 +215,17 @@ li .date{display:block;margin-bottom:2px}
 </nav>
 
 <header>
+<div class="ring r2"></div>
 <div class="ring"></div>
+<div class="ghost-title">JINGOUAI</div>
 <span class="pill">JINGOUAI LABS · EST. 2026</span>
 <div class="logo">⛏️</div>
 <h1>掘金AI实验室</h1>
 <div class="en">JINGOUAI LABS · JINGOUAI.COM</div>
 <p class="slogan">让智能体替你先看清机会，再决定下注</p>
 <p class="sub">开源项目挖掘 · 前沿技术实测 · 一人公司实践<br>不堆清单，只交经得起复核的结论。</p>
+<div class="type-line"><span id="typeText"></span><span class="cursor"></span></div>
+<div class="hero-metrics"><div><b data-count="4">0</b><span>类受众产品线</span></div><div><b data-count="24" data-suffix="h">0</b><span>雷达全天候</span></div><div><b data-count="7">0</b><span>大公开板块</span></div><div><b data-count="0">0</b><span>荐币 · 喊单</span></div></div>
 <div class="btns">
 <a class="btn" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X：掘金挖掘｜AI搞钱</a>
 <a class="btn ghost" href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub 仓库</a>
@@ -197,7 +248,7 @@ li .date{display:block;margin-bottom:2px}
 
 <section id="matrix" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">00 /</span>产品矩阵</h2>
+<h2><span class="tag">00 /</span data-en="PRODUCT MATRIX">产品矩阵</h2>
 <p class="lead">拒绝一款产品打天下。我们按受众拆分需求、逐款交付：每款工具独立仓库、独立迭代，本站是统一入口。</p>
 </div>
 <div class="grid">
@@ -238,7 +289,7 @@ li .date{display:block;margin-bottom:2px}
 
 <section id="frontier" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">01 /</span>前沿雷达</h2>
+<h2><span class="tag">01 /</span data-en="FRONTIER RADAR">前沿雷达</h2>
 <p class="lead">代码、资讯、开发与热点，只追前沿。全天候扫描开源趋势与全球先进技术；每条信号注明来源与日期，绝不编造数字。</p>
 </div>
 <div class="grid">
@@ -250,7 +301,7 @@ li .date{display:block;margin-bottom:2px}
 
 <section id="test" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">02 /</span>挖掘实测</h2>
+<h2><span class="tag">02 /</span data-en="FIELD TESTS">挖掘实测</h2>
 <p class="lead">前沿技术与开源项目，遵循同一顺序：先核查、再实测、最后下结论。未完成者明确标注排队中。</p>
 </div>
 <div class="grid">
@@ -279,7 +330,7 @@ li .date{display:block;margin-bottom:2px}
 
 <section id="software" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">03 /</span>自研软件</h2>
+<h2><span class="tag">03 /</span data-en="IN-HOUSE SOFTWARE">自研软件</h2>
 <p class="lead">我们不只评估项目，也亲手造工具。交付标准不打折：架构清晰、真机验证、拒绝半成品。每款软件独立仓库，主仓库统一索引。</p>
 </div>
 <div class="grid">
@@ -323,7 +374,7 @@ $ <span class="cursor"></span></div>
 
 <section id="roadmap" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">04 /</span>路线图</h2>
+<h2><span class="tag">04 /</span data-en="ROADMAP">路线图</h2>
 <p class="lead">实验室不是短期项目。挖掘、实测、开发与变现四条线并行，每一步都留下可验证的交付物。</p>
 </div>
 <div class="timeline">
@@ -347,7 +398,7 @@ $ <span class="cursor"></span></div>
 
 <section id="plan" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">05 /</span>项目规划与未来目标</h2>
+<h2><span class="tag">05 /</span data-en="PLAN & FUTURE">项目规划与未来目标</h2>
 <p class="lead">已上线、进行中、规划中、研究验证中——状态逐项标清，绝不拿规划冒充成果。模型接入与抗量子等前沿方向，先跟踪权威标准与白皮书，再做小规模验证，结论公开上墙。</p>
 </div>
 <div class="grid">
@@ -392,7 +443,7 @@ $ <span class="cursor"></span></div>
 
 <section id="rules" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">06 /</span>避坑原则</h2>
+<h2><span class="tag">06 /</span data-en="RISK RULES">避坑原则</h2>
 <p class="lead">先保住本金与账号，再谈增长。四条红线，不破。</p>
 </div>
 <div class="rules">
@@ -478,6 +529,34 @@ if(panel.classList.contains('open')&&!greeted){greeted=true;add('你好，我是
 if(panel.classList.contains('open'))input.focus();};
 document.getElementById('chatClose').onclick=function(){panel.classList.remove('open');};
 form.onsubmit=function(e){e.preventDefault();var v=input.value.trim();input.value='';ask(v);};
+})();
+
+// 视觉升级 v3：进度条/光晕/spotlight/3D倾斜/打字机/数字滚动
+(function(){
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var bar=document.getElementById('progress');
+addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+document.querySelector('nav').classList.toggle('scrolled',h.scrollTop>40);},{passive:true});
+var fine=matchMedia('(pointer: fine)').matches,glow=document.getElementById('glow');
+if(fine&&!reduced){addEventListener('pointermove',function(e){glow.style.opacity=1;glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';},{passive:true});}
+document.querySelectorAll('.card,.rule').forEach(function(el){
+el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');
+if(fine&&!reduced){var rx=((y/r.height)-.5)*-6,ry=((x/r.width)-.5)*6;el.style.transform='perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg) translateY(-5px)';}});
+el.addEventListener('pointerleave',function(){el.style.transform='';});});
+// 打字机终端
+var lines=['radar scan --frontier --verify-first','agent-reach: 核查完成，主号别绑 X 实验档','sprite-forge: 趋势第一，实测排期中','model access + post-quantum: 研究验证中','no hype. only evidence.'];
+var tt=document.getElementById('typeText');
+if(reduced){tt.textContent=lines[0];}else{var li=0,ci=0,del=false;
+(function tick(){var line=lines[li];tt.textContent=line.slice(0,ci);
+if(!del){ci++;if(ci>line.length){del=true;return setTimeout(tick,1600);}}
+else{ci--;if(ci===0){del=false;li=(li+1)%lines.length;}}
+setTimeout(tick,del?26:58);})();}
+// 数字滚动
+document.querySelectorAll('[data-count]').forEach(function(el){var target=+el.dataset.count,suf=el.dataset.suffix||'';
+if(reduced||target===0){el.textContent=target+suf;return;}
+var t0=null;function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/1300,1);el.textContent=Math.round(target*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step);}
+requestAnimationFrame(step);});
 })();
 </script>
 </body>
