@@ -107,6 +107,32 @@ const CHALLENGE_BANK = [
   { q: "深度内容用贡献解锁，传递的信号是？", options: ["内容不值钱", "贡献有价值、值得被回馈", "必须付费", "只给熟人看"], answer: 1, explain: "解锁是回馈，不是促销。" },
 ];
 const POINTS_INVITE_INVITEE = 5;
+// 诊断升级：消耗回到主业。核查任务15分/模拟盘5分/雷达订阅30分每周，纯虚拟不碰真钱。
+const POINTS_VERIFY_COST = 15;
+const POINTS_SIM_COST = 5;
+const SIM_PAYOUT = 10;
+const SIM_SETTLE_DAYS = 7;
+const SIM_WIN_GROWTH = 0.03;
+const POINTS_RADAR_COST = 30;
+const RADAR_TOPICS = {
+  github_agent: { label: "GitHub AI Agent 新项目", desc: "日增星数突出的智能体开源项目" },
+  free_credits: { label: "免费额度与羊毛", desc: "验过的免费模型/搜索/云额度与截止提醒" },
+  x_viral: { label: "X 爆款结构", desc: "中文圈高热度帖的钩子与选题角度" },
+  all: { label: "全部信号", desc: "以上三类都看" },
+};
+const SIM_PROJECTS = [
+  { id: "agent_reach", name: "Agent-Reach", repo: "Panniantong/Agent-Reach", note: "多渠道只读抓取" },
+  { id: "horizon", name: "Horizon", repo: "Thysrael/Horizon", note: "资讯聚合智能体" },
+  { id: "sprite_forge", name: "agent-sprite-forge", repo: "0x0funky/agent-sprite-forge", note: "一句话生成2D游戏" },
+  { id: "everything", name: "HeyPuter/everything", repo: "HeyPuter/everything", note: "付费软件免费开源版" },
+  { id: "pocketnt", name: "PocketNT", repo: "everettjf/PocketNT", note: "手机免虚拟机跑Windows" },
+];
+const RADAR_SIGNALS = [
+  { day: "2026-12-29", topic: "github_agent", title: "PocketNT：手机跑Windows不用虚拟机", detail: "12月26日新开源，3天1817星；坑：14GB空间+自备Win11许可证，只测过1台Pixel。闲置机尝鲜，主力机别装。" },
+  { day: "2026-12-29", topic: "free_credits", title: "Keenable 每月10万次免费搜索", detail: "域名邮箱注册免绑卡满额，普通邮箱先小额需存卡解锁；超额返回402不自动扣费。" },
+  { day: "2026-12-29", topic: "free_credits", title: "小红书 Dots API 当前免费", detail: "512K上下文标称、实测约39万；Preview别押生产，Key只展示一次。" },
+  { day: "2026-12-29", topic: "x_viral", title: "验羊毛帖跑通：186浏览4个供码", detail: "钩子=反常识+具体数字；结构=结论→步骤→坑→结尾提问。" },
+];
 const INVITE_DAILY_CAP = 5;
 const FLASH_WINDOWS = [
   { id: "flash_morning", label: "早鸟限时", task: "去 X 给最新帖点赞并留言一句早安", start: 7, end: 9, points: 6 },
@@ -197,6 +223,11 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, item TEXT NOT NULL, cost INTEGER NOT NULL, detail TEXT, badge_no TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS content_unlocks (username TEXT NOT NULL, content_id TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, content_id))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS verify_cards (id INTEGER PRIMARY KEY AUTOINCREMENT, card_no TEXT NOT NULL UNIQUE, username TEXT NOT NULL, display_name TEXT NOT NULL, target TEXT NOT NULL, kind TEXT NOT NULL, verdict TEXT NOT NULL, score INTEGER NOT NULL, card_json TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_verify_cards_user ON verify_cards(username, id DESC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS sim_bets (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, project_id TEXT NOT NULL, repo TEXT NOT NULL, cost INTEGER NOT NULL, baseline_stars INTEGER, settle_stars INTEGER, status TEXT NOT NULL DEFAULT 'open', payout INTEGER NOT NULL DEFAULT 0, settle_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sim_bets_user ON sim_bets(username, id DESC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS radar_subs (username TEXT NOT NULL, topic TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, topic))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS challenge_answers (username TEXT NOT NULL, day TEXT NOT NULL, choice INTEGER NOT NULL, correct INTEGER NOT NULL, delta INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
   ]);
   // 存量积分一次性建批次：从升级日起算90天，不追溯扣旧分。
@@ -294,7 +325,7 @@ function levelFromEarned(earned) {
     progress: next ? Math.min(1, (earned - cur.threshold) / (next.threshold - cur.threshold)) : 1 };
 }
 async function levelInfo(env, username) {
-  const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS n FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason <> 'game_prize'").bind(username).first();
+  const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS n FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason NOT IN ('game_prize','sim_prize')").bind(username).first();
   return levelFromEarned(row ? row.n : 0);
 }
 
@@ -406,14 +437,14 @@ function flashState() {
 }
 async function weeklyBoard(env, username) {
   const { results } = await env.DB.prepare(
-    "SELECT e.username AS username, COALESCE(p.display_name, e.username) AS user, SUM(e.delta) AS earned FROM point_events e LEFT JOIN points p ON p.username = e.username WHERE e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason <> 'game_prize' AND e.created_at >= datetime('now', '-7 days') GROUP BY e.username ORDER BY earned DESC, MIN(e.created_at) ASC LIMIT 50"
+    "SELECT e.username AS username, COALESCE(p.display_name, e.username) AS user, SUM(e.delta) AS earned FROM point_events e LEFT JOIN points p ON p.username = e.username WHERE e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason NOT IN ('game_prize','sim_prize') AND e.created_at >= datetime('now', '-7 days') GROUP BY e.username ORDER BY earned DESC, MIN(e.created_at) ASC LIMIT 50"
   ).all();
   let my = null;
   if (username) {
     const idx = results.findIndex((r) => r.username === username);
     if (idx >= 0) my = { rank: idx + 1, earned: results[idx].earned, gap_to_next: idx > 0 ? results[idx - 1].earned - results[idx].earned + 1 : 0, next_user: idx > 0 ? results[idx - 1].user : null };
     else {
-      const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS earned FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason <> 'game_prize' AND created_at >= datetime('now', '-7 days')").bind(username).first();
+      const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS earned FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason NOT IN ('game_prize','sim_prize') AND created_at >= datetime('now', '-7 days')").bind(username).first();
       my = { rank: null, earned: row ? row.earned : 0, gap_to_next: results.length ? results[results.length - 1].earned - (row ? row.earned : 0) + 1 : 0, next_user: null };
     }
   }
@@ -558,7 +589,7 @@ async function getPoints(url, env) {
   return json({ ok: true, user: row.display_name, points: fresh ? fresh.points : row.points, claimed_follow: !!row.claimed_follow, exists: true, daily, expiry, level });
 }
 async function pointsBoard(env) {
-  const { results } = await env.DB.prepare("SELECT p.display_name AS user, p.points AS points, COALESCE((SELECT SUM(e.delta) FROM point_events e WHERE e.username = p.username AND e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason <> 'game_prize'),0) AS earned FROM points p ORDER BY p.points DESC, p.updated_at ASC LIMIT 20").all();
+  const { results } = await env.DB.prepare("SELECT p.display_name AS user, p.points AS points, COALESCE((SELECT SUM(e.delta) FROM point_events e WHERE e.username = p.username AND e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason NOT IN ('game_prize','sim_prize')),0) AS earned FROM points p ORDER BY p.points DESC, p.updated_at ASC LIMIT 20").all();
   return json({ ok: true, board: results.map((r) => ({ user: r.user, points: r.points, level: levelFromEarned(r.earned).name })) });
 }
 
@@ -668,6 +699,9 @@ function pointsCatalog() {
       { id: "heat_pool", label: "全站热度池达标，次日签到基础分双倍", points: POINTS_CHECKIN_DAILY, limit: "当日全站点赞+转发达" + HEAT_POOL_TARGET + "次" },
     ],
     spend: [
+      { id: "verify", label: "智能体核查任务（链接/仓库三维核查卡，存入挖掘档案）", cost: POINTS_VERIFY_COST, url: "muse.html#points" },
+      { id: "sim", label: "机会信号模拟盘（虚拟下注，7天后按星数增长结算）", cost: POINTS_SIM_COST, url: "muse.html#points" },
+      { id: "radar", label: "雷达信号订阅（7天）", cost: POINTS_RADAR_COST, url: "muse.html#points" },
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
       { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势/今日一图，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
       { id: "daily_card", label: "AI 今日一图分享卡片", cost: POINTS_TOOL_COST, url: "model.html#daily-card" },
@@ -688,6 +722,7 @@ function pointsCatalog() {
     levels: LEVEL_DEFS.map((l) => ({ id: l.id, name: l.name, threshold: l.threshold, desc: l.desc })),
     challenge: { reward: CHALLENGE_REWARD, penalty: CHALLENGE_PENALTY, rule: "每日一题，答对 +" + CHALLENGE_REWARD + " 分，答错 -" + CHALLENGE_PENALTY + " 分，每天一次（北京时间）" },
     deep_content: DEEP_CONTENT.map((c) => ({ id: c.id, title: c.title, cost: c.cost, tag: c.tag, summary: c.summary })),
+    core_spend: { verify: POINTS_VERIFY_COST, sim: POINTS_SIM_COST, radar_week: POINTS_RADAR_COST, rule: "消耗回到主业：核查、模拟盘、雷达订阅；模拟盘纯虚拟不碰真钱、不荐币" },
     note: "贡献凭证仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起90天有效。点赞/分享/关注为自觉申报，无法自动验证；签到、快乐打卡与每日挑战每天各一次（北京时间）。",
   });
 }
@@ -1198,6 +1233,179 @@ async function arenaVote(request, env) {
   return json({ ok: true, user: user.display, day, choice, points_added: POINTS_ARENA_VOTE, points });
 }
 
+// ---------- 诊断升级：核查任务 / 模拟盘 / 雷达订阅（消耗回到主业） ----------
+async function fetchGithubRepo(repo) {
+  try {
+    const resp = await fetch("https://api.github.com/repos/" + repo, { headers: { "User-Agent": "jingouai-verify", Accept: "application/vnd.github+json" } });
+    if (!resp.ok) return null;
+    const d = await resp.json();
+    return { full_name: d.full_name, stars: d.stargazers_count, forks: d.forks_count,
+      license: d.license ? d.license.spdx_id : null, language: d.language || null,
+      description: String(d.description || "").slice(0, 200), pushed_at: d.pushed_at, created_at: d.created_at,
+      archived: !!d.archived, open_issues: d.open_issues_count };
+  } catch { return null; }
+}
+function parseTarget(raw) {
+  const t = String(raw || "").trim().slice(0, 300);
+  if (!t) return null;
+  let m = t.match(/github\.com\/([\w.-]+)\/([\w.-]+)/i) || t.match(/^([\w.-]+)\/([\w.-]+)$/);
+  if (m) return { kind: "github", target: t, repo: m[1] + "/" + m[2].replace(/\.git$/, "") };
+  if (/x\.com\/|twitter\.com\//i.test(t)) return { kind: "x", target: t };
+  if (/^https?:\/\//i.test(t)) return { kind: "url", target: t };
+  return { kind: "name", target: t };
+}
+function buildVerifyCard(parsed, gh) {
+  const day = beijingDay();
+  if (parsed.kind === "github" && gh) {
+    const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(gh.created_at)) / 86400000));
+    const idleDays = Math.max(0, Math.floor((Date.now() - Date.parse(gh.pushed_at)) / 86400000));
+    let score = 50;
+    if (gh.license && gh.license !== "NOASSERTION") score += 15;
+    if (idleDays <= 30) score += 15; else if (idleDays > 180) score -= 20;
+    if (gh.stars >= 1000) score += 10;
+    if (gh.archived) score -= 30;
+    score = Math.max(5, Math.min(95, score));
+    const verdict = score >= 75 ? "值得实测" : score >= 55 ? "观察，先小范围试" : "谨慎，证据不足";
+    return { score, verdict, evidence: [
+      { dim: "合约/许可证", finding: gh.license ? ("许可证 " + gh.license + "，可用范围以许可证原文为准") : "未声明许可证，默认保留所有权利，商用前先问清" },
+      { dim: "IP/主体", finding: "仓库 " + gh.full_name + "，建仓 " + String(gh.created_at).slice(0, 10) + "（约" + ageDays + "天），最近推送 " + String(gh.pushed_at).slice(0, 10) + (gh.archived ? "，已归档" : "") },
+      { dim: "叙事/热度", finding: gh.stars + " 星 / " + gh.forks + " Fork" + (gh.language ? "，主语言 " + gh.language : "") + (gh.description ? "；简介：" + gh.description : "") },
+      { dim: "风险", finding: idleDays > 180 ? "超过180天未推送，维护存疑" : "星数只代表热度不代表能变现；生成类工具常另耗模型额度，先算成本" },
+      { dim: "变现路径", finding: "先免登录/本地小范围实测，跑通再写教程帖；接单代搭、实测报告是更稳的出口" },
+    ], source: "GitHub 公开 API 实时数据 · " + day, verified: true };
+  }
+  const kindLabel = parsed.kind === "x" ? "X 链接" : parsed.kind === "url" ? "网页链接" : "项目名";
+  return { score: 40, verdict: "待核实，先别投入", verified: false,
+    source: "结构化核查清单 · " + day + "（未联网抓取原文，结论以官方页面为准）",
+    evidence: [
+      { dim: "合约/条款", finding: "去官方页面核：主体是谁、收费/绑卡门槛、超额是否自动扣费、能不能退出删号" },
+      { dim: "IP/主体", finding: kindLabel + "「" + parsed.target.slice(0, 80) + "」：域名与结算主体对不对得上，只在社交帖出现先按未证实处理" },
+      { dim: "叙事/热度", finding: "热度不等于真实：看有没有可复现的步骤与截图，数字有没有来源和日期" },
+      { dim: "风险", finding: "凡是要私钥、验证码、完整交易权限的，直接停；免费额度先看截止日与扣费方式" },
+      { dim: "变现路径", finding: "先小额/免费档验证，跑通再放大；把核查过程本身做成内容，就是回响" },
+    ] };
+}
+// POST /api/verify {user, target}：15分生成三维核查卡并存入挖掘档案；GitHub 仓库拉实时公开数据。
+async function verifyTask(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "身份生成中，请刷新页面" }, 400);
+  const parsed = parseTarget(body.target);
+  if (!parsed) return json({ ok: false, error: "粘贴一个 GitHub 仓库、X 链接或项目名" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "核查太频繁了，请稍后再试" }, 429);
+  if (!(await spendPoints(env, user, POINTS_VERIFY_COST, "verify_task"))) {
+    return json({ ok: false, error: "算力不足，核查任务要 " + POINTS_VERIFY_COST + " 分。签到+3、转发+10、回响点击+1，先记录真实贡献。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  const gh = parsed.kind === "github" ? await fetchGithubRepo(parsed.repo) : null;
+  const card = buildVerifyCard(parsed, gh);
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM verify_cards").first();
+  const cardNo = "JG-V-" + String((cnt ? cnt.n : 0) + 1).padStart(4, "0");
+  const payload = { card_no: cardNo, target: parsed.target, kind: parsed.kind, day: beijingDay(), ...card };
+  await env.DB.prepare("INSERT INTO verify_cards (card_no, username, display_name, target, kind, verdict, score, card_json, cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(cardNo, user.username, user.display, parsed.target, parsed.kind, card.verdict, card.score, JSON.stringify(payload), POINTS_VERIFY_COST).run();
+  const shareText = "核查卡 " + cardNo + "：" + parsed.target.slice(0, 60) + "，结论「" + card.verdict + "」(" + card.score + "/100)。别人吹羊毛，我们验羊毛：https://jingouai.com/muse.html?ref=" + encodeURIComponent(user.display) + "#points";
+  return json({ ok: true, card: payload, share_text: shareText, points_spent: POINTS_VERIFY_COST, points: await currentPoints(env, user.username) });
+}
+// GET /api/verify?user=xxx：我的挖掘档案。
+async function verifyArchive(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  if (!user) return json({ ok: false, error: "身份无效" }, 400);
+  const { results } = await env.DB.prepare("SELECT card_json, created_at FROM verify_cards WHERE username = ? ORDER BY id DESC LIMIT 20").bind(user.username).all();
+  return json({ ok: true, cost: POINTS_VERIFY_COST, cards: results.map((r) => ({ ...JSON.parse(r.card_json), created_at: r.created_at })) });
+}
+// GET /api/sim?user=xxx：模拟盘项目、我的仓位与胜率榜。纯虚拟，不碰真钱。
+async function simStatus(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  let mine = [], stats = { total: 0, settled: 0, wins: 0, win_rate: null };
+  if (user) {
+    const { results } = await env.DB.prepare("SELECT id, project_id, repo, cost, baseline_stars, settle_stars, status, payout, settle_at, created_at FROM sim_bets WHERE username = ? ORDER BY id DESC LIMIT 20").bind(user.username).all();
+    mine = results;
+    const settled = mine.filter((b) => b.status !== "open");
+    stats = { total: mine.length, settled: settled.length, wins: settled.filter((b) => b.status === "won").length,
+      win_rate: settled.length ? Math.round(100 * settled.filter((b) => b.status === "won").length / settled.length) : null };
+  }
+  const { results: boardRows } = await env.DB.prepare("SELECT display_name AS user, COUNT(*) AS settled, SUM(CASE WHEN status='won' THEN 1 ELSE 0 END) AS wins FROM sim_bets WHERE status <> 'open' GROUP BY username ORDER BY wins DESC, settled DESC LIMIT 10").all();
+  return json({ ok: true, cost: POINTS_SIM_COST, payout: SIM_PAYOUT, settle_days: SIM_SETTLE_DAYS, win_growth_pct: SIM_WIN_GROWTH * 100,
+    projects: SIM_PROJECTS, mine, stats, board: boardRows, note: "纯虚拟模拟：5分下注，7天后仓库星数增长≥3%算命中返10分；不碰真钱、不荐币" });
+}
+// POST /api/sim/bet {user, project}：5分模拟下注，记录当前星数基线。
+async function simBet(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "身份生成中，请刷新页面" }, 400);
+  const proj = SIM_PROJECTS.find((x) => x.id === String(body.project || ""));
+  if (!proj) return json({ ok: false, error: "请选择一个雷达项目" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  const gh = await fetchGithubRepo(proj.repo);
+  if (!gh) return json({ ok: false, error: "暂时拉不到仓库星数基线，未扣分，稍后再试。", code: "baseline_unavailable" }, 503);
+  if (!(await spendPoints(env, user, POINTS_SIM_COST, "sim_bet"))) {
+    return json({ ok: false, error: "算力不足，模拟下注要 " + POINTS_SIM_COST + " 分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  const ins = await env.DB.prepare("INSERT INTO sim_bets (username, display_name, project_id, repo, cost, baseline_stars, settle_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now', '+' || ? || ' days'))")
+    .bind(user.username, user.display, proj.id, proj.repo, POINTS_SIM_COST, gh.stars, SIM_SETTLE_DAYS).run();
+  return json({ ok: true, bet_id: ins.meta ? ins.meta.last_row_id : null, project: proj, baseline_stars: gh.stars, points_spent: POINTS_SIM_COST,
+    points: await currentPoints(env, user.username), note: SIM_SETTLE_DAYS + "天后星数增长≥" + (SIM_WIN_GROWTH * 100) + "%算命中，返" + SIM_PAYOUT + "分。纯虚拟，不碰真钱。" });
+}
+// POST /api/sim/settle {user}：结算到期仓位（星数增长判定），命中返分。
+async function simSettle(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "身份生成中，请刷新页面" }, 400);
+  const { results } = await env.DB.prepare("SELECT id, repo, baseline_stars FROM sim_bets WHERE username = ? AND status = 'open' AND settle_at <= datetime('now')").bind(user.username).all();
+  const settled = [];
+  for (const bet of results) {
+    const gh = await fetchGithubRepo(bet.repo);
+    if (!gh) continue;
+    const growth = bet.baseline_stars > 0 ? (gh.stars - bet.baseline_stars) / bet.baseline_stars : 0;
+    const won = growth >= SIM_WIN_GROWTH;
+    const upd = await env.DB.prepare("UPDATE sim_bets SET status = ?, settle_stars = ?, payout = ? WHERE id = ? AND status = 'open'")
+      .bind(won ? "won" : "lost", gh.stars, won ? SIM_PAYOUT : 0, bet.id).run();
+    if (upd.meta && upd.meta.changes > 0) {
+      if (won) await addPoints(env, user, SIM_PAYOUT, "sim_prize");
+      settled.push({ bet_id: bet.id, repo: bet.repo, baseline_stars: bet.baseline_stars, settle_stars: gh.stars, growth_pct: Math.round(growth * 1000) / 10, won, payout: won ? SIM_PAYOUT : 0 });
+    }
+  }
+  return json({ ok: true, settled, points: await currentPoints(env, user.username), note: settled.length ? "已结算到期仓位" : "暂无到期仓位，7天后回来结算" });
+}
+// GET /api/radar?user=xxx：订阅状态与最新信号（未订阅只看标题）。
+async function radarStatus(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  let subs = [];
+  if (user) {
+    const { results } = await env.DB.prepare("SELECT topic, expires_at FROM radar_subs WHERE username = ? AND expires_at > datetime('now')").bind(user.username).all();
+    subs = results;
+  }
+  const active = new Set(subs.map((x) => x.topic));
+  const signals = RADAR_SIGNALS.map((sig) => ({ day: sig.day, topic: sig.topic, topic_label: RADAR_TOPICS[sig.topic].label, title: sig.title,
+    detail: (active.has("all") || active.has(sig.topic)) ? sig.detail : null }));
+  return json({ ok: true, cost: POINTS_RADAR_COST, days: 7, topics: RADAR_TOPICS, subs, signals,
+    note: "订阅30分/7天，可叠加续订；信号在站内查看，暂无站外推送" });
+}
+// POST /api/radar/subscribe {user, topic}：30分订阅7天，重复订阅顺延。
+async function radarSubscribe(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "身份生成中，请刷新页面" }, 400);
+  const topic = String(body.topic || "");
+  if (!RADAR_TOPICS[topic]) return json({ ok: false, error: "请选择订阅类别" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  if (!(await spendPoints(env, user, POINTS_RADAR_COST, "radar_subscribe"))) {
+    return json({ ok: false, error: "算力不足，雷达订阅要 " + POINTS_RADAR_COST + " 分/7天。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  await env.DB.prepare("INSERT INTO radar_subs (username, topic, expires_at) VALUES (?, ?, datetime('now', '+7 days')) ON CONFLICT(username, topic) DO UPDATE SET expires_at = datetime(MAX(expires_at, datetime('now')), '+7 days')")
+    .bind(user.username, topic).run();
+  const row = await env.DB.prepare("SELECT expires_at FROM radar_subs WHERE username = ? AND topic = ?").bind(user.username, topic).first();
+  return json({ ok: true, topic, label: RADAR_TOPICS[topic].label, expires_at: row ? row.expires_at : null, points_spent: POINTS_RADAR_COST, points: await currentPoints(env, user.username) });
+}
+
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1238,6 +1446,13 @@ export default {
         if (url.pathname === "/api/content/unlock" && request.method === "POST") return await deepContentUnlock(request, env);
         if (url.pathname === "/api/challenge" && request.method === "GET") return await challengeStatus(url, env);
         if (url.pathname === "/api/challenge/answer" && request.method === "POST") return await challengeAnswer(request, env);
+        if (url.pathname === "/api/verify" && request.method === "POST") return await verifyTask(request, env);
+        if (url.pathname === "/api/verify" && request.method === "GET") return await verifyArchive(url, env);
+        if (url.pathname === "/api/sim" && request.method === "GET") return await simStatus(url, env);
+        if (url.pathname === "/api/sim/bet" && request.method === "POST") return await simBet(request, env);
+        if (url.pathname === "/api/sim/settle" && request.method === "POST") return await simSettle(request, env);
+        if (url.pathname === "/api/radar" && request.method === "GET") return await radarStatus(url, env);
+        if (url.pathname === "/api/radar/subscribe" && request.method === "POST") return await radarSubscribe(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);

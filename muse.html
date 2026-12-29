@@ -464,9 +464,19 @@ footer{padding:44px 0 56px}
           <button class="pool-btn pool-btn-ghost" type="button" id="copyEchoBtn">复制专属链接</button>
         </div>
         <p style="margin:4px 0;font-size:.92em">别人点你的链接进站你 +1 分（每天上限 50），带来新用户 +30 分。转发按钮会自动带上你的专属链接。</p>
+        <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+          <h4 style="margin:0 0 6px">智能体核查任务 · <b>15 分/次</b></h4>
+          <p style="margin:0 0 8px;font-size:.94em">粘贴 GitHub 仓库 / X 链接 / 项目名，输出合约·IP·叙事三维核查卡，存入你的挖掘档案，可一键复制发 X。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input id="verifyInput" type="text" placeholder="例如 github.com/owner/repo" style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit">
+            <button class="pool-btn pool-btn-gold" type="button" id="verifyBtn">15 分核查</button>
+          </div>
+          <div id="verifyResult" style="margin-top:10px"></div>
+          <p id="verifyArchive" style="margin:6px 0;font-size:.92em"></p>
+        </div>
       </div>
       <details id="morePlay" style="margin-top:14px">
-        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多权益：深度内容 / 每日挑战 / 连签 / 徽章（点开）</summary>
+        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多权益：模拟盘 / 雷达订阅 / 深度内容 / 每日挑战 / 徽章（点开）</summary>
       <div class="points-uses">
         <div class="points-use">
           <h4>深度内容 · <b>20 分解锁</b></h4>
@@ -477,6 +487,30 @@ footer{padding:44px 0 56px}
           <h4>深度内容 · <b>50 分解锁</b></h4>
           <p>《一人公司智能体流水线：从挖掘到发布》——五站流水线怎么串成每天能转的系统。</p>
           <button class="pool-btn pool-btn-gold" type="button" data-deep="agent_pipeline">50 分解锁阅读</button>
+        </div>
+        <div class="points-use">
+          <h4>机会信号模拟盘 · <b>5 分/注</b></h4>
+          <p>纯虚拟不碰真钱：押一个雷达项目，7 天后星数增长 ≥3% 命中返 10 分。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="simProject" style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit"></select>
+            <button class="pool-btn pool-btn-gold" type="button" id="simBetBtn">5 分下注</button>
+            <button class="pool-btn pool-btn-ghost" type="button" id="simSettleBtn">结算到期</button>
+          </div>
+          <p id="simMsg" style="margin-top:8px"></p>
+        </div>
+        <div class="points-use">
+          <h4>雷达信号订阅 · <b>30 分/7天</b></h4>
+          <p>订阅后看信号详情；未订阅只看标题。可叠加续订，站内查看。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="radarTopic" style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:inherit">
+              <option value="all">全部信号</option>
+              <option value="github_agent">GitHub AI Agent 新项目</option>
+              <option value="free_credits">免费额度与羊毛</option>
+              <option value="x_viral">X 爆款结构</option>
+            </select>
+            <button class="pool-btn pool-btn-gold" type="button" id="radarBtn">30 分订阅</button>
+          </div>
+          <div id="radarSignals" style="margin-top:8px;font-size:.94em"></div>
         </div>
         <div class="points-use">
           <h4>每日智能挑战 · <b>答对 +2 · 答错 -1</b></h4>
@@ -500,6 +534,9 @@ footer{padding:44px 0 56px}
         <span class="points-rule"><b>限时任务</b>7-9 / 12-14 / 20-22 点，过期不补</span>
         <span class="points-rule"><b>邀请双得</b>你 +10，好友额外 +5</span>
         <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
+        <span class="points-rule"><b>核查任务</b>15 分出三维核查卡</span>
+        <span class="points-rule"><b>模拟盘</b>5 分虚拟下注，命中返 10</span>
+        <span class="points-rule"><b>雷达订阅</b>30 分/7天看信号详情</span>
         <span class="points-rule"><b>深度解锁</b>20 / 50 分解锁专属内容</span>
         <span class="points-rule"><b>每日挑战</b>答对 +2，答错 -1</span>
         <span class="points-rule"><b>等级</b>观察者→参与者→贡献者→共创者</span>
@@ -1634,6 +1671,91 @@ function validPointsUser(){ return savedUser(); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){ if(msg){ msg.className = 'pool-msg err'; msg.textContent = '复制失败，手动复制上面的链接也可以。'; } });
     else if(msg){ msg.className = 'pool-msg err'; msg.textContent = '浏览器不支持一键复制，手动复制上面的链接也可以。'; }
   });
+
+  /* ---------- 核查任务 / 模拟盘 / 雷达订阅 ---------- */
+  function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function loadVerifyArchive(){
+    var el = document.getElementById('verifyArchive'); if(!el) return;
+    fetch('/api/verify?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.ok && d.cards.length) el.textContent = '我的挖掘档案：' + d.cards.slice(0,5).map(function(c){ return c.card_no + ' ' + c.verdict + '(' + c.score + ')'; }).join(' · ');
+    }).catch(function(){});
+  }
+  var verifyBtn = document.getElementById('verifyBtn');
+  if(verifyBtn) verifyBtn.addEventListener('click', function(){
+    var input = document.getElementById('verifyInput'), box = document.getElementById('verifyResult');
+    var target = input ? input.value.trim() : '';
+    if(!target){ box.textContent = '先粘贴一个仓库、链接或项目名。'; return; }
+    verifyBtn.disabled = true; box.textContent = '智能体核查中…';
+    fetch('/api/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), target:target})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(!d.ok){ box.textContent = d.error || '核查失败'; return; }
+        var c = d.card;
+        box.innerHTML = '<div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg-2)">'
+          + '<b>核查卡 ' + escHtml(c.card_no) + ' · ' + escHtml(c.verdict) + '（' + c.score + '/100）</b>'
+          + c.evidence.map(function(e){ return '<p style="margin:6px 0"><b>' + escHtml(e.dim) + '：</b>' + escHtml(e.finding) + '</p>'; }).join('')
+          + '<p style="margin:6px 0;font-size:.9em">' + escHtml(c.source) + '</p>'
+          + '<button class="pool-btn pool-btn-ghost" type="button" id="verifyShareBtn">复制核查卡文案发 X</button></div>';
+        showBalance(d.points); loadVerifyArchive();
+        var sb = document.getElementById('verifyShareBtn');
+        if(sb) sb.addEventListener('click', function(){
+          if(navigator.clipboard) navigator.clipboard.writeText(d.share_text).then(function(){ sb.textContent = '已复制，去 X 粘贴发布'; });
+        });
+      }).catch(function(){ box.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ verifyBtn.disabled = false; });
+  });
+  function loadSim(){
+    var sel = document.getElementById('simProject'), msg = document.getElementById('simMsg'); if(!sel) return;
+    fetch('/api/sim?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.ok) return;
+      if(!sel.options.length) d.projects.forEach(function(pr){ var o = document.createElement('option'); o.value = pr.id; o.textContent = pr.name + ' · ' + pr.note; sel.appendChild(o); });
+      var open = d.mine.filter(function(b){ return b.status === 'open'; }).length;
+      msg.textContent = '我的模拟盘：共 ' + d.stats.total + ' 注，进行中 ' + open + '，已结算 ' + d.stats.settled
+        + (d.stats.win_rate === null ? '' : '，胜率 ' + d.stats.win_rate + '%') + '。' + d.note;
+    }).catch(function(){});
+  }
+  var simBetBtn = document.getElementById('simBetBtn');
+  if(simBetBtn) simBetBtn.addEventListener('click', function(){
+    var sel = document.getElementById('simProject'), msg = document.getElementById('simMsg');
+    simBetBtn.disabled = true;
+    fetch('/api/sim/bet', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), project:sel.value})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        msg.textContent = d.ok ? ('已下注 ' + d.project.name + '，基线 ' + d.baseline_stars + ' 星。' + d.note) : (d.error || '下注失败');
+        if(d.ok) showBalance(d.points); loadSim();
+      }).catch(function(){ msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ simBetBtn.disabled = false; });
+  });
+  var simSettleBtn = document.getElementById('simSettleBtn');
+  if(simSettleBtn) simSettleBtn.addEventListener('click', function(){
+    var msg = document.getElementById('simMsg'); simSettleBtn.disabled = true;
+    fetch('/api/sim/settle', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser()})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        msg.textContent = d.ok ? (d.settled.length ? d.settled.map(function(x){ return x.repo + ' ' + x.baseline_stars + '→' + x.settle_stars + ' 星 ' + (x.won ? '命中 +' + x.payout : '未命中'); }).join('；') : d.note) : (d.error || '结算失败');
+        if(d.ok) showBalance(d.points); loadSim();
+      }).catch(function(){ msg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ simSettleBtn.disabled = false; });
+  });
+  function loadRadar(){
+    var box = document.getElementById('radarSignals'); if(!box) return;
+    fetch('/api/radar?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.ok) return;
+      var subLine = d.subs.length ? '<p style="margin:4px 0">已订阅：' + d.subs.map(function(x){ return escHtml((d.topics[x.topic]||{}).label || x.topic) + ' 至 ' + escHtml(String(x.expires_at).slice(0,10)); }).join(' · ') + '</p>' : '';
+      box.innerHTML = subLine + d.signals.map(function(sig){
+        return '<p style="margin:6px 0"><b>' + escHtml(sig.day) + ' · ' + escHtml(sig.title) + '</b><br>'
+          + (sig.detail ? escHtml(sig.detail) : '订阅后看详情（坑与步骤）。') + '</p>';
+      }).join('');
+    }).catch(function(){});
+  }
+  var radarBtn = document.getElementById('radarBtn');
+  if(radarBtn) radarBtn.addEventListener('click', function(){
+    var sel = document.getElementById('radarTopic'); radarBtn.disabled = true;
+    fetch('/api/radar/subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:savedUser(), topic:sel.value})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(d.ok){ showBalance(d.points); loadRadar(); }
+        else { var box = document.getElementById('radarSignals'); if(box) box.textContent = d.error || '订阅失败'; }
+      }).catch(function(){})
+      .finally(function(){ radarBtn.disabled = false; });
+  });
+  loadVerifyArchive(); loadSim(); loadRadar();
   loadBoard();
   loadHappyBoard();
   loadEngagement();

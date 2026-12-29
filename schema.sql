@@ -24,3 +24,8 @@ CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMEN
 CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC);
 CREATE TABLE IF NOT EXISTS content_unlocks (username TEXT NOT NULL, content_id TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, content_id));
 CREATE TABLE IF NOT EXISTS challenge_answers (username TEXT NOT NULL, day TEXT NOT NULL, choice INTEGER NOT NULL, correct INTEGER NOT NULL, delta INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day));
+CREATE TABLE IF NOT EXISTS verify_cards (id INTEGER PRIMARY KEY AUTOINCREMENT, card_no TEXT NOT NULL UNIQUE, username TEXT NOT NULL, display_name TEXT NOT NULL, target TEXT NOT NULL, kind TEXT NOT NULL, verdict TEXT NOT NULL, score INTEGER NOT NULL, card_json TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_verify_cards_user ON verify_cards(username, id DESC);
+CREATE TABLE IF NOT EXISTS sim_bets (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, project_id TEXT NOT NULL, repo TEXT NOT NULL, cost INTEGER NOT NULL, baseline_stars INTEGER, settle_stars INTEGER, status TEXT NOT NULL DEFAULT 'open', payout INTEGER NOT NULL DEFAULT 0, settle_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_sim_bets_user ON sim_bets(username, id DESC);
+CREATE TABLE IF NOT EXISTS radar_subs (username TEXT NOT NULL, topic TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, topic));
