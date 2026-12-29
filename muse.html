@@ -234,7 +234,13 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .points-board .pb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .points-board .pb-pts{color:var(--gold);font-weight:660;white-space:nowrap}
 .points-note{margin-top:16px;color:var(--text-3);font-size:13.5px}
-@media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}}
+.points-uses{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.points-use{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:16px 18px}
+.points-use h4{font-size:15px;font-weight:650;margin-bottom:4px}
+.points-use h4 b{color:var(--gold)}
+.points-use p{font-size:13.5px;margin-bottom:12px}
+.points-use .pool-btn{padding:9px 18px;font-size:13.5px}
+@media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}.points-uses{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -342,11 +348,13 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     </div>
     <div class="points-box" id="points">
       <div class="pool-tag">Points · 积分闭环</div>
-      <h3>关注领积分，供码攒积分，领码用积分</h3>
-      <p>积分在这里流转：关注我们领一笔，供码再赚，领码时花一点优先。积分只在本页使用，不能换钱、不能转让。</p>
+      <h3>关注、点赞、分享攒积分，聊天、工具、抽奖花积分</h3>
+      <p>积分在这里流转：关注、点赞、分享、供码都能赚；领码、聊模型、用 AI 工具、抽奖、换实测报告都能花。积分只在本页使用，不能换钱、不能转让。</p>
       <div class="points-rules">
         <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
         <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
+        <span class="points-rule"><b>+2 分</b>点赞申报（每天一次）</span>
+        <span class="points-rule"><b>+10 分</b>分享申报（每天一次）</span>
         <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
       </div>
       <div class="points-grid">
@@ -359,6 +367,12 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
               <button class="pool-btn pool-btn-gold" type="button" id="claimBtn">2. 关注后领 10 分</button>
               <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的积分</button>
             </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a class="pool-btn pool-btn-ghost" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">去 X 点赞</a>
+              <button class="pool-btn pool-btn-gold" type="button" id="likeBtn">点赞后领 +2 分</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="shareCopyBtn">复制分享文案</button>
+              <button class="pool-btn pool-btn-gold" type="button" id="shareBtn">分享后领 +10 分</button>
+            </div>
             <p class="pool-msg" id="pointsMsg"></p>
             <p class="points-balance" id="pointsBalance"></p>
           </div>
@@ -368,7 +382,29 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
           <ol id="pointsBoard"><li><span class="pb-user">加载中…</span></li></ol>
         </div>
       </div>
-      <p class="points-note">如实说明：关注状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注再领，一个 X 用户名只能领一次。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>模型聊天 · <b>1 分/次</b></h4>
+          <p>在线聊免费大模型（小红书 Dots / AMD），没响应自动退分。</p>
+          <a class="pool-btn pool-btn-gold" href="model.html">去聊模型</a>
+        </div>
+        <div class="points-use">
+          <h4>AI 工具箱 · <b>2 分/次</b></h4>
+          <p>文案生成、标题生成、钩子生成、羊毛拆解，填主题直接出稿。</p>
+          <a class="pool-btn pool-btn-gold" href="model.html#tools">去用工具箱</a>
+        </div>
+        <div class="points-use">
+          <h4>小游戏抽奖 · <b>5 分/次</b></h4>
+          <p>奖池返还 2 / 5 / 10 / 30 积分，图个乐，期望返还低于成本。</p>
+          <button class="pool-btn pool-btn-gold" type="button" id="drawBtn">抽一次 · 5 分</button>
+        </div>
+        <div class="points-use">
+          <h4>实测报告 · <b>50 分兑换</b></h4>
+          <p>羊毛实测报告筹备中，先用 50 分登记兑换，上线后凭记录发放。</p>
+          <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记兑换</button>
+        </div>
+      </div>
+      <p class="points-note">如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞和分享分每天各一次（北京时间）。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
     </div>
   </div>
 </section>
@@ -886,6 +922,84 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
       pointsMsg.className = 'pool-msg err';
       pointsMsg.textContent = '接口暂时没通，请稍后再试。';
     });
+  });
+function validPointsUser(){
+    var u = cleanUser(pointsInput.value);
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '先填你的 X 用户名（1-15 位字母、数字或下划线）。';
+      return null;
+    }
+    return u;
+  }
+  function dailyClaim(action, btn, doneText){
+    var u = validPointsUser();
+    if(!u) return;
+    pointsMsg.className = 'pool-msg';
+    btn.disabled = true;
+    fetch('/api/points/action', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, action:action})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = doneText + ' +' + res.data.points_added + ' 分已到账。';
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '申报失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  var likeBtn = document.getElementById('likeBtn');
+  if(likeBtn) likeBtn.addEventListener('click', function(){ dailyClaim('like', likeBtn, '谢谢点赞'); });
+  var shareBtn = document.getElementById('shareBtn');
+  if(shareBtn) shareBtn.addEventListener('click', function(){ dailyClaim('share', shareBtn, '谢谢分享'); });
+  var shareCopyBtn = document.getElementById('shareCopyBtn');
+  if(shareCopyBtn) shareCopyBtn.addEventListener('click', function(){
+    var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。关注、点赞、分享还能攒积分换模型聊天。 jingouai.com/muse.html';
+    function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '分享文案已复制，发到 X 或群里后回来领 +10 分。'; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '复制失败，手动分享本站链接也可以，分享后回来领分。'; });
+    } else {
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '浏览器不支持一键复制，手动分享本站链接也可以，分享后回来领分。';
+    }
+  });
+  function spendAction(url, btn, okText){
+    var u = validPointsUser();
+    if(!u) return;
+    pointsMsg.className = 'pool-msg';
+    btn.disabled = true;
+    fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = okText(res.data);
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '操作失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '接口暂时没通，未确认是否扣分，先查积分再重试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  var drawBtn = document.getElementById('drawBtn');
+  if(drawBtn) drawBtn.addEventListener('click', function(){
+    spendAction('/api/game/draw', drawBtn, function(d){ return '抽奖结果：' + d.prize + '。花了 ' + d.points_spent + ' 分。'; });
+  });
+  var reportBtn = document.getElementById('reportBtn');
+  if(reportBtn) reportBtn.addEventListener('click', function(){
+    spendAction('/api/report/redeem', reportBtn, function(d){ return '已登记兑换（编号 ' + (d.redemption_id || '—') + '），花了 ' + d.points_spent + ' 分。' + (d.note || ''); });
   });
   loadBoard();
 

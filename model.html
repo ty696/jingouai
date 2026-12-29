@@ -66,6 +66,13 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);font-size:13.5px}
 .foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
 .foot a{color:var(--text-2)}.foot a:hover{color:var(--gold)}
+.uses{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.use{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:16px 18px}
+.use h3{font-size:15px;font-weight:650;margin-bottom:4px}.use h3 b{color:var(--gold)}
+.use p{font-size:13.5px;margin-bottom:12px}
+.use .btn{padding:9px 18px;font-size:13.5px}
+.tool-result{white-space:pre-wrap;word-break:break-word;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px;color:var(--text);min-height:64px;margin-top:14px}
+@media(max-width:720px){.uses{grid-template-columns:1fr}}
 @media(max-width:900px){.nav-links{display:none}}
 @media(max-width:720px){.wrap,.nav-in{padding:0 20px}.brand small{display:none}.hero{padding:52px 0 32px}.setup-grid{grid-template-columns:1fr}.panel{padding:22px 20px}.msg{max-width:94%}.composer{grid-template-columns:1fr}.btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -85,7 +92,10 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <div class="rules">
 <span class="rule"><b>+10 分</b>关注 X 后申报领取</span>
 <span class="rule"><b>+5 分</b>供一个邀请码上架</span>
+<span class="rule"><b>+2 分</b>点赞申报（每天一次）</span>
+<span class="rule"><b>+10 分</b>分享申报（每天一次）</span>
 <span class="rule"><b>−1 分</b>在线聊一次模型</span>
+<span class="rule"><b>−2 分</b>AI 工具箱一次</span>
 </div>
 </div></header>
 
@@ -125,6 +135,44 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <button class="btn btn-line" id="clearBtn" type="button" style="padding:8px 18px;font-size:13.5px">清空对话</button>
 </div>
 <p class="msg-line" id="chatMsg"></p>
+</section>
+
+
+<section class="panel" id="tools">
+<h2>AI 工具箱 · 2 分/次</h2>
+<p>文案、标题、钩子、羊毛拆解，填主题直接出稿。通道没响应自动退分。用户名用上面填的同一个积分账户。</p>
+<div class="setup-grid">
+<div class="field">
+<label for="toolSelect">选工具</label>
+<select class="select" id="toolSelect">
+<option value="copy">文案生成（X 短帖）</option>
+<option value="title">标题生成（10 个）</option>
+<option value="hook">钩子生成（10 个开头）</option>
+<option value="breakdown">羊毛拆解（是什么/怎么领/坑/值不值）</option>
+</select>
+</div>
+<div class="field">
+<label for="toolInput">主题或内容</label>
+<input class="input" id="toolInput" type="text" maxlength="4000" placeholder="例如：小红书 Dots API 免费，512K 上下文">
+</div>
+</div>
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-gold" id="toolBtn" type="button">生成 · 扣 2 分</button>
+<button class="btn btn-line" id="toolCopyBtn" type="button">复制结果</button>
+</div>
+<div class="tool-result" id="toolResult">结果会显示在这里。</div>
+<p class="msg-line" id="toolMsg"></p>
+</section>
+
+<section class="panel">
+<h2>积分还能干嘛</h2>
+<p>赚分：关注 +10、点赞 +2/天、分享 +10/天、供码 +5。花分：</p>
+<div class="uses">
+<div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
+<div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
+<div class="use"><h3>小游戏抽奖 · <b>5 分/次</b></h3><p>奖池返还 2 / 5 / 10 / 30 积分。</p><a class="btn btn-line" href="muse.html#points">去抽奖</a></div>
+<div class="use"><h3>实测报告 · <b>50 分兑换</b></h3><p>报告筹备中，先登记兑换。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
+</div>
 </section>
 
 <div class="notice"><b>如实说明：</b>这里接的是免费/预览模型额度（小红书 Dots、AMD Token Factory 等），回答可能不准确，重要事情请自己复核；通道随时可能因额度或官方政策暂停。积分只在本站流转，不能换钱、不能转让。请不要在聊天里输入密码、验证码、API Key 或其他隐私信息。关注领分靠自觉申报，无法自动验证。</div>
@@ -262,6 +310,67 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
   });
   userInput.addEventListener('change', refreshBalance);
   userInput.addEventListener('blur', refreshBalance);
+
+
+  var toolSelect = document.getElementById('toolSelect');
+  var toolInput = document.getElementById('toolInput');
+  var toolBtn = document.getElementById('toolBtn');
+  var toolCopyBtn = document.getElementById('toolCopyBtn');
+  var toolResult = document.getElementById('toolResult');
+  var toolMsg = document.getElementById('toolMsg');
+  var toolBusy = false;
+  if (toolBtn) toolBtn.addEventListener('click', function(){
+    if (toolBusy) return;
+    var u = cleanUser();
+    var input = toolInput.value.trim();
+    toolMsg.textContent = '';
+    if (!validUser(u)) { toolMsg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    if (!input) { toolMsg.textContent = '先填主题或内容。'; toolInput.focus(); return; }
+    saveUser(u);
+    toolBusy = true;
+    toolBtn.disabled = true;
+    toolBtn.textContent = '生成中…';
+    toolResult.textContent = '正在调用模型…';
+    fetch('/api/tools', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: u, tool: toolSelect.value, input: input, model: modelSelect.value })
+    })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { status: r.status, data: d }; }); })
+      .then(function(res){
+        var d = res.data || {};
+        if (d.ok && d.result) {
+          toolResult.textContent = d.result;
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          toolMsg.textContent = (d.tool || '工具') + '完成，已扣 2 积分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
+        } else {
+          toolResult.textContent = '这次没生成出来。';
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          toolMsg.textContent = d.error || '生成失败，请稍后再试。';
+          if (res.status === 402) toolMsg.innerHTML = '积分不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页攒积分</a>，关注 +10、分享 +10、供码 +5。';
+        }
+      })
+      .catch(function(){
+        toolResult.textContent = '网络请求失败。';
+        toolMsg.textContent = '未确认是否扣分；请先查积分余额再重试。';
+        refreshBalance();
+      })
+      .finally(function(){
+        toolBusy = false;
+        toolBtn.disabled = false;
+        toolBtn.textContent = '生成 · 扣 2 分';
+      });
+  });
+  if (toolCopyBtn) toolCopyBtn.addEventListener('click', function(){
+    var text = toolResult.textContent || '';
+    if (!text || text === '结果会显示在这里。' || text === '正在调用模型…') { toolMsg.textContent = '先生成结果再复制。'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toolMsg.textContent = '结果已复制。'; })
+        .catch(function(){ toolMsg.textContent = '复制失败，手动选中复制也可以。'; });
+    } else {
+      toolMsg.textContent = '浏览器不支持一键复制，手动选中复制也可以。';
+    }
+  });
 
   var saved = savedUser();
   if (saved) userInput.value = saved;
