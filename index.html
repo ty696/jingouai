@@ -4,165 +4,385 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>掘金AI实验室 JingouAI Labs｜用AI智能体挖掘赚钱机会</title>
-<meta name="description" content="掘金AI实验室：GitHub开源项目挖掘实测、AI智能体一人公司实操记录、机会与羊毛避坑。不荐币、不喊单、不吹稳赚。">
+<meta name="description" content="掘金AI实验室 JingouAI Labs：用AI智能体挖掘赚钱机会。GitHub开源项目挖掘实测、AI智能体一人公司实操记录、机会与羊毛避坑。不荐币、不喊单、不吹稳赚。">
+<meta name="theme-color" content="#04060c">
 <style>
-:root{--bg:#05070d;--panel:rgba(20,26,40,.72);--gold:#f5c542;--cyan:#38e1ff;--text:#eef2f8;--muted:#93a1b8;--line:rgba(120,150,200,.18)}
+:root{--bg:#04060c;--panel:rgba(16,22,38,.66);--gold:#f5c542;--gold2:#ffd970;--cyan:#38e1ff;--violet:#8b7bff;--green:#3ddc97;--text:#eef2f8;--muted:#93a1b8;--line:rgba(120,150,200,.16)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background:
-radial-gradient(700px 420px at 18% -5%,rgba(245,197,66,.16),transparent 60%),
-radial-gradient(800px 500px at 85% 8%,rgba(56,225,255,.13),transparent 60%),
-linear-gradient(rgba(90,130,190,.07) 1px,transparent 1px),
-linear-gradient(90deg,rgba(90,130,190,.07) 1px,transparent 1px);
-background-size:auto,auto,44px 44px,44px 44px;pointer-events:none;z-index:0}
-.wrap{max-width:1060px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
-nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.brand{font-weight:800;letter-spacing:1px}
-.brand span{color:var(--gold)}
-nav .links a{color:var(--muted);margin-left:22px;font-size:15px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;overflow-x:hidden}
+/* 深空背景层 */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+radial-gradient(900px 520px at 15% -8%,rgba(245,197,66,.17),transparent 62%),
+radial-gradient(1000px 600px at 88% 4%,rgba(56,225,255,.14),transparent 62%),
+radial-gradient(760px 560px at 55% 88%,rgba(139,123,255,.11),transparent 65%)}
+.grid-bg{position:fixed;inset:-50%;z-index:0;pointer-events:none;background:
+linear-gradient(rgba(90,130,190,.06) 1px,transparent 1px),
+linear-gradient(90deg,rgba(90,130,190,.06) 1px,transparent 1px);
+background-size:46px 46px;transform:perspective(900px) rotateX(58deg) translateY(18%);transform-origin:center;animation:gridmove 26s linear infinite;mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000 30%,transparent 78%)}
+@keyframes gridmove{to{background-position:0 46px,0 0}}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;opacity:.55}
+.orb.a{width:420px;height:420px;background:rgba(245,197,66,.20);top:-140px;left:-100px;animation:drift 18s ease-in-out infinite alternate}
+.orb.b{width:480px;height:480px;background:rgba(56,225,255,.16);top:6%;right:-160px;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(70px,60px) scale(1.12)}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
 a{color:var(--gold);text-decoration:none}
 a:hover{text-decoration:underline}
-header{padding:64px 0 54px;text-align:center}
-.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 16px;color:var(--cyan);font-size:13px;letter-spacing:2px}
-.logo{font-size:64px;margin:22px 0 4px;filter:drop-shadow(0 0 26px rgba(245,197,66,.45))}
-h1{font-size:52px;line-height:1.15;background:linear-gradient(92deg,#fff 20%,var(--gold) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.en{color:var(--muted);letter-spacing:4px;font-size:13px;margin-top:10px}
-.slogan{font-size:22px;margin:26px 0 8px}
-.sub{color:var(--muted)}
-.btns{margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.btn{background:linear-gradient(92deg,var(--gold),#ffd970);color:#161200;padding:12px 28px;border-radius:999px;font-weight:800;box-shadow:0 8px 30px rgba(245,197,66,.28)}
-.btn.ghost{background:transparent;color:var(--cyan);border:1px solid rgba(56,225,255,.5);box-shadow:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:48px 0 6px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(8px)}
-.stat b{font-size:28px;color:var(--gold);display:block}
+/* 导航 */
+nav{position:sticky;top:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:13px 20px;margin-top:14px;background:rgba(10,15,27,.72);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 14px 44px rgba(0,0,0,.42)}
+.brand{font-weight:800;letter-spacing:1px;font-size:17px;white-space:nowrap}
+.brand span{background:linear-gradient(92deg,var(--gold),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .links a{color:var(--muted);margin-left:20px;font-size:14.5px;transition:color .2s}
+nav .links a:hover{color:var(--text);text-decoration:none}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:7px;animation:pulse 1.8s ease-in-out infinite;vertical-align:1px}
+@keyframes pulse{50%{opacity:.35}}
+/* Hero */
+header{padding:88px 0 40px;text-align:center;position:relative}
+.ring{position:absolute;left:50%;top:52%;width:620px;height:620px;max-width:92vw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(56,225,255,.22);pointer-events:none;animation:spin 70s linear infinite}
+.ring::before{content:"";position:absolute;inset:64px;border-radius:50%;border:1px solid rgba(245,197,66,.16)}
+.ring::after{content:"";position:absolute;top:-4px;left:50%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pill{display:inline-block;border:1px solid rgba(56,225,255,.35);background:rgba(56,225,255,.07);border-radius:999px;padding:6px 18px;color:var(--cyan);font-size:13px;letter-spacing:2.5px;position:relative}
+.logo{font-size:66px;margin:26px 0 2px;filter:drop-shadow(0 0 30px rgba(245,197,66,.5));position:relative;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+h1{font-size:clamp(42px,7.4vw,72px);line-height:1.12;font-weight:900;letter-spacing:1px;background:linear-gradient(94deg,#fff 12%,var(--gold) 48%,var(--cyan) 88%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out infinite;position:relative}
+@keyframes shine{50%{background-position:90% 0}}
+.en{color:var(--muted);letter-spacing:5px;font-size:13px;margin-top:12px;position:relative}
+.slogan{font-size:clamp(20px,3.4vw,27px);font-weight:700;margin:30px 0 10px;position:relative}
+.sub{color:var(--muted);font-size:16.5px;position:relative}
+.btns{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.btn{background:linear-gradient(92deg,var(--gold),var(--gold2));color:#161200;padding:13px 30px;border-radius:999px;font-weight:800;box-shadow:0 10px 34px rgba(245,197,66,.3);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 42px rgba(245,197,66,.42);text-decoration:none}
+.btn.ghost{background:rgba(56,225,255,.05);color:var(--cyan);border:1px solid rgba(56,225,255,.5);box-shadow:none}
+/* 状态条 / 仪表盘 */
+.statusbar{margin:52px auto 0;max-width:980px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 22px;backdrop-filter:blur(12px);display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:center;font-size:14px;color:var(--muted);text-align:left}
+.statusbar b{color:var(--text)}
+.statusbar .mono{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:18px auto 0;max-width:980px}
+.stat{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 18px;backdrop-filter:blur(10px);overflow:hidden;text-align:left}
+.stat::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--cyan),transparent);opacity:.75}
+.stat b{font-size:29px;color:var(--gold);display:block;line-height:1.25}
 .stat span{color:var(--muted);font-size:14px}
-section{padding:42px 0;border-top:1px solid var(--line)}
-h2{font-size:27px;margin-bottom:6px}
-h2 .tag{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;font-size:20px}
-.lead{color:var(--muted);margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:rgba(245,197,66,.55)}
+section{padding:58px 0 14px}
+.sec-head{margin-bottom:24px}
+h2{font-size:clamp(25px,4vw,33px);font-weight:850}
+h2 .tag{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;font-size:.72em;margin-right:8px}
+.lead{color:var(--muted);margin-top:6px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px);transition:transform .25s,border-color .25s,box-shadow .25s;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:20px;padding:1px;background:linear-gradient(140deg,rgba(245,197,66,.5),transparent 38%,transparent 62%,rgba(56,225,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover{transform:translateY(-5px);border-color:rgba(245,197,66,.4);box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.card:hover::after{opacity:1}
+.card .icon{font-size:30px;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(245,197,66,.35))}
 .card h3{font-size:19px;margin-bottom:8px}
 .card p{color:var(--muted);font-size:15px}
-.badge{display:inline-block;background:rgba(245,197,66,.1);color:var(--gold);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:2px 12px;font-size:13px;margin-bottom:12px}
-.term{background:#070b13;border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#b9f3c9;overflow-x:auto;white-space:pre}
-.term .c{color:#5f718c}.term .g{color:var(--gold)}
+.badge{display:inline-block;background:rgba(245,197,66,.1);color:var(--gold);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:2px 12px;font-size:12.5px;margin-bottom:12px;letter-spacing:.5px}
+.badge.cyan{background:rgba(56,225,255,.08);color:var(--cyan);border-color:rgba(56,225,255,.35)}
+.badge.green{background:rgba(61,220,151,.09);color:var(--green);border-color:rgba(61,220,151,.4)}
+.badge.violet{background:rgba(139,123,255,.1);color:#b3a8ff;border-color:rgba(139,123,255,.4)}
+.meter{height:6px;border-radius:99px;background:rgba(120,150,200,.16);margin:16px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--cyan))}
+.meter-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+/* 终端 */
+.term{background:rgba(5,9,17,.92);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(20,28,46,.6)}
+.term-bar i{width:11px;height:11px;border-radius:50%}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px;color:var(--muted);font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.term-body{padding:20px 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.85;color:#b9f3c9;overflow-x:auto;white-space:pre}
+.term-body .c{color:#5f718c}.term-body .g{color:var(--gold)}.term-body .cy{color:var(--cyan)}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--green);vertical-align:-2px;animation:pulse 1s steps(1) infinite}
+/* 时间线 / 路线图 */
+.timeline{position:relative;margin-left:8px;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--gold),var(--cyan),var(--violet));opacity:.55;border-radius:2px}
+.tl-item{position:relative;padding:14px 0}
+.tl-item::before{content:"";position:absolute;left:-30px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);box-shadow:0 0 16px rgba(245,197,66,.6)}
+.tl-item:nth-child(2)::before{border-color:var(--cyan);box-shadow:0 0 16px rgba(56,225,255,.6)}
+.tl-item:nth-child(3)::before{border-color:var(--violet);box-shadow:0 0 16px rgba(139,123,255,.6)}
+.tl-item .when{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:1px}
+.tl-item h3{font-size:19px;margin:4px 0 6px}
+.tl-item p{color:var(--muted);font-size:15px;max-width:780px}
 ul{list-style:none}
-li{padding:12px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+li{padding:13px 2px;border-bottom:1px dashed var(--line);color:var(--muted)}
 li b{color:var(--text)}
-li .date{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;margin-right:10px}
-footer{padding:42px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
-@media(max-width:640px){h1{font-size:38px}.slogan{font-size:19px}nav .links{display:none}}
+li .date{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;margin-right:12px;white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
+.rule .no{font-family:ui-monospace,Menlo,monospace;color:var(--gold);font-size:14px;letter-spacing:2px}
+.rule h3{font-size:18px;margin:8px 0 6px}
+.rule p{color:var(--muted);font-size:15px}
+footer{margin-top:70px;padding:44px 0 64px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+footer .fbrand{font-size:17px;font-weight:800;color:var(--text);margin-bottom:8px}
+footer .flinks{margin:14px 0}
+footer .flinks a{margin:0 12px;color:var(--muted)}
+footer .flinks a:hover{color:var(--gold);text-decoration:none}
+/* 滚动渐入 */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:760px){
+nav .links{display:none}
+header{padding:64px 0 30px}
+.ring{width:420px;height:420px}
+.statusbar{gap:8px 18px;font-size:13.5px}
+.term-body{font-size:12.5px}
+li .date{display:block;margin-bottom:2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="sky"></div>
+<div class="grid-bg"></div>
+<canvas id="stars"></canvas>
+<div class="orb a"></div>
+<div class="orb b"></div>
+
 <div class="wrap">
 <nav>
 <div class="brand">⛏️ 掘金<span>AI</span>实验室</div>
-<div class="links"><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#diary">一人公司</a><a href="#rules">避坑原则</a></div>
+<div class="links">
+<a href="#matrix">产品矩阵</a><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#roadmap">路线图</a><a href="#diary">一人公司</a><a href="#rules">避坑原则</a>
+</div>
 </nav>
 
 <header>
+<div class="ring"></div>
 <span class="pill">JINGOUAI LABS · EST. 2026</span>
 <div class="logo">⛏️</div>
 <h1>掘金AI实验室</h1>
-<div class="en">JINGOUAI.COM</div>
+<div class="en">JINGOUAI LABS · JINGOUAI.COM</div>
 <p class="slogan">用 AI 智能体挖掘赚钱机会</p>
 <p class="sub">GitHub 项目实测 · 一人公司实操 · 机会羊毛避坑<br>别人列清单，我交核查报告。</p>
 <div class="btns">
 <a class="btn" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X：掘金挖掘｜AI搞钱</a>
 <a class="btn ghost" href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub 仓库</a>
 </div>
+
+<div class="statusbar">
+<span><span class="live-dot"></span><b>雷达运行中</b> · 全天扫描前沿机会</span>
+<span>站点 <span class="mono">jingouai.com</span></span>
+<span>代码 <span class="mono">github.com/ty696/jingouai</span></span>
+<span>原则 <b>不荐币 · 不喊单 · 不吹稳赚</b></span>
+</div>
+
 <div class="stats">
-<div class="stat"><b>每天</b><span>挖掘帖更新</span></div>
-<div class="stat"><b>实测</b><span>真装真跑交报告</span></div>
-<div class="stat"><b>雷达</b><span>自研打分系统</span></div>
-<div class="stat"><b>0</b><span>荐币喊单</span></div>
+<div class="stat"><b>全天</b><span>雷达扫描，有真机会才发声</span></div>
+<div class="stat"><b>实测</b><span>真装真跑，先核查再下结论</span></div>
+<div class="stat"><b>多款</b><span>按受众需求开发软件矩阵</span></div>
+<div class="stat"><b>0</b><span>荐币喊单，风险先说清</span></div>
 </div>
 </header>
 
-<section id="frontier">
-<h2><span class="tag">00 /</span> 前沿雷达</h2>
-<p class="lead">代码、资讯、软件开发、热点跟踪，只追最新最前沿。每天扫 GitHub 趋势与全球先进技术，注明来源与日期，不编数字。</p>
+<section id="matrix" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">00 /</span>产品矩阵</h2>
+<p class="lead">不做一款打天下。按受众分开造工具：谁需要什么，就给谁做什么，每款独立仓库、独立迭代，网站是总入口。</p>
+</div>
 <div class="grid">
-<div class="card"><span class="badge">每日跟踪</span><h3>GitHub 热门与新项目</h3><p>涨星最快的开源项目先核查：干什么、能不能变现、普通人门槛、有什么坑。</p></div>
-<div class="card"><span class="badge">每日跟踪</span><h3>AI 智能体与开发工具</h3><p>智能体框架、编程机器人、自动化工具，真装真跑交实测报告，不只列清单。</p></div>
-<div class="card"><span class="badge">机会与避坑</span><h3>加密与美股信息挖掘</h3><p>只做信息、风险与避坑分析，看合约、IP、叙事。不荐币、不喊单、不承诺收益。</p></div>
+<div class="card">
+<span class="badge green">运行中 · 每日更新</span>
+<div class="icon">🎯</div>
+<h3>搞钱人群</h3>
+<p>挖掘雷达、金狗信号模拟盘、羊毛机会提醒。先核查风险，再谈机会，信号只提醒、决策自己做。</p>
+<div class="meter"><i style="width:62%"></i></div>
+<div class="meter-label"><span>雷达 v0.1 已交付</span><span>自动扫描版开发中</span></div>
+</div>
+<div class="card">
+<span class="badge cyan">供料中</span>
+<div class="icon">✍️</div>
+<h3>内容创作者</h3>
+<p>热点雷达、选题挖掘、实测素材库。每天从 GitHub 与全球资讯里挑能写、能爆、经得起核查的题。</p>
+<div class="meter"><i style="width:45%"></i></div>
+<div class="meter-label"><span>每日挖掘帖在发</span><span>简报工具排队实测</span></div>
+</div>
+<div class="card">
+<span class="badge violet">规划中</span>
+<div class="icon">🎮</div>
+<h3>普通用户</h3>
+<p>打开就能用的小工具与小游戏，简单好玩、容易传播。agent-sprite-forge 实测后，从小游戏线切入。</p>
+<div class="meter"><i style="width:28%"></i></div>
+<div class="meter-label"><span>校园游戏示范版已交付</span><span>新工具筹备中</span></div>
+</div>
+<div class="card">
+<span class="badge">开放咨询</span>
+<div class="icon">🛠️</div>
+<h3>接单客户</h3>
+<p>网站搭建、自动化工作流、AI 智能体代搭。用我们自己跑通的流水线，帮别人把想法落地成产品。</p>
+<div class="meter"><i style="width:52%"></i></div>
+<div class="meter-label"><span>本站即实作样本</span><span>GitHub + 自动发布</span></div>
+</div>
 </div>
 </section>
 
-<section id="test">
-<h2><span class="tag">01 /</span> 挖掘实测</h2>
-<p class="lead">全球先进技术与开源项目，先核查、再实测，最后才下结论。</p>
+<section id="frontier" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">01 /</span>前沿雷达</h2>
+<p class="lead">代码、资讯、软件开发、热点跟踪，只追最新最前沿。全天扫描 GitHub 趋势与全球先进技术，注明来源与日期，不编数字。</p>
+</div>
+<div class="grid">
+<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">📈</div><h3>GitHub 热门与新项目</h3><p>涨星最快的开源项目先核查：干什么、能不能变现、普通人门槛、有什么坑。核查完才推荐，绝不照抄清单。</p></div>
+<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">🤖</div><h3>AI 智能体与开发工具</h3><p>智能体框架、编程机器人、自动化工具，真装真跑交实测报告。工具从 GitHub 官方仓库找，先查安全性再用。</p></div>
+<div class="card"><span class="badge">机会与避坑</span><div class="icon">🌐</div><h3>加密与美股信息挖掘</h3><p>只做信息、风险与避坑分析，看合约、IP、叙事。不荐币、不喊单、不承诺收益，最终决策自己做。</p></div>
+</div>
+</section>
+
+<section id="test" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">02 /</span>挖掘实测</h2>
+<p class="lead">全球先进技术与开源项目，先核查、再实测，最后才下结论。没测完的，明确标排队中。</p>
+</div>
 <div class="grid">
 <div class="card">
-<span class="badge">核查完成 · 2026-12-29</span>
+<span class="badge green">核查完成 · 2026-12-29</span>
 <h3>Agent-Reach</h3>
 <p>约 12.8 万星，让 AI 读 B站、小红书、X、GitHub。结论：B站/GitHub/V2EX 免登录最值；X 是实验档要登录，主号别绑；PyPI 有同名假包，只认官方 GitHub。</p>
 </div>
 <div class="card">
-<span class="badge">挖掘帖已发 · 2026-12-28</span>
+<span class="badge">趋势第一 · 待实测</span>
+<h3>agent-sprite-forge</h3>
+<p>2026-12-29 GitHub AI 趋势榜第一，单日涨近 1500 星。一句话让 AI 生成 2D 游戏角色、动作、地图，甚至浏览器能玩的完整小游戏。坑：代码免费，画图要接图像模型会耗额度。实测排期中。</p>
+</div>
+<div class="card">
+<span class="badge cyan">挖掘帖已发 · 2026-12-28</span>
 <h3>Orca</h3>
 <p>GitHub 涨星猛的 AI 编程机器人编排工具，一人指挥一群 AI 干活。真正的卡点不在生成，在验收。</p>
 </div>
 <div class="card">
-<span class="badge">排队中</span>
+<span class="badge violet">排队中</span>
 <h3>Horizon</h3>
-<p>AI 新闻雷达，生成中英文每日简报。计划接免费模型额度，给每日挖掘供料。</p>
+<p>AI 新闻雷达，生成中英文每日简报。计划接免费模型额度，给每日挖掘供料，测完发报告。</p>
 </div>
 </div>
 </section>
 
-<section id="software">
-<h2><span class="tag">02 /</span> 自研软件</h2>
-<p class="lead">不只看项目，自己也造工具。每个软件独立仓库，主仓库做索引。</p>
+<section id="software" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">03 /</span>自研软件</h2>
+<p class="lead">不只看项目，自己也造工具。顶尖水平是硬标准：架构清晰、真验证过才交付，不拿半成品顶替。每个软件独立仓库，主仓库做索引。</p>
+</div>
 <div class="grid">
 <div class="card">
-<span class="badge">v0.1 已交付</span>
+<span class="badge green">v0.1 已交付</span>
+<div class="icon">📡</div>
 <h3>GitHub 搞钱项目挖掘雷达</h3>
 <p>扫 GitHub 热门项目，按能不能变现、门槛、风险打分排序，生成每日挖掘清单。下一版接自动扫描与免费模型分析。</p>
+<div class="meter"><i style="width:40%"></i></div>
+<div class="meter-label"><span>v0.1 打分清单</span><span>自动扫描版开发中</span></div>
 </div>
 <div class="card">
 <span class="badge">开发中</span>
+<div class="icon">🧪</div>
 <h3>掘金信号 + 模拟盘</h3>
-<p>新币风险打分，先用模拟资金跑胜率，信号提醒、人工确认。不接真钱自动交易，不碰私钥。</p>
+<p>新币风险打分，先用模拟资金跑胜率，信号提醒、人工确认。不接真钱自动交易，不碰私钥，钱留在自己钱包。</p>
+<div class="meter"><i style="width:24%"></i></div>
+<div class="meter-label"><span>信号打分设计中</span><span>模拟盘随后上线</span></div>
+</div>
+<div class="card">
+<span class="badge violet">持续上新</span>
+<div class="icon">🧩</div>
+<h3>受众工具矩阵</h3>
+<p>按搞钱人群、内容创作者、普通用户、接单客户四类受众，逐款开发、逐款实测，成熟一款上架一款。</p>
+<div class="meter"><i style="width:18%"></i></div>
+<div class="meter-label"><span>矩阵规划完成</span><span>逐款交付中</span></div>
 </div>
 </div>
-<div style="height:16px"></div>
-<div class="term"><span class="c"># jingouai radar — daily scan</span>
+<div style="height:18px"></div>
+<div class="term">
+<div class="term-bar"><i></i><i></i><i></i><span>jingouai — radar console</span></div>
+<div class="term-body"><span class="c"># jingouai radar — daily scan</span>
 $ radar scan --source github --score money,barrier,risk
-<span class="g">[1]</span> Agent-Reach   热度★★★★★ 变现★★★★ 风险★★
-<span class="g">[2]</span> Horizon       热度★★★★★ 变现★★★  风险★
-<span class="c"># 结论先行，数据注明来源与日期，不编数字</span></div>
+<span class="g">[1]</span> Agent-Reach        <span class="cy">核查完成</span>  免登录渠道最值，主号别绑 X 实验档
+<span class="g">[2]</span> agent-sprite-forge <span class="cy">趋势第一</span>  一句话生成小游戏，待实测
+<span class="g">[3]</span> Horizon            <span class="cy">排队中</span>    AI 新闻简报，接免费额度供料
+<span class="c"># 结论先行，数据注明来源与日期，不编数字</span>
+$ <span class="cursor"></span></div>
+</div>
 </section>
 
-<section id="diary">
-<h2><span class="tag">03 /</span> 一人公司日记</h2>
-<p class="lead">AI 智能体负责生产，人负责验收、发布和收款。过程如实记录。</p>
+<section id="roadmap" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">04 /</span>路线图</h2>
+<p class="lead">实验室不是一锤子买卖。挖掘、实测、开发、变现四条线并行推进，每一步都有可验证的交付物。</p>
+</div>
+<div class="timeline">
+<div class="tl-item">
+<div class="when">NOW → 30 天</div>
+<h3>跑通流水线</h3>
+<p>X 每日挖掘帖不断更并记录数据；实测至少 4 个前沿项目并交报告；挖掘雷达升级自动扫描版；网站持续自动更新。出现第一笔收入或第一个咨询，即算流水线跑通。</p>
+</div>
+<div class="tl-item">
+<div class="when">30 → 90 天</div>
+<h3>产品矩阵成形</h3>
+<p>四类受众的工具逐款上线：雷达与模拟盘服务搞钱人群，热点简报服务创作者，小游戏与小工具触达普通用户，代搭服务承接客户。实测报告与挖掘清单沉淀为可复用资产。</p>
+</div>
+<div class="tl-item">
+<div class="when">长期愿景</div>
+<h3>一人公司 × AI 智能体舰队</h3>
+<p>让智能体承担挖掘、核查、开发与复盘，人只做验收、发布与收款。把「用 AI 挖掘机会」做成可复制的方法论与工具链，服务更多想靠 AI 赚钱的普通人。</p>
+</div>
+</div>
+</section>
+
+<section id="diary" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">05 /</span>一人公司日记</h2>
+<p class="lead">AI 智能体负责生产，人负责验收、发布和收款。过程如实记录，不虚构收入。</p>
+</div>
 <ul>
-<li><span class="date">2026-12-29</span><b>jingouai.com 正式上线</b>，域名免费拿下，代码托管 GitHub，Cloudflare 自动发布；Agent-Reach 核查报告交付，上线帖已发 X。</li>
+<li><span class="date">2026-12-29</span><b>jingouai.com 正式上线</b>，域名免费拿下，代码托管 GitHub，Cloudflare 自动发布；Agent-Reach 核查报告交付，上线帖已发 X。品牌由「金狗AI实验室」改名为<b>掘金AI实验室</b>——金狗容易让人误以为是土狗喊单，与不荐币、只做实测的定位不符；域名不变。</li>
 <li><span class="date">2026-12-28</span><b>品牌定版</b>，GitHub 仓库上线，挖掘雷达第一版交付，X 首批三条帖子发布。</li>
 <li><span class="date">2026-12-27</span><b>X 定位升级</b>为「用 AI 智能体挖掘赚钱机会」，置顶帖发布并收到互动。</li>
 </ul>
 </section>
 
-<section id="rules">
-<h2><span class="tag">04 /</span> 避坑原则</h2>
+<section id="rules" class="reveal">
+<div class="sec-head">
+<h2><span class="tag">06 /</span>避坑原则</h2>
 <p class="lead">赚钱先保命，这四条不破。</p>
-<ul>
-<li><b>不荐币、不喊单、不吹稳赚。</b>投资类只讲信息、风险和方法，决策自己做。</li>
-<li><b>看项目先看三样：</b>合约、IP、叙事。一样不过关就不碰。</li>
-<li><b>工具只认官方来源。</b>同名假包、网页代理、来路不明的免费 VPN，一律不用。</li>
-<li><b>私钥和密码不经任何人的手。</b>谁要私钥谁是偷币。</li>
-</ul>
+</div>
+<div class="rules">
+<div class="rule"><div class="no">RULE 01</div><h3>不荐币、不喊单、不吹稳赚</h3><p>投资类只讲信息、风险和方法，决策自己做，收益不承诺。</p></div>
+<div class="rule"><div class="no">RULE 02</div><h3>看项目先看三样</h3><p>合约、IP、叙事。一样不过关就不碰，热度再高也不追。</p></div>
+<div class="rule"><div class="no">RULE 03</div><h3>工具只认官方来源</h3><p>同名假包、网页代理、来路不明的免费 VPN，一律不用。</p></div>
+<div class="rule"><div class="no">RULE 04</div><h3>私钥和密码不经任何人的手</h3><p>谁要私钥谁是偷币。账号自己注册，钱留在自己钱包。</p></div>
+</div>
 </section>
 
 <footer>
-掘金AI实验室 JingouAI Labs · jingouai.com<br>
-项目挖掘与实测记录，不构成投资建议，不保证赚钱。
+<div class="fbrand">⛏️ 掘金AI实验室 <span style="color:var(--muted);font-weight:400">JingouAI Labs</span></div>
+<div>用 AI 智能体挖掘赚钱机会 · jingouai.com</div>
+<div class="flinks">
+<a href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
+<a href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub ty696/jingouai</a>
+<a href="#matrix">产品矩阵</a>
+<a href="#roadmap">路线图</a>
+</div>
+<div>项目挖掘与实测记录，不构成投资建议，不保证赚钱。</div>
 </footer>
 </div>
+
+<script>
+// 星空粒子（轻量 canvas）
+(function(){
+var c=document.getElementById('stars'),x=c.getContext('2d'),stars=[],W,H;
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;
+stars=[];var n=Math.min(150,Math.floor(W*H/14000));
+for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,s:Math.random()*.25+.05,p:Math.random()*6.28});}
+resize();addEventListener('resize',resize);
+(function draw(t){x.clearRect(0,0,W,H);
+for(var i=0;i<stars.length;i++){var s=stars[i];s.y-=s.s;if(s.y<-2){s.y=H+2;s.x=Math.random()*W;}
+var a=.35+.55*Math.abs(Math.sin(t/900+s.p));
+x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fillStyle='rgba(190,220,255,'+a+')';x.fill();}
+requestAnimationFrame(draw);})(0);
+})();
+// 滚动渐入
+(function(){
+var els=document.querySelectorAll('.reveal');
+if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+els.forEach(function(e){io.observe(e)});
+})();
+</script>
 </body>
 </html>
