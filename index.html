@@ -142,7 +142,7 @@ li .date{display:block;margin-bottom:2px}
 <nav>
 <div class="brand">⛏️ 掘金<span>AI</span>实验室</div>
 <div class="links">
-<a href="#matrix">产品矩阵</a><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#roadmap">路线图</a><a href="#diary">一人公司</a><a href="#rules">避坑原则</a>
+<a href="#matrix">产品矩阵</a><a href="#frontier">前沿雷达</a><a href="#test">挖掘实测</a><a href="#software">自研软件</a><a href="#roadmap">路线图</a><a href="#plan">项目规划</a><a href="#rules">避坑原则</a>
 </div>
 </nav>
 
@@ -309,31 +309,64 @@ $ <span class="cursor"></span></div>
 <div class="tl-item">
 <div class="when">NOW → 30 天</div>
 <h3>跑通流水线</h3>
-<p>X 每日挖掘帖不断更并记录数据；实测至少 4 个前沿项目并交报告；挖掘雷达升级自动扫描版；网站持续自动更新。出现第一笔收入或第一个咨询，即算流水线跑通。</p>
+<p>每日挖掘、实测报告、雷达自动扫描版并行推进；出现第一笔收入或第一个咨询，即算流水线跑通。明细见下方项目规划。</p>
 </div>
 <div class="tl-item">
 <div class="when">30 → 90 天</div>
 <h3>产品矩阵成形</h3>
-<p>四类受众的工具逐款上线：雷达与模拟盘服务搞钱人群，热点简报服务创作者，小游戏与小工具触达普通用户，代搭服务承接客户。实测报告与挖掘清单沉淀为可复用资产。</p>
+<p>四类受众工具逐款上线，实测报告与挖掘清单沉淀为可复用资产。</p>
 </div>
 <div class="tl-item">
 <div class="when">长期愿景</div>
 <h3>一人公司 × AI 智能体舰队</h3>
-<p>让智能体承担挖掘、核查、开发与复盘，人只做验收、发布与收款。把「用 AI 挖掘机会」做成可复制的方法论与工具链，服务更多想靠 AI 赚钱的普通人。</p>
+<p>智能体承担挖掘、核查、开发与复盘，人只做验收、发布与收款。</p>
 </div>
 </div>
 </section>
 
-<section id="diary" class="reveal">
+<section id="plan" class="reveal">
 <div class="sec-head">
-<h2><span class="tag">05 /</span>一人公司日记</h2>
-<p class="lead">AI 智能体负责生产，人负责验收、发布和收款。过程如实记录，不虚构收入。</p>
+<h2><span class="tag">05 /</span>项目规划与未来目标</h2>
+<p class="lead">已上线、进行中、规划中、研究验证中，状态分开标清，不拿规划当成果。模型接入与抗量子等前沿方向，先跟踪权威标准与白皮书，再做小规模验证，结论上墙。</p>
 </div>
-<ul>
-<li><span class="date">2026-12-29</span><b>jingouai.com 正式上线</b>，域名免费拿下，代码托管 GitHub，Cloudflare 自动发布；Agent-Reach 核查报告交付，上线帖已发 X。品牌由「金狗AI实验室」改名为<b>掘金AI实验室</b>——金狗容易让人误以为是土狗喊单，与不荐币、只做实测的定位不符；域名不变。</li>
-<li><span class="date">2026-12-28</span><b>品牌定版</b>，GitHub 仓库上线，挖掘雷达第一版交付，X 首批三条帖子发布。</li>
-<li><span class="date">2026-12-27</span><b>X 定位升级</b>为「用 AI 智能体挖掘赚钱机会」，置顶帖发布并收到互动。</li>
-</ul>
+<div class="grid">
+<div class="card">
+<span class="badge green">已上线</span>
+<div class="icon">🚀</div>
+<h3>已交付地基</h3>
+<p>jingouai.com 正式上线（GitHub 托管、Cloudflare 自动发布）；挖掘雷达 v0.1 已交付；Agent-Reach 核查报告已交付；X 每日挖掘帖在发。品牌为掘金AI实验室，域名不变。</p>
+</div>
+<div class="card">
+<span class="badge cyan">进行中</span>
+<div class="icon">⚙️</div>
+<h3>流水线与产品矩阵</h3>
+<p>雷达自动扫描版开发中；实测流水线持续运转（agent-sprite-forge、Horizon 等排队实测）；按搞钱人群、内容创作者、普通用户、接单客户四类受众逐款开发工具。</p>
+</div>
+<div class="card">
+<span class="badge cyan">进行中 · 接入</span>
+<div class="icon">🧠</div>
+<h3>模型开发与接入</h3>
+<p>接入开源大模型 API（AMD Token Factory、E2B 等免费额度优先），自研智能体工作流，做模型效果评测与成本对比，选性价比最高的组合跑挖掘与简报。远期探索微调、蒸馏小模型；现阶段不声称已自研大模型。</p>
+</div>
+<div class="card">
+<span class="badge violet">研究验证中</span>
+<div class="icon">🛡️</div>
+<h3>抗量子技术</h3>
+<p>跟踪 NIST 后量子密码标准（如 ML-KEM、ML-DSA），研读知名期刊与白皮书，做学习、复现与验证实验，逐步应用到网站与工具的安全设计。这是研究验证阶段，不吹已突破、不编论文成果。</p>
+</div>
+<div class="card">
+<span class="badge violet">研究验证中</span>
+<div class="icon">🔭</div>
+<h3>前沿科技开发与验证</h3>
+<p>智能体、具身智能与机器人、多模态生成等方向持续跟踪，先小规模验证能不能落地、能不能变现，再决定是否产品化。验证结论注明来源与日期，上墙公开。</p>
+</div>
+<div class="card">
+<span class="badge">规划中 · 未来目标</span>
+<div class="icon">🏁</div>
+<h3>30 天 / 90 天 / 长期</h3>
+<p>30 天跑通挖掘—实测—发布流水线；90 天产品矩阵成形、模型接入稳定运转；长期做成一人公司 × AI 智能体舰队，把挖掘方法与工具链服务更多普通人。</p>
+</div>
+</div>
 </section>
 
 <section id="rules" class="reveal">
