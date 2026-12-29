@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 
 <section class="panel" id="tools">
 <h2>AI 工具箱 · 2 分/次</h2>
-<p>文案、标题、钩子、羊毛拆解，填主题直接出稿。通道没响应自动退分。用户名用上面填的同一个积分账户。</p>
+<p>文案、标题、钩子、羊毛拆解，填主题直接出稿。还有 AI 算命、AI 测名字娱乐小工具，仅供娱乐参考、不迷信。通道没响应自动退分。用户名用上面填的同一个积分账户。</p>
 <div class="setup-grid">
 <div class="field">
 <label for="toolSelect">选工具</label>
@@ -149,6 +149,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <option value="title">标题生成（10 个）</option>
 <option value="hook">钩子生成（10 个开头）</option>
 <option value="breakdown">羊毛拆解（是什么/怎么领/坑/值不值）</option>
+<option value="fortune">AI 算命（娱乐参考，不迷信）</option>
+<option value="name">AI 测名字（娱乐参考，不迷信）</option>
 </select>
 </div>
 <div class="field">
@@ -169,7 +171,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <p>赚分：关注 +10、点赞 +2/天、分享 +10/天、供码 +5。花分：</p>
 <div class="uses">
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
-<div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
+<div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
 <div class="use"><h3>小游戏抽奖 · <b>5 分/次</b></h3><p>奖池返还 2 / 5 / 10 / 30 积分。</p><a class="btn btn-line" href="muse.html#points">去抽奖</a></div>
 <div class="use"><h3>实测报告 · <b>50 分兑换</b></h3><p>报告筹备中，先登记兑换。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
 </div>
@@ -319,6 +321,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
   var toolResult = document.getElementById('toolResult');
   var toolMsg = document.getElementById('toolMsg');
   var toolBusy = false;
+  var toolHints = { copy:'例如：小红书 Dots API 免费，512K 上下文', title:'填要起标题的内容', hook:'填视频/帖子主题', breakdown:'填羊毛信息，例如：某平台免费额度怎么领', fortune:'填生日或生肖星座，例如：1995年属猪天秤座（娱乐参考）', name:'填要测的名字，例如：李小明（娱乐参考）' };
+  if (toolSelect) toolSelect.addEventListener('change', function(){ toolInput.placeholder = toolHints[toolSelect.value] || '填主题或内容'; });
   if (toolBtn) toolBtn.addEventListener('click', function(){
     if (toolBusy) return;
     var u = cleanUser();

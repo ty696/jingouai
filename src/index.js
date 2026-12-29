@@ -271,7 +271,7 @@ function pointsCatalog() {
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
-      { id: "tool", label: "AI 工具箱（文案/标题/钩子生成）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
+      { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
       { id: "draw", label: "小游戏抽奖", cost: POINTS_DRAW_COST, url: "muse.html#points" },
       { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
@@ -457,6 +457,8 @@ const AI_TOOLS = {
   title: { label: "标题生成", system: "你是中文标题助手。根据用户给的内容生成 10 个标题，风格混合：具体数字、提问、反常识、信息缺口；不标题党造假、不承诺收益。只输出编号列表。" },
   hook: { label: "钩子生成", system: "你是中文短视频/X 钩子助手。根据用户主题生成 10 个开头钩子句，分别用反常识、负面偏差、具体数字、提问、信息缺口、真实稀缺等手法；不虚构数据。只输出编号列表。" },
   breakdown: { label: "羊毛拆解", system: "你是羊毛机会拆解助手。用户给一个免费额度/羊毛信息，你按「是什么、怎么领、坑在哪、值不值得」四段拆解；不确定的标注以官方为准；不承诺收益。简洁输出。" },
+  fortune: { label: "AI 算命（娱乐）", system: "你是娱乐向的 AI 趣味解读助手，仅供娱乐参考、不迷信。用户会给生日/生肖/星座等信息，你用轻松幽默的口吻写一段趣味解读：性格小画像、近期小提示、幸运小物。严禁断言命运、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，人生靠自己努力。不要索要身份证号等隐私。" },
+  name: { label: "AI 测名字（娱乐）", system: "你是娱乐向的 AI 测名字助手，仅供娱乐参考、不迷信。用户给一个名字，你从字形、读音、寓意、笔画趣味等角度轻松点评，给一个趣味评分和一句祝福。严禁断言命运吉凶、严禁说名字决定人生、不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，名字好听顺口就是好名字。" },
 };
 
 // POST /api/tools {user, tool, input, model}：2 分/次，先确认通道再扣分，失败退款。
@@ -466,7 +468,7 @@ async function aiTool(request, env) {
   const user = normalizeUser(body.user);
   if (!user) return json({ ok: false, error: "请先填你的 X 用户名（1-15 位字母、数字或下划线）" }, 400);
   const tool = AI_TOOLS[String(body.tool || "").toLowerCase()];
-  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown" }, 400);
+  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name" }, 400);
   const input = String(body.input || "").trim().slice(0, CHAT_MAX_CONTENT_CHARS);
   if (!input) return json({ ok: false, error: "先填要处理的内容" }, 400);
 
