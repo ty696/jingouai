@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>掘金AI实验室 JingouAI Labs｜用AI智能体挖掘赚钱机会</title>
-<meta name="description" content="掘金AI实验室 JingouAI Labs：用AI智能体挖掘赚钱机会。GitHub开源项目挖掘实测、AI智能体一人公司实操记录、机会与羊毛避坑。不荐币、不喊单、不吹稳赚。">
+<meta name="description" content="掘金AI实验室 JingouAI Labs：以 AI 智能体为引擎，挖掘、核查并实测前沿机会：开源项目、智能体工具与一人公司实践。只交证据，不荐币、不喊单、不承诺收益。">
 <meta name="theme-color" content="#04060c">
 <style>
 :root{--bg:#04060c;--panel:rgba(16,22,38,.66);--gold:#f5c542;--gold2:#ffd970;--cyan:#38e1ff;--violet:#8b7bff;--green:#3ddc97;--text:#eef2f8;--muted:#93a1b8;--line:rgba(120,150,200,.16)}
@@ -128,6 +128,27 @@ header{padding:64px 0 30px}
 .term-body{font-size:12.5px}
 li .date{display:block;margin-bottom:2px}
 }
+
+/* AI 客服 */
+.chat-fab{position:fixed;right:18px;bottom:18px;z-index:90;border:1px solid rgba(245,197,66,.55);background:linear-gradient(92deg,var(--gold),var(--gold2));color:#161200;font-weight:800;font-size:15px;padding:13px 20px;border-radius:999px;cursor:pointer;box-shadow:0 14px 38px rgba(245,197,66,.35);font-family:inherit}
+.chat-fab:hover{transform:translateY(-2px)}
+.chat-panel{position:fixed;right:18px;bottom:78px;z-index:91;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100dvh - 110px));display:none;flex-direction:column;background:rgba(10,15,27,.96);border:1px solid rgba(120,150,200,.3);border-radius:20px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.6);backdrop-filter:blur(16px)}
+.chat-panel.open{display:flex}
+.chat-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);background:rgba(20,28,46,.7)}
+.chat-head b{font-size:16px}.chat-head small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+.chat-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.msg.bot{align-self:flex-start;background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.22);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.35);border-bottom-right-radius:4px}
+.msg a{color:var(--cyan)}
+.chat-quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px}
+.chat-quick button{background:rgba(56,225,255,.06);border:1px solid rgba(56,225,255,.35);color:var(--cyan);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.chat-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:11px 16px;color:var(--text);font-size:14.5px;font-family:inherit;outline:none}
+.chat-form input:focus{border-color:rgba(245,197,66,.6)}
+.chat-form button{background:linear-gradient(92deg,var(--gold),var(--gold2));border:none;color:#161200;font-weight:800;border-radius:999px;padding:0 20px;cursor:pointer;font-family:inherit}
+@media(max-width:760px){.chat-panel{right:12px;bottom:74px}.chat-fab{right:12px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -152,39 +173,39 @@ li .date{display:block;margin-bottom:2px}
 <div class="logo">⛏️</div>
 <h1>掘金AI实验室</h1>
 <div class="en">JINGOUAI LABS · JINGOUAI.COM</div>
-<p class="slogan">用 AI 智能体挖掘赚钱机会</p>
-<p class="sub">GitHub 项目实测 · 一人公司实操 · 机会羊毛避坑<br>别人列清单，我交核查报告。</p>
+<p class="slogan">让智能体替你先看清机会，再决定下注</p>
+<p class="sub">开源项目挖掘 · 前沿技术实测 · 一人公司实践<br>不堆清单，只交经得起复核的结论。</p>
 <div class="btns">
 <a class="btn" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X：掘金挖掘｜AI搞钱</a>
 <a class="btn ghost" href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub 仓库</a>
 </div>
 
 <div class="statusbar">
-<span><span class="live-dot"></span><b>雷达运行中</b> · 全天扫描前沿机会</span>
+<span><span class="live-dot"></span><b>雷达运行中</b> · 全天候扫描前沿信号</span>
 <span>站点 <span class="mono">jingouai.com</span></span>
 <span>代码 <span class="mono">github.com/ty696/jingouai</span></span>
-<span>原则 <b>不荐币 · 不喊单 · 不吹稳赚</b></span>
+<span>原则 <b>不荐币 · 不喊单 · 不承诺收益</b></span>
 </div>
 
 <div class="stats">
-<div class="stat"><b>全天</b><span>雷达扫描，有真机会才发声</span></div>
-<div class="stat"><b>实测</b><span>真装真跑，先核查再下结论</span></div>
-<div class="stat"><b>多款</b><span>按受众需求开发软件矩阵</span></div>
-<div class="stat"><b>0</b><span>荐币喊单，风险先说清</span></div>
+<div class="stat"><b>全天候</b><span>持续扫描，只在信号成立时发声</span></div>
+<div class="stat"><b>先实测</b><span>真装真跑，证据先于结论</span></div>
+<div class="stat"><b>矩阵化</b><span>按受众需求逐款开发与迭代</span></div>
+<div class="stat"><b>零喊单</b><span>风险先行，决策归你</span></div>
 </div>
 </header>
 
 <section id="matrix" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">00 /</span>产品矩阵</h2>
-<p class="lead">不做一款打天下。按受众分开造工具：谁需要什么，就给谁做什么，每款独立仓库、独立迭代，网站是总入口。</p>
+<p class="lead">拒绝一款产品打天下。我们按受众拆分需求、逐款交付：每款工具独立仓库、独立迭代，本站是统一入口。</p>
 </div>
 <div class="grid">
 <div class="card">
 <span class="badge green">运行中 · 每日更新</span>
 <div class="icon">🎯</div>
 <h3>搞钱人群</h3>
-<p>挖掘雷达、金狗信号模拟盘、羊毛机会提醒。先核查风险，再谈机会，信号只提醒、决策自己做。</p>
+<p>挖掘雷达、机会信号模拟盘与羊毛提醒。先核查风险，再讨论机会；信号只作提示，决策始终由你作出。</p>
 <div class="meter"><i style="width:62%"></i></div>
 <div class="meter-label"><span>雷达 v0.1 已交付</span><span>自动扫描版开发中</span></div>
 </div>
@@ -192,7 +213,7 @@ li .date{display:block;margin-bottom:2px}
 <span class="badge cyan">供料中</span>
 <div class="icon">✍️</div>
 <h3>内容创作者</h3>
-<p>热点雷达、选题挖掘、实测素材库。每天从 GitHub 与全球资讯里挑能写、能爆、经得起核查的题。</p>
+<p>热点雷达、选题挖掘与实测素材库。每日从开源社区与全球资讯中，筛选可写、可传播且经得起核查的议题。</p>
 <div class="meter"><i style="width:45%"></i></div>
 <div class="meter-label"><span>每日挖掘帖在发</span><span>简报工具排队实测</span></div>
 </div>
@@ -200,7 +221,7 @@ li .date{display:block;margin-bottom:2px}
 <span class="badge violet">规划中</span>
 <div class="icon">🎮</div>
 <h3>普通用户</h3>
-<p>打开就能用的小工具与小游戏，简单好玩、容易传播。agent-sprite-forge 实测后，从小游戏线切入。</p>
+<p>即开即用的轻量工具与小游戏：门槛低、体验直接、易于分享。待 agent-sprite-forge 实测完成，从小游戏线切入。</p>
 <div class="meter"><i style="width:28%"></i></div>
 <div class="meter-label"><span>校园游戏示范版已交付</span><span>新工具筹备中</span></div>
 </div>
@@ -208,7 +229,7 @@ li .date{display:block;margin-bottom:2px}
 <span class="badge">开放咨询</span>
 <div class="icon">🛠️</div>
 <h3>接单客户</h3>
-<p>网站搭建、自动化工作流、AI 智能体代搭。用我们自己跑通的流水线，帮别人把想法落地成产品。</p>
+<p>网站搭建、自动化工作流与智能体代搭。把我们已跑通的流水线，转化为可交付、可验收的客户方案。</p>
 <div class="meter"><i style="width:52%"></i></div>
 <div class="meter-label"><span>本站即实作样本</span><span>GitHub + 自动发布</span></div>
 </div>
@@ -218,40 +239,40 @@ li .date{display:block;margin-bottom:2px}
 <section id="frontier" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">01 /</span>前沿雷达</h2>
-<p class="lead">代码、资讯、软件开发、热点跟踪，只追最新最前沿。全天扫描 GitHub 趋势与全球先进技术，注明来源与日期，不编数字。</p>
+<p class="lead">代码、资讯、开发与热点，只追前沿。全天候扫描开源趋势与全球先进技术；每条信号注明来源与日期，绝不编造数字。</p>
 </div>
 <div class="grid">
-<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">📈</div><h3>GitHub 热门与新项目</h3><p>涨星最快的开源项目先核查：干什么、能不能变现、普通人门槛、有什么坑。核查完才推荐，绝不照抄清单。</p></div>
-<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">🤖</div><h3>AI 智能体与开发工具</h3><p>智能体框架、编程机器人、自动化工具，真装真跑交实测报告。工具从 GitHub 官方仓库找，先查安全性再用。</p></div>
-<div class="card"><span class="badge">机会与避坑</span><div class="icon">🌐</div><h3>加密与美股信息挖掘</h3><p>只做信息、风险与避坑分析，看合约、IP、叙事。不荐币、不喊单、不承诺收益，最终决策自己做。</p></div>
+<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">📈</div><h3>GitHub 热门与新项目</h3><p>对高速增长的开源项目先行核查：解决什么问题、变现路径、入门门槛与潜在风险。核查通过才进入清单，绝不照抄榜单。</p></div>
+<div class="card"><span class="badge cyan">每日跟踪</span><div class="icon">🤖</div><h3>AI 智能体与开发工具</h3><p>智能体框架、编程机器人与自动化工具，真装真跑并交付实测报告。所有工具只认官方仓库，先审安全，再谈使用。</p></div>
+<div class="card"><span class="badge">机会与避坑</span><div class="icon">🌐</div><h3>加密与美股信息挖掘</h3><p>仅提供信息、风险与避坑分析，聚焦合约、IP 与叙事三项审查。不荐币、不喊单、不承诺收益，最终决策由你作出。</p></div>
 </div>
 </section>
 
 <section id="test" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">02 /</span>挖掘实测</h2>
-<p class="lead">全球先进技术与开源项目，先核查、再实测，最后才下结论。没测完的，明确标排队中。</p>
+<p class="lead">前沿技术与开源项目，遵循同一顺序：先核查、再实测、最后下结论。未完成者明确标注排队中。</p>
 </div>
 <div class="grid">
 <div class="card">
 <span class="badge green">核查完成 · 2026-12-29</span>
 <h3>Agent-Reach</h3>
-<p>约 12.8 万星，让 AI 读 B站、小红书、X、GitHub。结论：B站/GitHub/V2EX 免登录最值；X 是实验档要登录，主号别绑；PyPI 有同名假包，只认官方 GitHub。</p>
+<p>约 12.8 万星，为智能体打通 B站、小红书、X 与 GitHub 等信息源。结论：B站 / GitHub / V2EX 免登录渠道价值最高；X 属实验档且需登录，主账号切勿绑定；PyPI 存在同名假包，只认官方仓库。</p>
 </div>
 <div class="card">
 <span class="badge">趋势第一 · 待实测</span>
 <h3>agent-sprite-forge</h3>
-<p>2026-12-29 GitHub AI 趋势榜第一，单日涨近 1500 星。一句话让 AI 生成 2D 游戏角色、动作、地图，甚至浏览器能玩的完整小游戏。坑：代码免费，画图要接图像模型会耗额度。实测排期中。</p>
+<p>2026-12-29 登顶 GitHub AI 趋势榜，单日新增近 1500 星。一句话即可生成 2D 角色、动作与地图，甚至浏览器内可玩的完整小游戏。注意：代码开源免费，但图像生成需接入模型并消耗额度。实测排期中。</p>
 </div>
 <div class="card">
 <span class="badge cyan">挖掘帖已发 · 2026-12-28</span>
 <h3>Orca</h3>
-<p>GitHub 涨星猛的 AI 编程机器人编排工具，一人指挥一群 AI 干活。真正的卡点不在生成，在验收。</p>
+<p>增长迅猛的 AI 编程编排工具，让一个人指挥一支智能体团队。真正的瓶颈不在生成速度，而在验收质量。</p>
 </div>
 <div class="card">
 <span class="badge violet">排队中</span>
 <h3>Horizon</h3>
-<p>AI 新闻雷达，生成中英文每日简报。计划接免费模型额度，给每日挖掘供料，测完发报告。</p>
+<p>AI 新闻雷达，自动生成中英文每日简报。计划接入免费模型额度为挖掘流水线供料，实测完成后发布报告。</p>
 </div>
 </div>
 </section>
@@ -259,14 +280,14 @@ li .date{display:block;margin-bottom:2px}
 <section id="software" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">03 /</span>自研软件</h2>
-<p class="lead">不只看项目，自己也造工具。顶尖水平是硬标准：架构清晰、真验证过才交付，不拿半成品顶替。每个软件独立仓库，主仓库做索引。</p>
+<p class="lead">我们不只评估项目，也亲手造工具。交付标准不打折：架构清晰、真机验证、拒绝半成品。每款软件独立仓库，主仓库统一索引。</p>
 </div>
 <div class="grid">
 <div class="card">
 <span class="badge green">v0.1 已交付</span>
 <div class="icon">📡</div>
 <h3>GitHub 搞钱项目挖掘雷达</h3>
-<p>扫 GitHub 热门项目，按能不能变现、门槛、风险打分排序，生成每日挖掘清单。下一版接自动扫描与免费模型分析。</p>
+<p>扫描热门开源项目，按变现潜力、入门门槛与风险三维打分，生成每日挖掘清单。下一版接入自动扫描与免费模型分析。</p>
 <div class="meter"><i style="width:40%"></i></div>
 <div class="meter-label"><span>v0.1 打分清单</span><span>自动扫描版开发中</span></div>
 </div>
@@ -274,7 +295,7 @@ li .date{display:block;margin-bottom:2px}
 <span class="badge">开发中</span>
 <div class="icon">🧪</div>
 <h3>掘金信号 + 模拟盘</h3>
-<p>新币风险打分，先用模拟资金跑胜率，信号提醒、人工确认。不接真钱自动交易，不碰私钥，钱留在自己钱包。</p>
+<p>为新项目做风险打分，先以模拟资金验证胜率；信号仅作提醒，执行需人工确认。不接真钱自动交易、不触碰私钥，资产始终在你自己的钱包。</p>
 <div class="meter"><i style="width:24%"></i></div>
 <div class="meter-label"><span>信号打分设计中</span><span>模拟盘随后上线</span></div>
 </div>
@@ -282,7 +303,7 @@ li .date{display:block;margin-bottom:2px}
 <span class="badge violet">持续上新</span>
 <div class="icon">🧩</div>
 <h3>受众工具矩阵</h3>
-<p>按搞钱人群、内容创作者、普通用户、接单客户四类受众，逐款开发、逐款实测，成熟一款上架一款。</p>
+<p>面向搞钱人群、内容创作者、普通用户与接单客户四类受众，逐款开发、逐款实测，成熟一款，上架一款。</p>
 <div class="meter"><i style="width:18%"></i></div>
 <div class="meter-label"><span>矩阵规划完成</span><span>逐款交付中</span></div>
 </div>
@@ -303,23 +324,23 @@ $ <span class="cursor"></span></div>
 <section id="roadmap" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">04 /</span>路线图</h2>
-<p class="lead">实验室不是一锤子买卖。挖掘、实测、开发、变现四条线并行推进，每一步都有可验证的交付物。</p>
+<p class="lead">实验室不是短期项目。挖掘、实测、开发与变现四条线并行，每一步都留下可验证的交付物。</p>
 </div>
 <div class="timeline">
 <div class="tl-item">
 <div class="when">NOW → 30 天</div>
 <h3>跑通流水线</h3>
-<p>每日挖掘、实测报告、雷达自动扫描版并行推进；出现第一笔收入或第一个咨询，即算流水线跑通。明细见下方项目规划。</p>
+<p>每日挖掘、实测报告与雷达自动扫描版并行推进；以第一笔收入或第一个有效咨询，作为流水线跑通的标志。明细见下方项目规划。</p>
 </div>
 <div class="tl-item">
 <div class="when">30 → 90 天</div>
 <h3>产品矩阵成形</h3>
-<p>四类受众工具逐款上线，实测报告与挖掘清单沉淀为可复用资产。</p>
+<p>四类受众工具逐款上线，实测报告与挖掘清单沉淀为可复用的数字资产。</p>
 </div>
 <div class="tl-item">
 <div class="when">长期愿景</div>
 <h3>一人公司 × AI 智能体舰队</h3>
-<p>智能体承担挖掘、核查、开发与复盘，人只做验收、发布与收款。</p>
+<p>智能体承担挖掘、核查、开发与复盘；人专注于验收、发布与收款。</p>
 </div>
 </div>
 </section>
@@ -327,44 +348,44 @@ $ <span class="cursor"></span></div>
 <section id="plan" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">05 /</span>项目规划与未来目标</h2>
-<p class="lead">已上线、进行中、规划中、研究验证中，状态分开标清，不拿规划当成果。模型接入与抗量子等前沿方向，先跟踪权威标准与白皮书，再做小规模验证，结论上墙。</p>
+<p class="lead">已上线、进行中、规划中、研究验证中——状态逐项标清，绝不拿规划冒充成果。模型接入与抗量子等前沿方向，先跟踪权威标准与白皮书，再做小规模验证，结论公开上墙。</p>
 </div>
 <div class="grid">
 <div class="card">
 <span class="badge green">已上线</span>
 <div class="icon">🚀</div>
 <h3>已交付地基</h3>
-<p>jingouai.com 正式上线（GitHub 托管、Cloudflare 自动发布）；挖掘雷达 v0.1 已交付；Agent-Reach 核查报告已交付；X 每日挖掘帖在发。品牌为掘金AI实验室，域名不变。</p>
+<p>jingouai.com 已正式上线（GitHub 托管、Cloudflare 自动发布）；挖掘雷达 v0.1 与 Agent-Reach 核查报告均已交付；X 每日挖掘持续发布。品牌为掘金AI实验室，域名保持不变。</p>
 </div>
 <div class="card">
 <span class="badge cyan">进行中</span>
 <div class="icon">⚙️</div>
 <h3>流水线与产品矩阵</h3>
-<p>雷达自动扫描版开发中；实测流水线持续运转（agent-sprite-forge、Horizon 等排队实测）；按搞钱人群、内容创作者、普通用户、接单客户四类受众逐款开发工具。</p>
+<p>雷达自动扫描版开发中；实测流水线持续运转（agent-sprite-forge、Horizon 等排队中）；面向四类受众的工具逐款推进。</p>
 </div>
 <div class="card">
 <span class="badge cyan">进行中 · 接入</span>
 <div class="icon">🧠</div>
 <h3>模型开发与接入</h3>
-<p>接入开源大模型 API（AMD Token Factory、E2B 等免费额度优先），自研智能体工作流，做模型效果评测与成本对比，选性价比最高的组合跑挖掘与简报。远期探索微调、蒸馏小模型；现阶段不声称已自研大模型。</p>
+<p>优先接入开源大模型 API 与免费额度（AMD Token Factory、E2B 等），自研智能体工作流，并持续做效果评测与成本对比，选出性价比最优组合支撑挖掘与简报。远期探索微调与小模型蒸馏；现阶段不声称已自研大模型。</p>
 </div>
 <div class="card">
 <span class="badge violet">研究验证中</span>
 <div class="icon">🛡️</div>
 <h3>抗量子技术</h3>
-<p>跟踪 NIST 后量子密码标准（如 ML-KEM、ML-DSA），研读知名期刊与白皮书，做学习、复现与验证实验，逐步应用到网站与工具的安全设计。这是研究验证阶段，不吹已突破、不编论文成果。</p>
+<p>跟踪 NIST 后量子密码标准（如 ML-KEM、ML-DSA），研读权威期刊与白皮书，开展学习、复现与验证实验，并逐步应用于网站与工具的安全设计。现为研究验证阶段：不宣称突破，不虚构论文成果。</p>
 </div>
 <div class="card">
 <span class="badge violet">研究验证中</span>
 <div class="icon">🔭</div>
 <h3>前沿科技开发与验证</h3>
-<p>智能体、具身智能与机器人、多模态生成等方向持续跟踪，先小规模验证能不能落地、能不能变现，再决定是否产品化。验证结论注明来源与日期，上墙公开。</p>
+<p>持续跟踪智能体、具身智能与机器人、多模态生成等方向。先以小规模实验验证可落地性与变现路径，再决定是否产品化；结论注明来源与日期，公开上墙。</p>
 </div>
 <div class="card">
 <span class="badge">规划中 · 未来目标</span>
 <div class="icon">🏁</div>
 <h3>30 天 / 90 天 / 长期</h3>
-<p>30 天跑通挖掘—实测—发布流水线；90 天产品矩阵成形、模型接入稳定运转；长期做成一人公司 × AI 智能体舰队，把挖掘方法与工具链服务更多普通人。</p>
+<p>30 天跑通「挖掘—实测—发布」流水线；90 天形成产品矩阵并稳定模型接入；长期建成一人公司 × AI 智能体舰队，让挖掘方法与工具链服务更多普通人。</p>
 </div>
 </div>
 </section>
@@ -372,27 +393,36 @@ $ <span class="cursor"></span></div>
 <section id="rules" class="reveal">
 <div class="sec-head">
 <h2><span class="tag">06 /</span>避坑原则</h2>
-<p class="lead">赚钱先保命，这四条不破。</p>
+<p class="lead">先保住本金与账号，再谈增长。四条红线，不破。</p>
 </div>
 <div class="rules">
-<div class="rule"><div class="no">RULE 01</div><h3>不荐币、不喊单、不吹稳赚</h3><p>投资类只讲信息、风险和方法，决策自己做，收益不承诺。</p></div>
-<div class="rule"><div class="no">RULE 02</div><h3>看项目先看三样</h3><p>合约、IP、叙事。一样不过关就不碰，热度再高也不追。</p></div>
-<div class="rule"><div class="no">RULE 03</div><h3>工具只认官方来源</h3><p>同名假包、网页代理、来路不明的免费 VPN，一律不用。</p></div>
-<div class="rule"><div class="no">RULE 04</div><h3>私钥和密码不经任何人的手</h3><p>谁要私钥谁是偷币。账号自己注册，钱留在自己钱包。</p></div>
+<div class="rule"><div class="no">RULE 01</div><h3>不荐币、不喊单、不吹稳赚</h3><p>投资相关内容只讲信息、风险与方法；决策由你作出，收益从不承诺。</p></div>
+<div class="rule"><div class="no">RULE 02</div><h3>看项目先看三样</h3><p>合约、IP、叙事——任一项不过关即放弃，热度再高也不追。</p></div>
+<div class="rule"><div class="no">RULE 03</div><h3>工具只认官方来源</h3><p>同名假包、网页代理、来源不明的免费 VPN，一律不用。</p></div>
+<div class="rule"><div class="no">RULE 04</div><h3>私钥和密码不经任何人的手</h3><p>索要私钥者即为盗币。账号亲自注册，资产留在自己的钱包。</p></div>
 </div>
 </section>
 
 <footer>
 <div class="fbrand">⛏️ 掘金AI实验室 <span style="color:var(--muted);font-weight:400">JingouAI Labs</span></div>
-<div>用 AI 智能体挖掘赚钱机会 · jingouai.com</div>
+<div>以智能体挖掘机会，以实测验证价值 · jingouai.com</div>
 <div class="flinks">
 <a href="https://x.com/bitcoins8888" target="_blank" rel="noopener">X @bitcoins8888</a>
 <a href="https://github.com/ty696/jingouai" target="_blank" rel="noopener">GitHub ty696/jingouai</a>
 <a href="#matrix">产品矩阵</a>
 <a href="#roadmap">路线图</a>
 </div>
-<div>项目挖掘与实测记录，不构成投资建议，不保证赚钱。</div>
+<div>本站为项目挖掘与实测记录，不构成投资建议，亦不保证任何收益。</div>
 </footer>
+</div>
+
+
+<button class="chat-fab" id="chatFab" aria-label="打开AI客服">💬 AI 客服</button>
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="掘金AI实验室AI客服">
+<div class="chat-head"><div><b>掘金AI实验室 · AI 客服</b><small>自动回复，仅供参考 · 复杂问题请到 X 私信</small></div><button class="chat-close" id="chatClose" aria-label="关闭客服">×</button></div>
+<div class="chat-msgs" id="chatMsgs"></div>
+<div class="chat-quick" id="chatQuick"></div>
+<form class="chat-form" id="chatForm"><input id="chatInput" type="text" placeholder="输入你的问题…" autocomplete="off" maxlength="200"><button type="submit">发送</button></form>
 </div>
 
 <script>
@@ -415,6 +445,39 @@ var els=document.querySelectorAll('.reveal');
 if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
 els.forEach(function(e){io.observe(e)});
+})();
+
+// AI 客服（本地关键词回复）
+(function(){
+var fab=document.getElementById('chatFab'),panel=document.getElementById('chatPanel'),
+msgs=document.getElementById('chatMsgs'),quick=document.getElementById('chatQuick'),
+form=document.getElementById('chatForm'),input=document.getElementById('chatInput'),greeted=false;
+var X='https://x.com/bitcoins8888',GH='https://github.com/ty696/jingouai';
+var KB=[
+{k:['做什么','干什么','实验室','介绍','是什么','定位'],a:'掘金AI实验室以 AI 智能体为引擎，全天候挖掘、核查并实测前沿机会：开源项目、智能体工具与一人公司实践。原则很简单——只交证据，不荐币、不喊单、不承诺收益。'},
+{k:['产品','服务','工具','软件','矩阵'],a:'目前的产品矩阵分四类：\n• 搞钱人群：挖掘雷达、机会信号模拟盘、羊毛提醒\n• 内容创作者：热点雷达、选题与实测素材\n• 普通用户：即开即用的轻量工具与小游戏（规划中）\n• 接单客户：网站、自动化与智能体代搭\n状态逐项标注在本站「产品矩阵」板块。'},
+{k:['接单','合作','代搭','报价','价格','多少钱','定制','网站搭建'],a:'开放咨询的方向包括：网站搭建、自动化工作流、AI 智能体代搭。报价取决于需求范围，请到 X 私信说明你想做什么、期望效果与时间，我们评估后回复：'+X},
+{k:['实测','报告','agent-reach','sprite','horizon','orca','在哪看'],a:'实测结论汇总在本站「挖掘实测」板块：Agent-Reach 核查已完成，agent-sprite-forge 待实测，Horizon 排队中。代码与记录在 GitHub：'+GH+' ，最新动态在 X：'+X},
+{k:['模型','大模型','接入','api','amd','e2b'],a:'模型方向正在推进接入：优先使用开源大模型 API 与免费额度（AMD Token Factory、E2B 等），自研智能体工作流，并做效果评测与成本对比。远期探索微调与小模型蒸馏；现阶段我们不声称已自研大模型。'},
+{k:['抗量子','量子','后量子','nist','ml-kem','ml-dsa','加密安全'],a:'抗量子方向处于研究验证阶段：跟踪 NIST 后量子密码标准（如 ML-KEM、ML-DSA），研读权威期刊与白皮书，做复现与验证实验，逐步应用于网站与工具的安全设计。不宣称突破，不虚构成果。'},
+{k:['联系','私信','微信','邮箱','怎么找','客服'],a:'最快的联系方式是 X 私信：'+X+'\n代码与项目记录在 GitHub：'+GH+'\n本站域名 jingouai.com。'},
+{k:['赚钱','收益','稳赚','带单','荐币','炒币','投资','金狗','土狗'],a:'先说清边界：我们不荐币、不喊单、不承诺收益，也不接真钱自动交易。实验室提供的是挖掘、核查与实测信息，帮你看清风险；是否行动、投入多少，决策始终由你作出。'},
+{k:['雷达','扫描','信号','模拟盘'],a:'挖掘雷达 v0.1 已交付：按变现潜力、入门门槛与风险为开源项目打分，生成每日清单；自动扫描版开发中。机会信号先用模拟盘验证胜率，只提醒、不自动交易。'},
+{k:['规划','未来','目标','路线','愿景'],a:'节奏分三段：30 天跑通「挖掘—实测—发布」流水线；90 天形成产品矩阵并稳定模型接入；长期建成一人公司 × AI 智能体舰队。明细见本站「项目规划与未来目标」。'},
+{k:['你好','您好','hi','hello','在吗'],a:'你好，我是掘金AI实验室的 AI 客服（自动回复）。可以问我实验室做什么、有哪些产品、如何合作，或点下方快捷问题。'}
+];
+var QUICK=['实验室是做什么的？','有哪些产品和服务？','怎么接单合作？','实测报告在哪看？','模型与抗量子规划','联系方式'];
+function add(text,me){var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function reply(q){var t=q.toLowerCase();
+for(var i=0;i<KB.length;i++){for(var j=0;j<KB[i].k.length;j++){if(t.indexOf(KB[i].k[j])>-1)return KB[i].a;}}
+return '这个问题我暂时答不上来，怕误导你。建议到 X 私信真人确认：'+X+'\n也可以换个问法，比如问「有哪些产品」或「怎么合作」。';}
+function ask(q){if(!q)return;add(q,true);setTimeout(function(){add(reply(q),false);},280);}
+QUICK.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=function(){ask(q);};quick.appendChild(b);});
+fab.onclick=function(){panel.classList.toggle('open');
+if(panel.classList.contains('open')&&!greeted){greeted=true;add('你好，我是掘金AI实验室的 AI 客服，回复由系统自动生成，仅供参考。想了解产品、实测或合作，点下方快捷问题，或直接输入。',false);}
+if(panel.classList.contains('open'))input.focus();};
+document.getElementById('chatClose').onclick=function(){panel.classList.remove('open');};
+form.onsubmit=function(e){e.preventDefault();var v=input.value.trim();input.value='';ask(v);};
 })();
 </script>
 </body>
