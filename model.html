@@ -82,7 +82,31 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 .happy-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
 .happy-board .hb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .happy-board .hb-score{color:var(--gold);font-weight:660;white-space:nowrap}
-@media(max-width:720px){.uses{grid-template-columns:1fr}}
+.task-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:14px 18px}
+.task h3{font-size:15px;font-weight:650}.task h3 b{color:var(--gold)}
+.task p{font-size:13.5px}
+.task .btn{padding:9px 18px;font-size:13.5px;white-space:nowrap}
+.task.done{opacity:.62}.task.done .btn{border-color:var(--green);color:var(--green)}
+.share-card{margin-top:18px;border:1px solid rgba(198,161,91,.5);background:linear-gradient(150deg,#141a23,#0e1116 62%);border-radius:18px;padding:34px 32px;max-width:560px}
+.share-card .sc-eyebrow{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.28em}
+.share-card .sc-title{font-size:clamp(26px,4.5vw,38px);line-height:1.25;font-weight:750;margin:14px 0 10px}
+.share-card .sc-line{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.share-card ul{list-style:none;display:flex;flex-direction:column;gap:8px;color:var(--text-2);font-size:15px}
+.share-card ul li::before{content:"— ";color:var(--gold)}
+.share-card .sc-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--text-3);font-size:13px}
+.share-card .sc-foot b{color:var(--gold)}
+.arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.arena-side{border:1px solid var(--line);background:var(--bg-2);border-radius:14px;padding:22px;text-align:center}
+.arena-side h3{font-size:19px;font-weight:700}
+.arena-side .arena-model{color:var(--text-3);font-size:13.5px;margin:4px 0 12px}
+.arena-side .arena-votes{font-size:34px;font-weight:750;color:var(--gold);line-height:1.2}
+.arena-side .arena-pct{color:var(--text-2);font-size:14px;margin-bottom:16px}
+.arena-bar{height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden;display:flex;margin-top:16px}
+.arena-bar span{display:block;height:100%}
+.arena-bar .bar-dots{background:var(--gold)}
+.arena-bar .bar-amd{background:#5b7fa6}
+@media(max-width:720px){.uses{grid-template-columns:1fr}.arena-grid{grid-template-columns:1fr}.task{flex-direction:column;align-items:flex-start}.task .btn{width:100%}}
 @media(max-width:900px){.nav-links{display:none}}
 @media(max-width:720px){.wrap,.nav-in{padding:0 20px}.brand small{display:none}.hero{padding:52px 0 32px}.setup-grid{grid-template-columns:1fr}.panel{padding:22px 20px}.msg{max-width:94%}.composer{grid-template-columns:1fr}.btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -108,6 +132,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <span class="rule"><b>+2 分</b>快乐打卡（每天一次）</span>
 <span class="rule"><b>−1 分</b>在线聊一次模型</span>
 <span class="rule"><b>−2 分</b>AI 工具箱一次</span>
+<span class="rule"><b>任务板</b>每日任务赚积分</span>
+<span class="rule"><b>擂台投票</b>每天 +2 分</span>
 </div>
 </div></header>
 
@@ -179,6 +205,68 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <p class="msg-line" id="toolMsg"></p>
 </section>
 
+
+<section class="panel" id="daily-card">
+<h2>AI 今日一图 · 分享卡片 · 2 分/次</h2>
+<p>填个主题，AI 生成今日卡片文案，预览成图，下载 PNG 或复制分享文案发 X/朋友圈。分享后去任务板申报再 +5 分。通道没开通时也能用本地模板先做一张，不扣分。</p>
+<div class="setup-grid">
+<div class="field">
+<label for="cardInput">今日主题（可不填）</label>
+<input class="input" id="cardInput" type="text" maxlength="200" placeholder="例如：免费模型额度、今天搞钱、周末快乐">
+</div>
+<div class="field">
+<label>卡片署名</label>
+<input class="input" id="cardSign" type="text" maxlength="40" placeholder="掘金AI实验室 · jingouai.com">
+</div>
+</div>
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-gold" id="cardBtn" type="button">生成今日一图 · 扣 2 分</button>
+<button class="btn btn-line" id="cardLocalBtn" type="button">本地模板先做一张 · 免费</button>
+<button class="btn btn-line" id="cardDownloadBtn" type="button">下载 PNG 图片</button>
+<button class="btn btn-line" id="cardCopyBtn" type="button">复制分享文案</button>
+</div>
+<div class="share-card" id="shareCard">
+<div class="sc-eyebrow">今日一图 · DAILY CARD</div>
+<div class="sc-title" id="scTitle">今天，也要往前走一点</div>
+<div class="sc-line" id="scLine">别人吹羊毛，我们验羊毛；机会留给先动手的人。</div>
+<ul><li id="scP1">关注领 10 积分，供码再 +5</li><li id="scP2">积分能聊模型、做卡片、抽奖</li><li id="scP3">每天签到打卡，快乐指数往上涨</li></ul>
+<div class="sc-foot"><span id="scDate"></span><b id="scSign">掘金AI实验室 · jingouai.com</b></div>
+</div>
+<p class="msg-line" id="cardMsg"></p>
+</section>
+
+<section class="panel" id="tasks">
+<h2>智能体任务板 · 每日任务赚积分</h2>
+<p>每天一组小任务，做完申报领分（北京时间每天各一次）。点赞、分享、验线索、提建议靠自觉申报，无法自动验证——请真做完再领，大家一起把场子热起来。</p>
+<p class="balance" id="taskProgress">填好用户名后显示今日任务进度。</p>
+<div class="task-list" id="taskList"><div class="task"><div><h3>任务加载中…</h3></div></div></div>
+<p class="msg-line" id="taskMsg"></p>
+</section>
+
+<section class="panel" id="arena">
+<h2>模型擂台 · Dots vs AMD · 投票 +2 分</h2>
+<p>两个免费模型通道，你更站哪边？每天投一票 +2 分，明天可以改站队。票数实时统计，纯属好玩，不代表模型实力排名。</p>
+<div class="arena-grid">
+<div class="arena-side">
+<h3>小红书 Dots</h3>
+<p class="arena-model">dots3-note-prev · 512K 上下文</p>
+<div class="arena-votes" id="dotsVotes">—</div>
+<p class="arena-pct" id="dotsPct">今日票数加载中</p>
+<button class="btn btn-gold" id="voteDotsBtn" type="button">站 Dots · 投票 +2 分</button>
+</div>
+<div class="arena-side">
+<h3>AMD Token Factory</h3>
+<p class="arena-model">开源模型免费额度 · 开发者计划</p>
+<div class="arena-votes" id="amdVotes">—</div>
+<p class="arena-pct" id="amdPct">今日票数加载中</p>
+<button class="btn btn-gold" id="voteAmdBtn" type="button">站 AMD · 投票 +2 分</button>
+</div>
+</div>
+<div class="arena-bar" aria-hidden="true"><span class="bar-dots" id="barDots" style="width:50%"></span><span class="bar-amd" id="barAmd" style="width:50%"></span></div>
+<p class="status-line" id="arenaStats">擂台数据加载中…</p>
+<p class="msg-line" id="arenaMsg"></p>
+</section>
+
 <section class="panel" id="happiness">
 <h2>每日快乐指数 · 签到 +3 分 · 心情打卡 +2 分</h2>
 <p>每天来签个到，再记一下今天心情几颗星（每天各一次，北京时间）。用户名用上面填的同一个积分账户，积分攒够就能聊模型、用工具。</p>
@@ -208,6 +296,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
 <div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字、今日运势娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
 <div class="use"><h3>小游戏抽奖 · <b>5 分/次</b></h3><p>奖池返还 2 / 5 / 10 / 30 积分。</p><a class="btn btn-line" href="muse.html#points">去抽奖</a></div>
+<div class="use"><h3>AI 今日一图 · <b>2 分/次</b></h3><p>生成分享卡片，下载 PNG 发 X/朋友圈，分享再申报 +5 分。</p><a class="btn btn-line" href="#daily-card">去做卡片</a></div>
+<div class="use"><h3>智能体任务板 · <b>每日赚分</b></h3><p>签到、点赞、分享、验线索、提建议，每天一组任务。</p><a class="btn btn-line" href="#tasks">去做任务</a></div>
+<div class="use"><h3>模型擂台 · <b>投票 +2 分</b></h3><p>Dots vs AMD，每天站一次队。</p><a class="btn btn-line" href="#arena">去投票</a></div>
 <div class="use"><h3>实测报告 · <b>50 分兑换</b></h3><p>报告筹备中，先登记兑换。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
 </div>
 </section>
@@ -474,6 +565,205 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
     dailyEarn('/api/happiness', { score:happyScore }, happyBtn, function(d){ return '快乐打卡成功，今日 ' + d.score + ' 星，+' + d.points_added + ' 分已到账。'; });
   });
   loadHappyBoard();
+
+
+  // ---------- AI 今日一图 ----------
+  var cardMsg = document.getElementById('cardMsg');
+  var cardShareText = '今天也往前走一点。关注领积分、供码攒积分，积分能聊模型、做卡片、抽奖：jingouai.com';
+  function todayLabel(){
+    try { return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date()); }
+    catch(e){ return new Date().toLocaleDateString(); }
+  }
+  document.getElementById('scDate').textContent = todayLabel();
+  function setCard(title, line, points, share){
+    document.getElementById('scTitle').textContent = title || '今天，也要往前走一点';
+    document.getElementById('scLine').textContent = line || '';
+    var ids = ['scP1','scP2','scP3'];
+    ids.forEach(function(id,i){ document.getElementById(id).textContent = (points && points[i]) || ''; });
+    document.getElementById('scSign').textContent = document.getElementById('cardSign').value.trim() || '掘金AI实验室 · jingouai.com';
+    if (share) cardShareText = share;
+  }
+  function parseCard(text){
+    var get = function(label){
+      var m = text.match(new RegExp(label + '[:：]\\s*(.+)'));
+      return m ? m[1].trim() : '';
+    };
+    var title = get('标题'), line = get('金句'), share = get('分享文案');
+    var pts = [get('要点1'), get('要点2'), get('要点3')].filter(Boolean);
+    if (!title && !line) return null;
+    return { title:title, line:line, points:pts.length?pts:['关注领积分','供码攒积分','每天签到打卡'], share:share };
+  }
+  function localCard(){
+    var topic = document.getElementById('cardInput').value.trim() || 'AI 搞钱与免费额度';
+    setCard('今日一图 · ' + topic.slice(0,14), '机会不等人，先动手的人先尝到甜头。',
+      ['关注 @bitcoins8888 领 10 积分','供码 +5 分，领码看剩余次数','积分聊模型、做卡片、抽奖'],
+      '今日一图：' + topic + '。关注领积分、供码攒积分，积分能聊模型做卡片：jingouai.com');
+    cardMsg.textContent = '本地模板卡片已生成（免费，未扣分）。下载 PNG 或复制文案去分享，分享后任务板申报 +5 分。';
+  }
+  var cardBusy = false;
+  document.getElementById('cardLocalBtn').addEventListener('click', localCard);
+  document.getElementById('cardBtn').addEventListener('click', function(){
+    if (cardBusy) return;
+    var u = cleanUser();
+    if (!validUser(u)) { cardMsg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    saveUser(u);
+    cardBusy = true;
+    var btn = document.getElementById('cardBtn');
+    btn.disabled = true; btn.textContent = 'AI 生成中…';
+    cardMsg.textContent = '';
+    fetch('/api/tools', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ user:u, tool:'daily_card', input:document.getElementById('cardInput').value.trim(), model:modelSelect.value }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {status:r.status,data:d}; }); })
+      .then(function(res){
+        var d = res.data || {};
+        if (d.ok && d.result) {
+          var card = parseCard(d.result);
+          if (card) setCard(card.title, card.line, card.points, card.share);
+          else setCard('今日一图', d.result.slice(0,60), ['关注领 10 积分','供码 +5 分','积分聊模型做卡片'], d.result.slice(0,120));
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          cardMsg.textContent = '今日一图生成完成，已扣 2 积分。下载 PNG 或复制文案去分享，分享后任务板申报 +5 分。';
+        } else if (res.status === 503) {
+          localCard();
+          cardMsg.textContent = '模型通道还没开通，先用本地模板免费做了一张，未扣分。';
+        } else {
+          if (d.points !== null && d.points !== undefined) showBalance(d.points);
+          cardMsg.textContent = d.error || '生成失败，请稍后再试。';
+        }
+      })
+      .catch(function(){ cardMsg.textContent = '网络请求失败，未确认是否扣分；请先查积分余额。'; refreshBalance(); })
+      .finally(function(){ cardBusy = false; btn.disabled = false; btn.textContent = '生成今日一图 · 扣 2 分'; });
+  });
+  document.getElementById('cardCopyBtn').addEventListener('click', function(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cardShareText).then(function(){ cardMsg.textContent = '分享文案已复制，去发帖吧。'; })
+        .catch(function(){ cardMsg.textContent = '复制失败，手动选中也可以。'; });
+    } else cardMsg.textContent = '浏览器不支持一键复制。';
+  });
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+    var chars = String(text || '').split(''), line = '', lines = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y); y += lineHeight; lines++; line = chars[i];
+        if (lines >= maxLines - 1) { line += '…'; break; }
+      } else line = test;
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lineHeight;
+  }
+  document.getElementById('cardDownloadBtn').addEventListener('click', function(){
+    var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#0e1116'; ctx.fillRect(0,0,1080,1350);
+    ctx.strokeStyle = 'rgba(198,161,91,.65)'; ctx.lineWidth = 3; ctx.strokeRect(36,36,1008,1278);
+    ctx.fillStyle = '#c6a15b'; ctx.font = '700 34px sans-serif';
+    ctx.fillText('今日一图 · DAILY CARD', 90, 150);
+    ctx.fillStyle = '#f2f3f5'; ctx.font = '750 76px sans-serif';
+    var y = wrapText(ctx, document.getElementById('scTitle').textContent, 90, 280, 900, 96, 3);
+    ctx.fillStyle = '#a7adb8'; ctx.font = '42px sans-serif';
+    y = wrapText(ctx, document.getElementById('scLine').textContent, 90, y + 30, 900, 60, 3);
+    ctx.font = '40px sans-serif'; y += 50;
+    ['scP1','scP2','scP3'].forEach(function(id){
+      var t = document.getElementById(id).textContent;
+      if (t) { ctx.fillStyle = '#c6a15b'; ctx.fillText('—', 90, y); ctx.fillStyle = '#d7dbe1'; y = wrapText(ctx, t, 150, y, 840, 56, 2) + 18; }
+    });
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(90,1180); ctx.lineTo(990,1180); ctx.stroke();
+    ctx.fillStyle = '#6e7684'; ctx.font = '32px sans-serif';
+    ctx.fillText(document.getElementById('scDate').textContent, 90, 1250);
+    ctx.fillStyle = '#c6a15b'; ctx.font = '700 34px sans-serif';
+    var sign = document.getElementById('scSign').textContent;
+    ctx.fillText(sign, 990 - ctx.measureText(sign).width, 1250);
+    var a = document.createElement('a');
+    a.download = 'jingouai-daily-card.png';
+    a.href = c.toDataURL('image/png');
+    a.click();
+    cardMsg.textContent = 'PNG 已下载，去分享吧。分享后任务板申报 +5 分。';
+  });
+
+  // ---------- 智能体任务板 ----------
+  var taskMsg = document.getElementById('taskMsg');
+  function loadTasks(){
+    var u = cleanUser();
+    var url = '/api/tasks' + (validUser(u) ? '?user=' + encodeURIComponent(u) : '');
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.ok) throw new Error('bad');
+      document.getElementById('taskProgress').innerHTML = validUser(u)
+        ? '今日已完成 <b>' + d.done_count + ' / ' + d.total + '</b> 个任务' + (d.done_count === d.total ? '，全部拿下，今天很棒。' : '，继续加油。')
+        : '填好用户名后显示今日任务进度，任务先看下面。';
+      document.getElementById('taskList').innerHTML = d.tasks.map(function(t){
+        var btn;
+        if (t.done) btn = '<button class="btn btn-line" type="button" disabled>今日已完成</button>';
+        else if (t.id === 'happiness') btn = '<a class="btn btn-line" href="#happiness">去打卡</a>';
+        else if (t.id === 'arena_vote') btn = '<a class="btn btn-line" href="#arena">去投票</a>';
+        else if (t.id === 'task_card') btn = '<button class="btn btn-gold" type="button" data-task="' + t.id + '">分享后申报 +' + t.points + ' 分</button>';
+        else btn = '<button class="btn btn-gold" type="button" data-task="' + t.id + '">做完申报 +' + t.points + ' 分</button>';
+        return '<div class="task' + (t.done ? ' done' : '') + '"><div><h3>' + escHtml(t.label) + ' · <b>+' + t.points + ' 分</b></h3><p>' + escHtml(t.desc) + '</p></div>' + btn + '</div>';
+      }).join('');
+      document.querySelectorAll('#taskList [data-task]').forEach(function(btn){
+        btn.addEventListener('click', function(){ claimTask(btn.getAttribute('data-task'), btn); });
+      });
+    }).catch(function(){
+      document.getElementById('taskList').innerHTML = '<div class="task"><div><h3>任务板暂时加载不了</h3><p>稍后再刷新看看。</p></div></div>';
+    });
+  }
+  function claimTask(action, btn){
+    var u = cleanUser();
+    if (!validUser(u)) { taskMsg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    saveUser(u);
+    btn.disabled = true;
+    fetch('/api/points/action', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user:u, action:action }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {status:r.status,data:d}; }); })
+      .then(function(res){
+        var d = res.data || {};
+        taskMsg.textContent = d.ok ? ('任务完成，+' + d.points_added + ' 分已到账。') : (d.error || '申报失败，请稍后再试。');
+        if (d.points !== null && d.points !== undefined) showBalance(d.points);
+        loadTasks();
+      })
+      .catch(function(){ taskMsg.textContent = '接口暂时没通，请稍后再试。'; btn.disabled = false; });
+  }
+
+  // ---------- 模型擂台 ----------
+  var arenaMsg = document.getElementById('arenaMsg');
+  function loadArena(){
+    var u = cleanUser();
+    var url = '/api/arena' + (validUser(u) ? '?user=' + encodeURIComponent(u) : '');
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.ok) throw new Error('bad');
+      var total = d.today_total || 0;
+      var dp = total ? Math.round(d.today.dots / total * 100) : 50;
+      document.getElementById('dotsVotes').textContent = d.today.dots;
+      document.getElementById('amdVotes').textContent = d.today.amd;
+      document.getElementById('dotsPct').textContent = '今日 ' + dp + '% 的人站 Dots';
+      document.getElementById('amdPct').textContent = '今日 ' + (total ? 100 - dp : 50) + '% 的人站 AMD';
+      document.getElementById('barDots').style.width = dp + '%';
+      document.getElementById('barAmd').style.width = (100 - dp) + '%';
+      document.getElementById('arenaStats').textContent = '今日共 ' + total + ' 票 · 累计 Dots ' + d.total.dots + ' 票 / AMD ' + d.total.amd + ' 票'
+        + (d.my_vote ? ' · 你今天站了 ' + (d.my_vote === 'dots' ? 'Dots' : 'AMD') : ' · 你今天还没投票');
+    }).catch(function(){
+      document.getElementById('arenaStats').textContent = '擂台数据暂时加载不了，稍后再看。';
+    });
+  }
+  function vote(choice, btn){
+    var u = cleanUser();
+    if (!validUser(u)) { arenaMsg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    saveUser(u);
+    btn.disabled = true;
+    fetch('/api/arena/vote', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user:u, choice:choice }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {status:r.status,data:d}; }); })
+      .then(function(res){
+        var d = res.data || {};
+        arenaMsg.textContent = d.ok ? ('投票成功，你站 ' + (choice === 'dots' ? 'Dots' : 'AMD') + '，+' + d.points_added + ' 分已到账。') : (d.error || '投票失败，请稍后再试。');
+        if (d.points !== null && d.points !== undefined) showBalance(d.points);
+        loadArena(); loadTasks();
+      })
+      .catch(function(){ arenaMsg.textContent = '接口暂时没通，请稍后再试。'; })
+      .finally(function(){ btn.disabled = false; });
+  }
+  document.getElementById('voteDotsBtn').addEventListener('click', function(){ vote('dots', this); });
+  document.getElementById('voteAmdBtn').addEventListener('click', function(){ vote('amd', this); });
+  userInput.addEventListener('change', function(){ loadTasks(); loadArena(); });
+  loadTasks();
+  loadArena();
 
   var saved = savedUser();
   if (saved) userInput.value = saved;

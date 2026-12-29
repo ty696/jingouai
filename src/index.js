@@ -30,7 +30,19 @@ const POINTS_HAPPINESS_DAILY = 2;
 const POINTS_TOOL_COST = 2;
 const POINTS_DRAW_COST = 5;
 const POINTS_REPORT_COST = 50;
-const DAILY_ACTIONS = { like: POINTS_LIKE_DAILY, share: POINTS_SHARE_DAILY, checkin: POINTS_CHECKIN_DAILY };
+const DAILY_ACTIONS = { like: POINTS_LIKE_DAILY, share: POINTS_SHARE_DAILY, checkin: POINTS_CHECKIN_DAILY, task_verify: 5, task_card: 5, task_feedback: 3 };
+const POINTS_ARENA_VOTE = 2;
+// 智能体任务板：每日任务赚积分（自觉申报，每天各一次，北京时间）
+const AGENT_TASKS = [
+  { id: "checkin", label: "每日签到", desc: "来报个到，今天也要开心", points: POINTS_CHECKIN_DAILY },
+  { id: "happiness", label: "快乐指数打卡", desc: "记一下今天心情几颗星", points: POINTS_HAPPINESS_DAILY },
+  { id: "like", label: "给帖子点赞", desc: "去 X 给我们的帖子点个赞后申报", points: POINTS_LIKE_DAILY },
+  { id: "share", label: "分享帖子/网站", desc: "转发或分享给朋友后申报", points: POINTS_SHARE_DAILY },
+  { id: "task_verify", label: "验一条羊毛线索", desc: "发现免费额度线索，去 X 评论区告诉我们后申报", points: 5 },
+  { id: "task_card", label: "分享今日一图", desc: "生成今日一图卡片并分享后申报", points: 5 },
+  { id: "task_feedback", label: "提一条建议", desc: "网站哪里不好用、想要什么功能，去 X 告诉我们后申报", points: 3 },
+  { id: "arena_vote", label: "模型擂台投票", desc: "Dots 和 AMD 你站哪边，投一票", points: POINTS_ARENA_VOTE },
+];
 // 小游戏抽奖奖池（期望返还约 2.65 分 < 5 分成本，积分净消耗，不刷分）
 const DRAW_PRIZES = [
   { points: 0, label: "谢谢参与", weight: 50 },
@@ -89,6 +101,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS report_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, cost INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS happiness_checkins (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, score INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_happiness_day_score ON happiness_checkins(day, score DESC, created_at ASC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS arena_votes (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, choice TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice)"),
   ]);
 }
 function normalizeUser(raw) {
@@ -252,18 +266,19 @@ async function dailyAction(request, env) {
   if (!user) return json({ ok: false, error: "X 用户名须为 1-15 位字母、数字或下划线" }, 400);
   const action = String(body.action || "").toLowerCase();
   const reward = DAILY_ACTIONS[action];
-  if (!reward) return json({ ok: false, error: "action 须为 like、share 或 checkin" }, 400);
+  if (!reward) return json({ ok: false, error: "任务不存在" }, 400);
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "申报太频繁，请稍后再试" }, 429);
   const day = beijingDay();
   // 先占位防重复：主键 (username, action, day)，冲突即今天已领。
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO daily_actions (username, action, day) VALUES (?, ?, ?)").bind(user.username, action, day).run();
   if (!ins.meta || ins.meta.changes === 0) {
-    const doneLabel = action === "like" ? "点赞" : action === "share" ? "分享" : "签到";
-    return json({ ok: false, error: "今天已经领过" + doneLabel + "积分了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
+    const doneTask = AGENT_TASKS.find((t) => t.id === action);
+    const doneLabel = doneTask ? doneTask.label : action;
+    return json({ ok: false, error: "今天已经完成「" + doneLabel + "」了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
   }
   const points = await addPoints(env, user, reward, "daily_" + action);
-  return json({ ok: true, user: user.display, action, day, points_added: reward, points, note: action === "checkin" ? "每日签到成功，明天继续。" : "点赞/分享为自觉申报，未自动验证" });
+  return json({ ok: true, user: user.display, action, day, points_added: reward, points, note: action === "checkin" ? "每日签到成功，明天继续。" : "任务为自觉申报，未自动验证" });
 }
 
 // POST /api/happiness {user, score:1-5}：快乐指数心情打卡 +2 分，北京时间每天一次。
@@ -310,10 +325,15 @@ function pointsCatalog() {
       { id: "supply", label: "供一个邀请码上架", points: POINTS_SUPPLY, limit: "每次供码" },
       { id: "checkin", label: "每日签到", points: POINTS_CHECKIN_DAILY, limit: "每天一次" },
       { id: "happiness", label: "快乐指数心情打卡（1-5 星）", points: POINTS_HAPPINESS_DAILY, limit: "每天一次" },
+      { id: "task_verify", label: "智能体任务：验一条羊毛线索", points: 5, limit: "每天一次" },
+      { id: "task_card", label: "智能体任务：分享今日一图", points: 5, limit: "每天一次" },
+      { id: "task_feedback", label: "智能体任务：提一条建议", points: 3, limit: "每天一次" },
+      { id: "arena_vote", label: "模型擂台投票", points: POINTS_ARENA_VOTE, limit: "每天一次" },
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
-      { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
+      { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势/今日一图，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
+      { id: "daily_card", label: "AI 今日一图分享卡片", cost: POINTS_TOOL_COST, url: "model.html#daily-card" },
       { id: "draw", label: "小游戏抽奖", cost: POINTS_DRAW_COST, url: "muse.html#points" },
       { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
@@ -501,6 +521,7 @@ const AI_TOOLS = {
   breakdown: { label: "羊毛拆解", system: "你是羊毛机会拆解助手。用户给一个免费额度/羊毛信息，你按「是什么、怎么领、坑在哪、值不值得」四段拆解；不确定的标注以官方为准；不承诺收益。简洁输出。" },
   fortune: { label: "AI 算命（娱乐）", system: "你是娱乐向的 AI 趣味解读助手，仅供娱乐参考、不迷信。用户会给生日/生肖/星座等信息，你用轻松幽默的口吻写一段趣味解读：性格小画像、近期小提示、幸运小物。严禁断言命运、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，人生靠自己努力。不要索要身份证号等隐私。" },
   name: { label: "AI 测名字（娱乐）", system: "你是娱乐向的 AI 测名字助手，仅供娱乐参考、不迷信。用户给一个名字，你从字形、读音、寓意、笔画趣味等角度轻松点评，给一个趣味评分和一句祝福。严禁断言命运吉凶、严禁说名字决定人生、不制造焦虑。结尾必须加一句：以上仅供娱乐参考，不迷信，名字好听顺口就是好名字。" },
+  daily_card: { label: "AI 今日一图", system: "你是分享卡片文案助手。用户给主题（没给就围绕 AI 搞钱/免费额度/今日好心情），生成一张适合发 X/朋友圈的今日一图卡片文案，严格按这个格式输出，不要多余解释：\n标题：一句话大标题（不超过18字）\n金句：一句有共鸣的话（不超过30字）\n要点1：具体信息或行动\n要点2：具体信息或行动\n要点3：具体信息或行动\n分享文案：配图发帖的一句话，带 jingouai.com。不夸大、不承诺收益、不荐币；数字没核实就不要编。" },
   daily_fortune: { label: "AI 今日运势（娱乐）", system: "你是娱乐向的 AI 今日运势助手，仅供娱乐参考、不迷信。结合用户提供的生肖、星座、生日或关注方向（没提供就写通用版），用轻松积极的口吻生成今日运势：综合趣味指数（星级）、事业/学习、财运氛围（只写消费与记账等日常提醒，严禁投资建议）、人际/感情、身心状态（只写作息运动等生活提醒，严禁医疗判断）、幸运色、幸运数字、宜做小事、少做小事、今日一句话。严禁断言命运吉凶、严禁预测生死疾病灾祸、严禁给出投资/医疗/婚姻等重大决策建议，不制造焦虑，不说破财、犯小人、血光之灾等恐吓话。结尾必须加一句：以上仅供娱乐参考，不迷信，今天过得怎么样主要看自己的行动。不要索要身份证号等隐私。" },
 };
 
@@ -511,9 +532,10 @@ async function aiTool(request, env) {
   const user = normalizeUser(body.user);
   if (!user) return json({ ok: false, error: "请先填你的 X 用户名（1-15 位字母、数字或下划线）" }, 400);
   const tool = AI_TOOLS[String(body.tool || "").toLowerCase()];
-  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name / daily_fortune" }, 400);
+  if (!tool) return json({ ok: false, error: "工具不存在，可选：copy / title / hook / breakdown / fortune / name / daily_fortune / daily_card" }, 400);
   let input = String(body.input || "").trim().slice(0, CHAT_MAX_CONTENT_CHARS);
   if (!input && String(body.tool || "").toLowerCase() === "daily_fortune") input = "请生成今天的通用版今日运势";
+  if (!input && String(body.tool || "").toLowerCase() === "daily_card") input = "AI 搞钱与免费额度，今日好心情";
   if (!input) return json({ ok: false, error: "先填要处理的内容" }, 400);
   if (String(body.tool || "").toLowerCase() === "daily_fortune") {
     const today = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(new Date());
@@ -548,6 +570,60 @@ async function aiTool(request, env) {
   return json({ ok: false, error: "模型暂时没响应，积分已退回，请稍后再试。", code: "upstream_failed", points_refunded: POINTS_TOOL_COST, points: await currentPoints(env, user.username) }, 502);
 }
 
+// GET /api/tasks?user=xxx：智能体任务板，返回今日任务与完成状态。
+async function agentTasks(url, env) {
+  const day = beijingDay();
+  const user = normalizeUser(url.searchParams.get("user"));
+  let done = new Set();
+  if (user) {
+    const { results } = await env.DB.prepare("SELECT action FROM daily_actions WHERE username = ? AND day = ?").bind(user.username, day).all();
+    done = new Set(results.map((r) => r.action));
+    const happy = await env.DB.prepare("SELECT score FROM happiness_checkins WHERE username = ? AND day = ?").bind(user.username, day).first();
+    if (happy) done.add("happiness");
+    const vote = await env.DB.prepare("SELECT choice FROM arena_votes WHERE username = ? AND day = ?").bind(user.username, day).first();
+    if (vote) done.add("arena_vote");
+  }
+  const tasks = AGENT_TASKS.map((t) => ({ ...t, done: done.has(t.id) }));
+  return json({ ok: true, day, tasks, done_count: tasks.filter((t) => t.done).length, total: tasks.length, points: user ? await currentPoints(env, user.username) : null, note: "任务靠自觉申报，无法自动验证；每天各一次（北京时间）。" });
+}
+
+// GET /api/arena?user=xxx：模型擂台今日与累计票数。
+async function arenaStatus(url, env) {
+  const day = beijingDay();
+  const { results: todayRows } = await env.DB.prepare("SELECT choice, COUNT(*) AS n FROM arena_votes WHERE day = ? GROUP BY choice").bind(day).all();
+  const { results: totalRows } = await env.DB.prepare("SELECT choice, COUNT(*) AS n FROM arena_votes GROUP BY choice").all();
+  const tally = (rows) => ({ dots: (rows.find((r) => r.choice === "dots") || {}).n || 0, amd: (rows.find((r) => r.choice === "amd") || {}).n || 0 });
+  const user = normalizeUser(url.searchParams.get("user"));
+  let myVote = null;
+  if (user) {
+    const row = await env.DB.prepare("SELECT choice FROM arena_votes WHERE username = ? AND day = ?").bind(user.username, day).first();
+    myVote = row ? row.choice : null;
+  }
+  const today = tally(todayRows), total = tally(totalRows);
+  return json({ ok: true, day, today, total, today_total: today.dots + today.amd, my_vote: myVote, reward: POINTS_ARENA_VOTE });
+}
+
+// POST /api/arena/vote {user, choice:"dots"|"amd"}：每天投一票 +2 分。
+async function arenaVote(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const choice = String(body.choice || "").toLowerCase();
+  if (choice !== "dots" && choice !== "amd") return json({ ok: false, error: "请选择 Dots 或 AMD" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "投票太频繁，请稍后再试" }, 429);
+  const day = beijingDay();
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO arena_votes (username, display_name, day, choice) VALUES (?, ?, ?, ?)")
+    .bind(user.username, user.display, day, choice).run();
+  if (!ins.meta || ins.meta.changes === 0) {
+    const existing = await env.DB.prepare("SELECT choice FROM arena_votes WHERE username = ? AND day = ?").bind(user.username, day).first();
+    return json({ ok: false, error: "今天已经投过票了，明天再来站队。", code: "already_voted_today", my_vote: existing ? existing.choice : null, points: await currentPoints(env, user.username) }, 409);
+  }
+  const points = await addPoints(env, user, POINTS_ARENA_VOTE, "arena_vote");
+  return json({ ok: true, user: user.display, day, choice, points_added: POINTS_ARENA_VOTE, points });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -573,6 +649,9 @@ export default {
         if (url.pathname === "/api/tools" && request.method === "POST") return await aiTool(request, env);
         if (url.pathname === "/api/game/draw" && request.method === "POST") return await gameDraw(request, env);
         if (url.pathname === "/api/report/redeem" && request.method === "POST") return await reportRedeem(request, env);
+        if (url.pathname === "/api/tasks" && request.method === "GET") return await agentTasks(url, env);
+        if (url.pathname === "/api/arena" && request.method === "GET") return await arenaStatus(url, env);
+        if (url.pathname === "/api/arena/vote" && request.method === "POST") return await arenaVote(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);

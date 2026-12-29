@@ -8,3 +8,5 @@ CREATE INDEX IF NOT EXISTS idx_point_events_user ON point_events(username, creat
 CREATE TABLE IF NOT EXISTS rate_limit_points (ip_hash TEXT NOT NULL, window_hour TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_hash, window_hour));
 CREATE TABLE IF NOT EXISTS daily_actions (username TEXT NOT NULL, action TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, action, day));
 CREATE TABLE IF NOT EXISTS report_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, cost INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS arena_votes (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, choice TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day));
+CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice);
