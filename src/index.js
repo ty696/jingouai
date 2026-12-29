@@ -1,9 +1,10 @@
-// 掘金AI实验室 Workers 入口：静态资产 + 邀请码 API + 积分闭环（D1 env.DB）
+// 掘金AI实验室 Workers 入口：静态资产 + 邀请码 API + 贡献者中心/算力中心（D1 env.DB）
+// 贡献凭证：积分记录真实贡献，可调用模型算力、解锁深度内容、激活身份权益；不是促销返利。
 // 只存邀请码、剩余次数、X 用户名与积分；不存邮箱/密码/验证码。CORS 只允许 https://jingouai.com。
 // 积分规则：关注 X 自觉申报领 10 分（每用户名一次）；供码 +5 分；领码有分扣 1 分（没分不设门槛）；
 //   每日点赞申报 +2 分、每日分享申报 +10 分（北京时间每天各一次，自觉申报无法自动验证）；
 //   每日签到 +3 分、快乐指数心情打卡（1-5 星）+2 分（北京时间每天各一次，今日快乐榜按星级展示）。
-// 积分用途：模型聊天 1 分/次、AI 工具箱 2 分/次、小游戏抽奖 5 分/次、实测报告兑换 50 分（占位登记）。
+// 算力用途：模型聊天 1 分/次、AI 工具箱 2 分/次、深度内容解锁 20/50 分、每日智能挑战答对 +2/答错 -1。
 // 说明：无法自动验证是否真关注，靠自觉申报，如实标注，不装作已验证。
 // 模型网关：POST /api/chat 扣 1 积分转发免费模型（OpenAI 兼容格式）。
 //   密钥只放 Cloudflare 变量/密钥，绝不写进代码或仓库：
@@ -55,6 +56,56 @@ const ECHO_REDEEM_DEFS = {
   pin: { label: "帖子精选/置顶位", cost: 100, desc: "你的帖子/话题站内精选置顶，人工排期" },
   badge: { label: "编号身份徽章", cost: 300, desc: "专属编号徽章，可写进 X 简介展示，一人一号" },
 }; // 签满3天奖5分，正好够抽一次奖，完成首次兑现
+// 贡献者等级：按累计贡献（正向到账，退款与抽奖返还不计）晋升，花掉不降级。
+const LEVEL_DEFS = [
+  { id: "observer", name: "观察者", threshold: 0, desc: "刚来到实验室，先看看" },
+  { id: "participant", name: "参与者", threshold: 30, desc: "已经开始参与共创" },
+  { id: "contributor", name: "贡献者", threshold: 150, desc: "持续带来真实回响" },
+  { id: "cocreator", name: "共创者", threshold: 500, desc: "与实验室一起往前走" },
+];
+// 深度内容：正文只存服务端，解锁后才下发，前端不预埋。
+const DEEP_CONTENT = [
+  { id: "verify_free_credits", title: "免费额度验真清单：领之前先看这五处", cost: 20, tag: "深度 · 实测方法",
+    summary: "把「看起来免费」拆成可核对的五项：主体、门槛、期限、扣费方式、退出路径。",
+    body: [
+      "第一看主体：额度是谁发的，官网域名和结算主体对不对得上。只在社交帖里出现、官网查不到的活动，先按未证实处理。",
+      "第二看门槛：免绑卡、绑卡验证、存卡解锁是三件不同的事。页面写「免费」不等于全程不碰卡，结算页出现卡号输入框就停下来想清楚。",
+      "第三看期限：一次性额度、每月刷新、活动截止日要分开记。把截止日写进日历，比事后惋惜有用。",
+      "第四看扣费方式：超额是停服还是自动扣费，决定了风险上限。优先选超额返回错误、需要手动充值的服务。",
+      "第五看退出路径：能不能删 Key、能不能注销、数据能不能导出。进得去出不来的免费额度，成本在后面。",
+      "五项都核对完再注册，顺序不要反。验真花十分钟，省的是后面几小时的排障和焦虑。",
+    ] },
+  { id: "agent_pipeline", title: "一人公司智能体流水线：从挖掘到发布", cost: 50, tag: "深度 · 共创手记",
+    summary: "一个人加一个智能体，怎么把发现机会、核实、生产、发布、复盘串成每天能转的流水线。",
+    body: [
+      "流水线分五站：挖掘、核实、生产、发布、复盘。每一站只做一件事，站与站之间用清单交接，不靠记忆。",
+      "挖掘站只收集不判断：趋势、开源项目、免费额度、用户真实抱怨，先记下来源和日期。没有来源的线索不进下一站。",
+      "核实站只回答三个问题：真的吗、门槛是什么、坑在哪。核实不了的就标注未证实，不拿转载当结论。",
+      "生产站把核实过的东西做成成品：一条能直接发的帖子、一页能解决问题的工具、一个能跑的脚本。成品的标准是别人拿去就能用。",
+      "发布站由人来按最后一下：账号、收款、对外承诺永远留给人。智能体负责把选项和文案准备到只剩确认。",
+      "复盘站看数据不看感觉：哪条有回响、哪个工具真有人用、哪一步最耗时。每周只改一个变量，流水线才会越转越顺。",
+      "这套流水线的核心不是工具多，而是每一步都有据可查。贡献凭证记录的，正是你在每一站留下的真实参与。",
+    ] },
+];
+const CHALLENGE_REWARD = 2;
+const CHALLENGE_PENALTY = 1;
+// 每日智能挑战题库：按北京时间日期轮换，正确答案只存服务端。
+const CHALLENGE_BANK = [
+  { q: "看到「免费额度」活动，第一步最该核对什么？", options: ["转发量高不高", "官方页面与主体是否对得上", "评论区热不热闹", "海报做得好不好看"], answer: 1, explain: "先核主体与官方页面，热度不能替代核实。" },
+  { q: "API Key 最安全的存放方式是？", options: ["发到群里备份", "写进公开仓库", "只存服务端机密变量", "截图存在相册"], answer: 2, explain: "Key 只放服务端机密变量，绝不进代码和截图。" },
+  { q: "邀请码供需对接里，过期自动下架主要解决什么？", options: ["让页面更好看", "减少领到失效码的概率", "增加供码数量", "替代官方兑换"], answer: 1, explain: "时效管理让清单上留下的码大概率还能用。" },
+  { q: "智能体流水线里，哪一步必须由人按最后一下？", options: ["收集线索", "整理清单", "发布与收款确认", "记录日期"], answer: 2, explain: "账号、发布、收款与对外承诺留给人确认。" },
+  { q: "判断一个开源项目能不能用，先看什么？", options: ["星数够不够多", "许可证与最近维护状态", "名字响不响亮", "截图漂不漂亮"], answer: 1, explain: "许可证决定能不能用，维护状态决定能不能久用。" },
+  { q: "免费模型通道没响应时，合理的计费处理是？", options: ["照扣不误", "自动退回本次积分", "多扣一次重试费", "让用户自己申诉"], answer: 1, explain: "没拿到结果就不该扣费，自动退回最省心。" },
+  { q: "回响型积分奖励的核心是什么？", options: ["点击动作本身", "动作带来的真实访问与新用户", "谁的手速快", "谁的小号多"], answer: 1, explain: "奖励真实回响，而不是机械动作。" },
+  { q: "上下文窗口越大，实际可用就一定按标称值吗？", options: ["一定", "不一定，要以实测上限为准", "窗口与可用无关", "只看价格"], answer: 1, explain: "标称与实测常有差距，配置要按实测留余量。" },
+  { q: "做内容选题时，哪个信号最值得优先？", options: ["自己觉得有趣", "用户反复出现的真实卡点", "对手发了什么就跟什么", "标题够不够夸张"], answer: 1, explain: "真实卡点自带需求，解决问题才有回响。" },
+  { q: "积分设有效期并提前提醒，主要目的是？", options: ["让积分贬值", "促使及时调用权益、避免囤积浪费", "增加客服工作量", "显得规则复杂"], answer: 1, explain: "有效期加提醒，让贡献及时变成可用权益。" },
+  { q: "验证一个工具是否真免费，最可靠的证据是？", options: ["博主截图", "官方定价页与结算页实测", "群友转述", "广告文案"], answer: 1, explain: "官方定价加结算实测，才算验过。" },
+  { q: "一人公司最该自动化的部分是？", options: ["对外承诺", "收款确认", "收集、核实与初稿生产", "账号密码管理"], answer: 2, explain: "重复收集与初稿交给智能体，确认留给人。" },
+  { q: "专属链接归因时，同访客每天只算一次是为了？", options: ["少发积分", "防重复刷量、让回响真实", "让链接变短", "方便记忆"], answer: 1, explain: "去重让每一次回响都对应真实访客。" },
+  { q: "深度内容用贡献解锁，传递的信号是？", options: ["内容不值钱", "贡献有价值、值得被回馈", "必须付费", "只给熟人看"], answer: 1, explain: "解锁是回馈，不是促销。" },
+];
 const POINTS_INVITE_INVITEE = 5;
 const INVITE_DAILY_CAP = 5;
 const FLASH_WINDOWS = [
@@ -145,6 +196,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_echo_clicks_sharer_day ON echo_clicks(sharer, day)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, item TEXT NOT NULL, cost INTEGER NOT NULL, detail TEXT, badge_no TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS content_unlocks (username TEXT NOT NULL, content_id TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, content_id))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS challenge_answers (username TEXT NOT NULL, day TEXT NOT NULL, choice INTEGER NOT NULL, correct INTEGER NOT NULL, delta INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
   ]);
   // 存量积分一次性建批次：从升级日起算90天，不追溯扣旧分。
   const meta = await env.DB.prepare("SELECT value FROM flywheel_meta WHERE key = 'lots_backfilled'").first();
@@ -229,6 +282,20 @@ async function refundPoints(env, user, cost, reason) {
 async function currentPoints(env, username) {
   const row = await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(username).first();
   return row ? row.points : 0;
+}
+// 贡献者等级：累计贡献晋升，花掉不降级。
+function levelFromEarned(earned) {
+  let cur = LEVEL_DEFS[0], next = null;
+  for (let i = 0; i < LEVEL_DEFS.length; i++) {
+    if (earned >= LEVEL_DEFS[i].threshold) { cur = LEVEL_DEFS[i]; next = LEVEL_DEFS[i + 1] || null; }
+  }
+  return { id: cur.id, name: cur.name, desc: cur.desc, earned_total: earned,
+    next: next ? { id: next.id, name: next.name, threshold: next.threshold, remaining: next.threshold - earned } : null,
+    progress: next ? Math.min(1, (earned - cur.threshold) / (next.threshold - cur.threshold)) : 1 };
+}
+async function levelInfo(env, username) {
+  const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS n FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason <> 'game_prize'").bind(username).first();
+  return levelFromEarned(row ? row.n : 0);
 }
 
 async function listCodes(env) {
@@ -401,8 +468,8 @@ async function engagement(url, env) {
     const newcomerClaimed = await env.DB.prepare("SELECT COUNT(*) AS n FROM point_events WHERE username = ? AND reason = 'newcomer_bonus'").bind(user.username).first();
     const drawRow = await env.DB.prepare("SELECT total_draws, since_prize FROM draw_state WHERE username = ?").bind(user.username).first();
     mine = {
-      items: inv, expiry,
-      newcomer: { checkin_days: Math.min(badgeData.stats.checkin_total, NEWCOMER_CHECKIN_TARGET), target: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, claimed: !!(newcomerClaimed && newcomerClaimed.n > 0), note: "签满3天奖5分，正好够抽一次奖；关注+10当天就能聊模型/抽奖，先兑现一次" },
+      items: inv, expiry, level: await levelInfo(env, user.username),
+      newcomer: { checkin_days: Math.min(badgeData.stats.checkin_total, NEWCOMER_CHECKIN_TARGET), target: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, claimed: !!(newcomerClaimed && newcomerClaimed.n > 0), note: "签满3天奖5分；关注+10当天即可调用模型算力，先兑现一次贡献价值" },
       draw_pity: { total_draws: drawRow ? drawRow.total_draws : 0, since_prize: drawRow ? drawRow.since_prize : 0, pity_every: DRAW_PITY_EVERY, draws_to_pity: DRAW_PITY_EVERY - (drawRow ? drawRow.since_prize : 0) },
       streak: st.streak, checked_today: st.checked_today, at_risk: st.at_risk,
       next_milestone: nextMilestone(st.streak),
@@ -411,7 +478,7 @@ async function engagement(url, env) {
     };
   }
   return json({ ok: true, day: today, flash: { ...flash, done: flashDone }, weekly, heat, echo: user ? await echoSummary(env, user) : null, mine,
-    rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零；补签卡8分补近7天漏签，翻倍卡6分下次签到翻倍", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位", expiry: "积分自到账起90天过期，先到期先花，过期前7天在这里提醒；积分仅限站内使用，不可提现、不可兑换人民币、不可转让", draw: "抽奖5分/次，概率公示：0分50%、2分25%、5分15%、10分8%、30分2%；连续9次未中5分以上，第10次保底必中5分以上" } });
+    rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零；补签卡8分补近7天漏签，翻倍卡6分下次签到翻倍", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位", expiry: "贡献凭证自到账起90天有效，先到期先调用，过期前7天在这里提醒；仅限站内使用，不可提现、不可兑换人民币、不可转让", draw: "幸运探索5分/次，概率公示：0分50%、2分25%、5分15%、10分8%、30分2%；连续9次未中5分以上，第10次保底必中5分以上" } });
 }
 // POST /api/flash/claim {user}：限时窗口内申报，过期不能补。
 async function flashClaim(request, env) {
@@ -486,12 +553,13 @@ async function getPoints(url, env) {
   const daily = { like: acts.some((a) => a.action === "like"), share: acts.some((a) => a.action === "share"), checkin: acts.some((a) => a.action === "checkin"), happiness: !!happy, happiness_score: happy ? happy.score : null, day };
   const expiry = await expiryInfo(env, user.username);
   const fresh = row ? await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(user.username).first() : null;
-  if (!row) return json({ ok: true, user: user.display, points: 0, claimed_follow: false, exists: false, daily, expiry });
-  return json({ ok: true, user: row.display_name, points: fresh ? fresh.points : row.points, claimed_follow: !!row.claimed_follow, exists: true, daily, expiry });
+  const level = await levelInfo(env, user.username);
+  if (!row) return json({ ok: true, user: user.display, points: 0, claimed_follow: false, exists: false, daily, expiry, level });
+  return json({ ok: true, user: row.display_name, points: fresh ? fresh.points : row.points, claimed_follow: !!row.claimed_follow, exists: true, daily, expiry, level });
 }
 async function pointsBoard(env) {
-  const { results } = await env.DB.prepare("SELECT display_name AS user, points FROM points ORDER BY points DESC, updated_at ASC LIMIT 20").all();
-  return json({ ok: true, board: results });
+  const { results } = await env.DB.prepare("SELECT p.display_name AS user, p.points AS points, COALESCE((SELECT SUM(e.delta) FROM point_events e WHERE e.username = p.username AND e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason <> 'game_prize'),0) AS earned FROM points p ORDER BY p.points DESC, p.updated_at ASC LIMIT 20").all();
+  return json({ ok: true, board: results.map((r) => ({ user: r.user, points: r.points, level: levelFromEarned(r.earned).name })) });
 }
 
 
@@ -587,7 +655,8 @@ function pointsCatalog() {
       { id: "supply", label: "供一个邀请码上架", points: POINTS_SUPPLY, limit: "每次供码" },
       { id: "checkin", label: "每日签到", points: POINTS_CHECKIN_DAILY, limit: "每天一次" },
       { id: "happiness", label: "快乐指数心情打卡（1-5 星）", points: POINTS_HAPPINESS_DAILY, limit: "每天一次" },
-      { id: "task_verify", label: "智能体任务：验一条羊毛线索", points: 5, limit: "每天一次" },
+      { id: "task_verify", label: "智能体任务：核实一条免费额度线索", points: 5, limit: "每天一次" },
+      { id: "challenge", label: "每日智能挑战（答对 +" + CHALLENGE_REWARD + "，答错 -" + CHALLENGE_PENALTY + "）", points: CHALLENGE_REWARD, limit: "每天一次" },
       { id: "task_card", label: "智能体任务：分享今日一图", points: 5, limit: "每天一次" },
       { id: "task_feedback", label: "智能体任务：提一条建议", points: 3, limit: "每天一次" },
       { id: "arena_vote", label: "模型擂台投票", points: POINTS_ARENA_VOTE, limit: "每天一次" },
@@ -602,8 +671,10 @@ function pointsCatalog() {
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
       { id: "tool", label: "AI 工具箱（文案/标题/钩子/算命/测名字/今日运势/今日一图，娱乐参考）", cost: POINTS_TOOL_COST, url: "model.html#tools" },
       { id: "daily_card", label: "AI 今日一图分享卡片", cost: POINTS_TOOL_COST, url: "model.html#daily-card" },
-      { id: "draw", label: "小游戏抽奖", cost: POINTS_DRAW_COST, url: "muse.html#points" },
-      { id: "report", label: "实测报告兑换（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
+      { id: "deep_verify", label: "解锁深度内容《" + DEEP_CONTENT[0].title + "》", cost: DEEP_CONTENT[0].cost, url: "muse.html#points" },
+      { id: "deep_pipeline", label: "解锁深度内容《" + DEEP_CONTENT[1].title + "》", cost: DEEP_CONTENT[1].cost, url: "muse.html#points" },
+      { id: "draw", label: "幸运探索（概率与保底公示）", cost: POINTS_DRAW_COST, url: "muse.html#points" },
+      { id: "report", label: "激活实测报告（筹备中，先登记）", cost: POINTS_REPORT_COST, url: "muse.html#points" },
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
       { id: "makeup_card", label: "补签卡（补近7天漏签保连签）", cost: ITEM_DEFS.makeup_card.cost, url: "muse.html#points" },
       { id: "double_card", label: "签到翻倍卡（下次签到总奖励翻倍）", cost: ITEM_DEFS.double_card.cost, url: "muse.html#points" },
@@ -613,8 +684,11 @@ function pointsCatalog() {
     ],
     draw: { cost: POINTS_DRAW_COST, prizes: DRAW_PRIZES.map((x) => ({ points: x.points, label: x.label, probability: x.weight + "%" })), pity: "连续9次未中5分以上，第10次保底必中5分以上（5/10/30分按原权重比例）", expected_return: 2.65 },
     expiry: { days: POINTS_EXPIRE_DAYS, warn_days: POINTS_EXPIRY_WARN_DAYS, rule: "积分自到账起90天过期，先到期先花，过期前7天站内提醒" },
-    newcomer: { target_checkins: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, rule: "关注+10当天即可聊模型/抽奖先兑现一次；签满3天再奖5分，正好够抽一次奖" },
-    note: "积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起90天过期。点赞/分享/关注为自觉申报，无法自动验证；签到与快乐打卡每天各一次（北京时间）。",
+    newcomer: { target_checkins: NEWCOMER_CHECKIN_TARGET, bonus: NEWCOMER_BONUS, rule: "关注+10当天即可调用模型算力，先兑现一次；签满3天再奖5分" },
+    levels: LEVEL_DEFS.map((l) => ({ id: l.id, name: l.name, threshold: l.threshold, desc: l.desc })),
+    challenge: { reward: CHALLENGE_REWARD, penalty: CHALLENGE_PENALTY, rule: "每日一题，答对 +" + CHALLENGE_REWARD + " 分，答错 -" + CHALLENGE_PENALTY + " 分，每天一次（北京时间）" },
+    deep_content: DEEP_CONTENT.map((c) => ({ id: c.id, title: c.title, cost: c.cost, tag: c.tag, summary: c.summary })),
+    note: "贡献凭证仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起90天有效。点赞/分享/关注为自觉申报，无法自动验证；签到、快乐打卡与每日挑战每天各一次（北京时间）。",
   });
 }
 
@@ -627,7 +701,7 @@ async function gameDraw(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "抽得太频繁了，请稍后再试" }, 429);
   if (!(await spendPoints(env, user, POINTS_DRAW_COST, "game_draw"))) {
-    return json({ ok: false, error: "积分不足，抽奖要 " + POINTS_DRAW_COST + " 分。关注 +10、分享 +10、供码 +5，先去攒分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+    return json({ ok: false, error: "算力不足，幸运探索要 " + POINTS_DRAW_COST + " 分。关注 +10、分享 +10、供码 +5，先记录真实贡献。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
   }
   const stateRow = await env.DB.prepare("SELECT total_draws, since_prize FROM draw_state WHERE username = ?").bind(user.username).first();
   const sincePrize = stateRow ? stateRow.since_prize : 0;
@@ -653,10 +727,10 @@ async function reportRedeem(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
   if (!(await spendPoints(env, user, POINTS_REPORT_COST, "report_redeem"))) {
-    return json({ ok: false, error: "积分不足，兑换实测报告要 " + POINTS_REPORT_COST + " 分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+    return json({ ok: false, error: "积分不足，激活实测报告要 " + POINTS_REPORT_COST + " 分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
   }
   const ins = await env.DB.prepare("INSERT INTO report_redemptions (username, display_name, cost) VALUES (?, ?, ?)").bind(user.username, user.display, POINTS_REPORT_COST).run();
-  return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, status: "pending", points_spent: POINTS_REPORT_COST, points: await currentPoints(env, user.username), note: "实测报告筹备中，已登记你的兑换，报告上线后凭此记录发放。" });
+  return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, status: "pending", points_spent: POINTS_REPORT_COST, points: await currentPoints(env, user.username), note: "实测报告筹备中，已登记你的激活，报告上线后凭此记录发放。" });
 }
 
 // ---------- 积分飞轮道具：补签卡 / 翻倍卡 ----------
@@ -804,7 +878,80 @@ async function echoRedeem(request, env) {
     note: badgeNo ? "编号徽章 " + badgeNo + " 已发放，写进 X 简介：掘金AI实验室共创者 " + badgeNo : def.label + "已登记，我们会按登记顺序排期上站，进度看回响面板。" });
 }
 
-// ---------- 模型网关：积分换模型调用 ----------
+// ---------- 贡献者中心：深度内容解锁 / 每日智能挑战 ----------
+// GET /api/content?user=xxx：深度内容清单与解锁状态（未解锁不下发正文）。
+async function deepContentList(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  let unlocked = new Set();
+  if (user) {
+    const { results } = await env.DB.prepare("SELECT content_id FROM content_unlocks WHERE username = ?").bind(user.username).all();
+    unlocked = new Set(results.map((r) => r.content_id));
+  }
+  return json({ ok: true, items: DEEP_CONTENT.map((c) => ({ id: c.id, title: c.title, cost: c.cost, tag: c.tag, summary: c.summary, unlocked: unlocked.has(c.id) })) });
+}
+// POST /api/content/unlock {user, id}：解锁深度内容；已解锁直接返回正文不重复扣分。
+async function deepContentUnlock(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const item = DEEP_CONTENT.find((c) => c.id === String(body.id || ""));
+  if (!item) return json({ ok: false, error: "内容不存在" }, 404);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  const existing = await env.DB.prepare("SELECT content_id FROM content_unlocks WHERE username = ? AND content_id = ?").bind(user.username, item.id).first();
+  if (existing) return json({ ok: true, id: item.id, title: item.title, body: item.body, points_spent: 0, already_unlocked: true, points: await currentPoints(env, user.username), note: "已解锁，随时回来读。" });
+  if (!(await spendPoints(env, user, item.cost, "deep_unlock_" + item.id))) {
+    return json({ ok: false, error: "算力不足，解锁《" + item.title + "》要 " + item.cost + " 分。你的每一次真实贡献，都会让这份内容离你更近。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO content_unlocks (username, content_id, cost) VALUES (?, ?, ?)").bind(user.username, item.id, item.cost).run();
+  if (!ins.meta || ins.meta.changes === 0) await refundPoints(env, user, item.cost, "deep_unlock_refund");
+  return json({ ok: true, id: item.id, title: item.title, body: item.body, points_spent: item.cost, already_unlocked: false, points: await currentPoints(env, user.username), level: await levelInfo(env, user.username), note: "你用贡献换来了这份专属内容。" });
+}
+function challengeForDay(day) {
+  let h = 0;
+  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return CHALLENGE_BANK[h % CHALLENGE_BANK.length];
+}
+// GET /api/challenge?user=xxx：今日智能挑战（不下发正确答案；答过才给解析）。
+async function challengeStatus(url, env) {
+  const day = beijingDay();
+  const item = challengeForDay(day);
+  const user = normalizeUser(url.searchParams.get("user"));
+  let mine = null;
+  if (user) {
+    const row = await env.DB.prepare("SELECT choice, correct, delta FROM challenge_answers WHERE username = ? AND day = ?").bind(user.username, day).first();
+    if (row) mine = { answered: true, choice: row.choice, correct: !!row.correct, delta: row.delta, answer: item.answer, explain: item.explain };
+  }
+  return json({ ok: true, day, question: item.q, options: item.options, reward: CHALLENGE_REWARD, penalty: CHALLENGE_PENALTY, mine });
+}
+// POST /api/challenge/answer {user, choice}：每天一次，答对 +2、答错 -1（余额不足扣到 0 为止）。
+async function challengeAnswer(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const choice = Number(body.choice);
+  const day = beijingDay();
+  const item = challengeForDay(day);
+  if (!Number.isInteger(choice) || choice < 0 || choice >= item.options.length) return json({ ok: false, error: "请选择一个答案" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  const correct = choice === item.answer;
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO challenge_answers (username, day, choice, correct, delta) VALUES (?, ?, ?, ?, 0)").bind(user.username, day, choice, correct ? 1 : 0).run();
+  if (!ins.meta || ins.meta.changes === 0) {
+    const row = await env.DB.prepare("SELECT choice, correct, delta FROM challenge_answers WHERE username = ? AND day = ?").bind(user.username, day).first();
+    return json({ ok: false, error: "今天的挑战已经完成，明天再来。", code: "already_answered", choice: row ? row.choice : null, correct: row ? !!row.correct : null, delta: row ? row.delta : 0, answer: item.answer, explain: item.explain, points: await currentPoints(env, user.username) }, 409);
+  }
+  let delta = 0, points;
+  if (correct) { delta = CHALLENGE_REWARD; points = await addPoints(env, user, delta, "daily_challenge"); }
+  else if (await spendPoints(env, user, CHALLENGE_PENALTY, "daily_challenge_penalty")) { delta = -CHALLENGE_PENALTY; points = await currentPoints(env, user.username); }
+  else points = await currentPoints(env, user.username);
+  await env.DB.prepare("UPDATE challenge_answers SET delta = ? WHERE username = ? AND day = ?").bind(delta, user.username, day).run();
+  return json({ ok: true, day, correct, choice, answer: item.answer, explain: item.explain, delta, points, level: await levelInfo(env, user.username), note: correct ? "答对了，贡献 +" + CHALLENGE_REWARD + "。" : "差一点，-" + Math.abs(delta) + " 分。看完解析，明天再战。" });
+}
+
+// ---------- 算力中心：贡献凭证调用模型 ----------
 // 通道配置只读 env，密钥永不下发前端、永不写日志。
 function chatProviders(env) {
   const dots = {
@@ -900,13 +1047,13 @@ async function chat(request, env) {
   let candidates;
   if (wanted === "dots" || wanted === "amd") {
     if (!providers[wanted].configured) {
-      return json({ ok: false, error: providers[wanted].label + " 通道还没开通，站长配置好密钥后就能用。先去邀请码页关注领积分、供码攒积分。", code: "provider_not_configured", provider: wanted }, 503);
+      return json({ ok: false, error: providers[wanted].label + " 通道还没开通，站长配置好密钥后就能用。先去贡献者中心记录贡献、供码 +5。", code: "provider_not_configured", provider: wanted }, 503);
     }
     candidates = [providers[wanted]];
   } else {
     candidates = [providers.dots, providers.amd].filter((p) => p.configured);
     if (!candidates.length) {
-      return json({ ok: false, error: "模型通道还没开通，站长配置好免费模型密钥后就能用。先去邀请码页关注领积分、供码攒积分，开通后 1 积分聊一次。", code: "provider_not_configured" }, 503);
+      return json({ ok: false, error: "模型通道还没开通，站长配置好免费模型密钥后就能用。先去贡献者中心记录贡献，开通后 1 分调用一次。", code: "provider_not_configured" }, 503);
     }
   }
 
@@ -918,7 +1065,7 @@ async function chat(request, env) {
     .bind(POINTS_CHAT_COST, user.username, POINTS_CHAT_COST).run();
   if (!deducted.meta || deducted.meta.changes === 0) {
     const row = await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(user.username).first();
-    return json({ ok: false, error: "积分不足。关注 X 后去邀请码页填用户名领 10 分，供码再 +5 分，1 积分聊一次。", code: "insufficient_points", points: row ? row.points : 0 }, 402);
+    return json({ ok: false, error: "算力不足。去贡献者中心记录关注 +10 分，供码再 +5 分，1 分调用一次。", code: "insufficient_points", points: row ? row.points : 0 }, 402);
   }
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, 'chat')").bind(user.username, -POINTS_CHAT_COST).run();
 
@@ -977,13 +1124,13 @@ async function aiTool(request, env) {
     candidates = [providers[wanted]];
   } else {
     candidates = [providers.dots, providers.amd].filter((p) => p.configured);
-    if (!candidates.length) return json({ ok: false, error: "模型通道还没开通，站长配置好免费模型密钥后就能用。先去邀请码页关注领积分、供码攒积分。", code: "provider_not_configured" }, 503);
+    if (!candidates.length) return json({ ok: false, error: "模型通道还没开通，站长配置好免费模型密钥后就能用。先去贡献者中心记录贡献、供码 +5。", code: "provider_not_configured" }, 503);
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "用得太频繁了，请稍后再试" }, 429);
   if (!(await spendPoints(env, user, POINTS_TOOL_COST, "ai_tool"))) {
-    return json({ ok: false, error: "积分不足，AI 工具箱要 " + POINTS_TOOL_COST + " 分/次。关注 +10、分享 +10、供码 +5，先去攒分。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+    return json({ ok: false, error: "算力不足，AI 工具箱调用要 " + POINTS_TOOL_COST + " 分/次。关注 +10、分享 +10、供码 +5，先记录真实贡献。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
   }
 
   const messages = [{ role: "system", content: tool.system }, { role: "user", content: input }];
@@ -1087,6 +1234,10 @@ export default {
         if (url.pathname === "/api/echo" && request.method === "GET") return await echoPanel(url, env);
         if (url.pathname === "/api/echo/heat" && request.method === "GET") return json({ ok: true, heat: await heatPool(env, beijingDay()) });
         if (url.pathname === "/api/echo/redeem" && request.method === "POST") return await echoRedeem(request, env);
+        if (url.pathname === "/api/content" && request.method === "GET") return await deepContentList(url, env);
+        if (url.pathname === "/api/content/unlock" && request.method === "POST") return await deepContentUnlock(request, env);
+        if (url.pathname === "/api/challenge" && request.method === "GET") return await challengeStatus(url, env);
+        if (url.pathname === "/api/challenge/answer" && request.method === "POST") return await challengeAnswer(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);

@@ -22,3 +22,5 @@ CREATE TABLE IF NOT EXISTS echo_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, sh
 CREATE INDEX IF NOT EXISTS idx_echo_clicks_sharer_day ON echo_clicks(sharer, day);
 CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, item TEXT NOT NULL, cost INTEGER NOT NULL, detail TEXT, badge_no TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC);
+CREATE TABLE IF NOT EXISTS content_unlocks (username TEXT NOT NULL, content_id TEXT NOT NULL, cost INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, content_id));
+CREATE TABLE IF NOT EXISTS challenge_answers (username TEXT NOT NULL, day TEXT NOT NULL, choice INTEGER NOT NULL, correct INTEGER NOT NULL, delta INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day));

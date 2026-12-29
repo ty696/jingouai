@@ -349,7 +349,7 @@ footer{padding:44px 0 56px}
     <div class="nav-links">
       <a href="index.html">首页</a>
       <a href="#pool">邀请码集合</a>
-      <a href="#points">积分</a>
+      <a href="#points">贡献者中心</a>
       <a href="#fix">卡点排查</a>
       <a href="#code">邀请码</a>
       <a href="#scam">安全提醒</a>
@@ -445,9 +445,9 @@ footer{padding:44px 0 56px}
       </ul>
     </div>
     <div class="points-box" id="points">
-      <div class="pool-tag">Points · 积分闭环</div>
-      <h3>一键攒分，就四下</h3>
-      <p>用户名只填一次，本机记住。点按钮直达 X，回来自动申报，不用再手写。</p>
+      <div class="pool-tag">Contributor Center · 贡献者中心 / 算力中心</div>
+      <h3>你的贡献，值得被看见</h3>
+      <p>积分是你的贡献印记：记录真实参与，可调用模型算力、解锁深度内容、激活身份权益。用户名只填一次，本机记住；点按钮直达 X，回来自动申报。</p>
       <div class="pool-form" style="margin-top:0">
         <label for="pointsUser">你的 X 用户名（只填一次）</label>
         <input class="pool-input" id="pointsUser" type="text" maxlength="16" autocomplete="username" placeholder="例如 @yourname" style="text-transform:none;letter-spacing:.04em">
@@ -459,6 +459,7 @@ footer{padding:44px 0 56px}
         </div>
         <p class="pool-msg" id="pointsMsg"></p>
         <p class="points-balance" id="pointsBalance"></p>
+        <p id="levelLine" style="margin:4px 0">等级：观察者 → 参与者 → 贡献者 → 共创者，填用户名后显示你的位置。</p>
         <p id="echoNums" style="margin:4px 0">回响：填用户名后显示你的点击、新用户和排名。</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <span class="invite-link" id="echoLink" style="flex:1;min-width:220px">专属链接：填用户名后生成</span>
@@ -467,7 +468,29 @@ footer{padding:44px 0 56px}
         <p style="margin:4px 0;font-size:.92em">别人点你的链接进站你 +1 分（每天上限 50），带来新用户 +30 分。转发按钮会自动带上你的专属链接。</p>
       </div>
       <details id="morePlay" style="margin-top:14px">
-        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多玩法：快乐打卡 / 连签 / 徽章 / 抽奖 / 回响兑换（点开）</summary>
+        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多权益：深度内容 / 每日挑战 / 连签 / 徽章（点开）</summary>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>深度内容 · <b>20 分解锁</b></h4>
+          <p>《免费额度验真清单：领之前先看这五处》——主体、门槛、期限、扣费、退出，五项核对完再注册。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-deep="verify_free_credits">20 分解锁阅读</button>
+        </div>
+        <div class="points-use">
+          <h4>深度内容 · <b>50 分解锁</b></h4>
+          <p>《一人公司智能体流水线：从挖掘到发布》——五站流水线怎么串成每天能转的系统。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-deep="agent_pipeline">50 分解锁阅读</button>
+        </div>
+        <div class="points-use">
+          <h4>每日智能挑战 · <b>答对 +2 · 答错 -1</b></h4>
+          <p id="challengeQ">填用户名后显示今日一题，每天一次。</p>
+          <div id="challengeOpts" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          <p id="challengeMsg" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div id="deepReader" hidden style="border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:18px 20px;margin:12px 0">
+        <h4 id="deepTitle" style="margin-bottom:10px"></h4>
+        <div id="deepBody"></div>
+      </div>
       <div class="points-rules">
         <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
         <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
@@ -479,21 +502,23 @@ footer{padding:44px 0 56px}
         <span class="points-rule"><b>限时任务</b>7-9 / 12-14 / 20-22 点，过期不补</span>
         <span class="points-rule"><b>邀请双得</b>你 +10，好友额外 +5</span>
         <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
-        <span class="points-rule"><b>新手3天</b>关注+10当天能兑现，签满3天再奖+5</span>
-        <span class="points-rule"><b>90天过期</b>先到期先花，过期前7天提醒</span>
+        <span class="points-rule"><b>深度解锁</b>20 / 50 分解锁专属内容</span>
+        <span class="points-rule"><b>每日挑战</b>答对 +2，答错 -1</span>
+        <span class="points-rule"><b>等级</b>观察者→参与者→贡献者→共创者</span>
+        <span class="points-rule"><b>90天有效</b>先到期先调用，过期前7天提醒</span>
       </div>
       <div class="points-grid">
         <div>
           <div class="pool-form" style="margin-top:0">
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button class="pool-btn pool-btn-ghost" type="button" id="claimBtn">补领关注分 +10</button>
-              <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的积分</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的贡献</button>
               <button class="pool-btn pool-btn-ghost" type="button" id="shareCopyBtn">复制分享文案</button>
             </div>
           </div>
         </div>
         <div class="points-board">
-          <h4>积分榜 · 前 10</h4>
+          <h4>贡献榜 · 前 10</h4>
           <ol id="pointsBoard"><li><span class="pb-user">加载中…</span></li></ol>
         </div>
       </div>
@@ -538,7 +563,7 @@ footer{padding:44px 0 56px}
             <ol class="weekly-list" id="weeklyBoard"><li>加载中…</li></ol>
           </div>
           <div class="engage-card">
-            <h5>邀请好友 · <b>双得积分</b></h5>
+            <h5>邀请好友 · <b>双得贡献</b></h5>
             <p>好友用你的链接首次领关注分，你 <b style="color:var(--gold)">+10 分</b>、好友额外 <b style="color:var(--gold)">+5 分</b>。每天最多带 5 位，先领过关注分的人不能补绑。</p>
             <div class="invite-link" id="inviteLink">填好 X 用户名后生成你的专属邀请链接</div>
             <p id="inviteStats"></p>
@@ -567,17 +592,17 @@ footer{padding:44px 0 56px}
           <a class="pool-btn pool-btn-gold" href="model.html#tools">去用工具箱</a>
         </div>
         <div class="points-use">
-          <h4>小游戏抽奖 · <b>5 分/次 · 10抽保底</b></h4>
+          <h4>幸运探索 · <b>5 分/次 · 10次保底</b></h4>
           <p>概率公示：0分 50% / 2分 25% / 5分 15% / 10分 8% / 30分 2%，期望返还 2.65 分。保底：连续 9 次没中 5 分以上，第 10 次必中 5 分以上。</p>
           <p id="drawPityText">填用户名后显示你的保底进度。</p>
-          <button class="pool-btn pool-btn-gold" type="button" id="drawBtn">抽一次 · 5 分</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="drawBtn">探索一次 · 5 分</button>
         </div>
         <div class="points-use">
           <h4>补签卡 · <b>8 分/张</b></h4>
           <p>漏签一天连签清零太亏。补签卡补上近 7 天内漏签的一天，保住连签（补签当天不发签到分）。</p>
           <p id="makeupText">你有 0 张补签卡。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="pool-btn pool-btn-gold" type="button" id="buyMakeupBtn">买补签卡 · 8 分</button>
+            <button class="pool-btn pool-btn-gold" type="button" id="buyMakeupBtn">激活补签卡 · 8 分</button>
             <button class="pool-btn pool-btn-ghost" type="button" id="useMakeupBtn">用补签卡</button>
           </div>
         </div>
@@ -586,48 +611,48 @@ footer{padding:44px 0 56px}
           <p>使用后下一次签到总奖励翻倍（基础+连签+里程碑一起翻）。今天已签则明天生效。</p>
           <p id="doubleText">你有 0 张翻倍卡。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="pool-btn pool-btn-gold" type="button" id="buyDoubleBtn">买翻倍卡 · 6 分</button>
+            <button class="pool-btn pool-btn-gold" type="button" id="buyDoubleBtn">激活翻倍卡 · 6 分</button>
             <button class="pool-btn pool-btn-ghost" type="button" id="useDoubleBtn">用翻倍卡</button>
           </div>
         </div>
         <div class="points-use">
           <h4>新手 3 天兑现 · <b>签满奖 +5</b></h4>
-          <p>关注 +10 当天就能聊模型（1分）或抽奖（5分），先兑现一次相信积分有用；再签满 3 天奖 +5 分，正好够抽一次奖。</p>
+          <p>关注 +10 当天即可调用模型算力（1分/次），先兑现一次贡献价值；签满 3 天再奖 +5 分。</p>
           <p id="newcomerText">填用户名后显示新手进度（签到 0/3 天）。</p>
         </div>
         <div class="points-use">
-          <h4>积分 90 天过期 · <b>别囤着</b></h4>
-          <p>积分自到账起 90 天过期，先到期先花。过期前 7 天会在这里提醒你，赶紧花掉别浪费。</p>
-          <p id="expiryText">填用户名后显示你的积分到期情况。</p>
+          <h4>贡献凭证 90 天有效 · <b>及时调用</b></h4>
+          <p>贡献凭证自到账起 90 天有效，先到期先调用。过期前 7 天会在这里提醒你，把贡献变成权益。</p>
+          <p id="expiryText">填用户名后显示你的凭证有效期。</p>
         </div>
         <div class="points-use">
-          <h4>实测报告 · <b>50 分兑换</b></h4>
-          <p>羊毛实测报告筹备中，先用 50 分登记兑换，上线后凭记录发放。</p>
-          <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记兑换</button>
+          <h4>实测报告 · <b>50 分激活</b></h4>
+          <p>免费额度实测报告筹备中，先用 50 分登记激活，上线后凭记录发放。</p>
+          <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记激活</button>
         </div>
       </div>
       <div class="points-uses">
         <div class="points-use">
           <h4>话题加热 / 首页曝光 · <b>150 分</b></h4>
           <p>你发起的话题进首页曝光，登记后按顺序排期上站。</p>
-          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="topic_boost">150 分兑换加热</button>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="topic_boost">150 分激活加热</button>
         </div>
         <div class="points-use">
           <h4>帖子精选 / 置顶 · <b>100 分</b></h4>
           <p>你的帖子或话题站内精选置顶，登记后排期。</p>
-          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="pin">100 分兑换置顶</button>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="pin">100 分激活置顶</button>
         </div>
         <div class="points-use">
           <h4>编号身份徽章 · <b>300 分</b></h4>
           <p id="badgeNoText">专属编号，一人一号，可写进 X 简介展示。</p>
-          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="badge">300 分兑换徽章</button>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="badge">300 分激活徽章</button>
         </div>
         <div class="points-use">
           <h4>全站热度池 · <b>达标次日双倍</b></h4>
           <p id="heatText">今天全站点赞+转发达 50 次，明天全员签到基础分双倍。</p>
         </div>
       </div>
-      <p class="points-note">回响规则：专属链接带来有效访问 +1 分（同访客每天只算一次、自己点不算、每天上限 50 分），带来新用户 +30 分；话题加热 150 分、置顶 100 分、编号徽章 300 分，登记后排期。积分规则：积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天过期，先到期先花，过期前 7 天站内提醒。抽奖概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      <p class="points-note">你的每一次转发与参与，都在让好内容被更多人看见。作为回馈，贡献凭证可调用模型算力、解锁深度内容、激活身份权益。回响规则：专属链接带来有效访问 +1 分（同访客每天只算一次、自己点不算、每天上限 50 分），带来新用户 +30 分；话题加热 150 分、置顶 100 分、编号徽章 300 分，登记后排期。等级按累计贡献晋升：观察者 → 参与者（30）→ 贡献者（150）→ 共创者（500），调用后不降级。凭证仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天有效，先到期先调用，过期前 7 天站内提醒。幸运探索概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再申报；关注贡献每用户名一次，点赞、分享、签到、快乐打卡与每日挑战每天各一次（北京时间）。供码自动 +5 分、复制领码有分自动扣 1 分；没有凭证也不影响供码和领码，不设门槛。我们只存你的 X 用户名与贡献记录，不收邮箱、密码、验证码。</p>
       </details>
     </div>
   </div>
@@ -1058,7 +1083,7 @@ footer{padding:44px 0 56px}
       });
   });
 
-  /* ---------- 积分闭环 ---------- */
+  /* ---------- 贡献者中心 / 算力中心 ---------- */
   var pointsInput = document.getElementById('pointsUser');
   var pointsMsg = document.getElementById('pointsMsg');
   function savedUser(){
@@ -1070,7 +1095,8 @@ footer{padding:44px 0 56px}
   function cleanUser(raw){ return String(raw||'').trim().replace(/^@+/, ''); }
   function showBalance(pts){
     var el = document.getElementById('pointsBalance');
-    if(el && pts !== null && pts !== undefined) el.innerHTML = '当前积分：<b>' + esc(pts) + '</b> 分';
+    if(el && pts !== null && pts !== undefined) el.innerHTML = '当前算力：<b>' + esc(pts) + '</b> 分';
+    if(typeof scheduleContributor === 'function') scheduleContributor();
   }
   function loadBoard(){
     var board = document.getElementById('pointsBoard');
@@ -1078,14 +1104,14 @@ footer{padding:44px 0 56px}
     fetch('/api/points/board').then(function(r){ return r.json(); }).then(function(data){
       if(!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
       if(!data.board.length){
-        board.innerHTML = '<li><span class="pb-user">还没有人上榜，关注领分做第一个</span></li>';
+        board.innerHTML = '<li><span class="pb-user">还没有人上榜，来做第一位贡献者</span></li>';
         return;
       }
       board.innerHTML = data.board.slice(0,10).map(function(row){
-        return '<li><span class="pb-user">@' + esc(row.user) + '</span><span class="pb-pts">' + esc(row.points) + ' 分</span></li>';
+        return '<li><span class="pb-user">@' + esc(row.user) + (row.level ? ' · ' + esc(row.level) : '') + '</span><span class="pb-pts">' + esc(row.points) + ' 分</span></li>';
       }).join('');
     }).catch(function(){
-      board.innerHTML = '<li><span class="pb-user">积分榜暂时加载不了，稍后再看</span></li>';
+      board.innerHTML = '<li><span class="pb-user">贡献榜暂时加载不了，稍后再看</span></li>';
     });
   }
   if(pointsInput && savedUser()) pointsInput.value = '@' + savedUser();
@@ -1112,6 +1138,102 @@ footer{padding:44px 0 56px}
       if(bt && e.badge_no) bt.textContent = '你的编号徽章：' + e.badge_no + '，写进 X 简介：掘金AI实验室共创者 ' + e.badge_no;
     }).catch(function(){});
   }
+  /* ---------- 贡献者等级 / 深度内容 / 每日智能挑战 ---------- */
+  function renderLevel(level){
+    var el = document.getElementById('levelLine');
+    if(!el || !level) return;
+    el.innerHTML = '等级 <b style="color:var(--gold)">' + esc(level.name) + '</b> · 累计贡献 ' + esc(level.earned_total) + ' 分'
+      + (level.next ? ' · 距「' + esc(level.next.name) + '」还差 ' + esc(level.next.remaining) + ' 分' : ' · 已是最高等级，与实验室一起往前走');
+  }
+  function renderChallenge(data){
+    var q = document.getElementById('challengeQ'), opts = document.getElementById('challengeOpts'), msg = document.getElementById('challengeMsg');
+    if(!q || !opts || !data || !data.ok) return;
+    q.textContent = '今日一题：' + data.question + '（答对 +' + data.reward + '，答错 -' + data.penalty + '）';
+    opts.innerHTML = '';
+    data.options.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pool-btn pool-btn-ghost'; b.textContent = text;
+      if(data.mine && data.mine.answered){
+        b.disabled = true;
+        if(i === data.mine.answer) b.className = 'pool-btn pool-btn-gold';
+      } else {
+        b.addEventListener('click', function(){ answerChallenge(i, b); });
+      }
+      opts.appendChild(b);
+    });
+    if(msg && data.mine && data.mine.answered)
+      msg.textContent = (data.mine.correct ? '已答对，贡献 +' + data.mine.delta + '。' : '已作答，' + data.mine.delta + ' 分。') + data.mine.explain + ' 明天再来。';
+  }
+  function answerChallenge(choice, btn){
+    var u = validPointsUser(); if(!u) return;
+    btn.disabled = true;
+    fetch('/api/challenge/answer', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, choice:choice})})
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var msg = document.getElementById('challengeMsg');
+        if(data && (data.ok || data.code === 'already_answered')){
+          if(msg) msg.textContent = (data.correct ? '答对了，贡献 +' + data.delta + '。' : '差一点，' + data.delta + ' 分。') + (data.explain || '');
+          if(data.points !== undefined) showBalance(data.points);
+          if(data.level) renderLevel(data.level);
+          loadContributor();
+        } else if(msg) msg.textContent = (data && data.error) || '挑战暂时没通，稍后再试。';
+      })
+      .catch(function(){ var msg=document.getElementById('challengeMsg'); if(msg) msg.textContent='接口暂时没通，稍后再试。'; btn.disabled=false; });
+  }
+  var contributorTimer = null;
+  function loadContributor(){
+    var u = cleanUser(pointsInput ? pointsInput.value : '') || savedUser();
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)) return;
+    fetch('/api/points?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok){
+        var el = document.getElementById('pointsBalance');
+        if(el) el.innerHTML = '当前算力：<b>' + esc(data.points) + '</b> 分';
+        renderLevel(data.level);
+      }
+    }).catch(function(){});
+    fetch('/api/content?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok) return;
+      data.items.forEach(function(item){
+        var b = document.querySelector('[data-deep="' + item.id + '"]');
+        if(b) b.textContent = item.unlocked ? '已解锁 · 打开阅读' : item.cost + ' 分解锁阅读';
+      });
+    }).catch(function(){});
+    fetch('/api/challenge?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(renderChallenge).catch(function(){});
+  }
+  function scheduleContributor(){
+    if(contributorTimer) clearTimeout(contributorTimer);
+    contributorTimer = setTimeout(loadContributor, 350);
+  }
+  document.querySelectorAll('[data-deep]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var u = validPointsUser(); if(!u) return;
+      btn.disabled = true;
+      fetch('/api/content/unlock', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, id:btn.getAttribute('data-deep')})})
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if(data && data.ok){
+            var reader = document.getElementById('deepReader');
+            document.getElementById('deepTitle').textContent = data.title;
+            document.getElementById('deepBody').innerHTML = data.body.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('');
+            reader.hidden = false;
+            reader.scrollIntoView({behavior:'smooth', block:'nearest'});
+            pointsMsg.className = 'pool-msg ok';
+            pointsMsg.textContent = data.note || '已解锁。';
+            btn.textContent = '已解锁 · 打开阅读';
+            if(data.points !== undefined) showBalance(data.points);
+            if(data.level) renderLevel(data.level);
+          } else {
+            pointsMsg.className = 'pool-msg err';
+            pointsMsg.textContent = (data && data.error) || '解锁失败，请稍后再试。';
+            if(data && data.points !== undefined) showBalance(data.points);
+          }
+        })
+        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查贡献再重试。'; })
+        .finally(function(){ btn.disabled = false; });
+    });
+  });
+  if(pointsInput) pointsInput.addEventListener('input', scheduleContributor);
+  if(savedUser()) loadContributor();
   var copyEchoBtn = document.getElementById('copyEchoBtn');
   if(copyEchoBtn) copyEchoBtn.addEventListener('click', function(){
     var u = validPointsUser(); if(!u) return;
@@ -1129,11 +1251,11 @@ footer{padding:44px 0 56px}
         .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
         .then(function(res){
           pointsMsg.className = 'pool-msg ' + (res.data && res.data.ok ? 'ok' : 'err');
-          pointsMsg.textContent = res.data && res.data.ok ? (res.data.note || '兑换成功。') : ((res.data && res.data.error) || '兑换失败，请稍后再试。');
+          pointsMsg.textContent = res.data && res.data.ok ? (res.data.note || '激活成功。') : ((res.data && res.data.error) || '激活失败，请稍后再试。');
           if(res.data && res.data.points !== undefined) showBalance(res.data.points);
           loadBoard(); loadEcho();
         })
-        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查积分再重试。'; })
+        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查贡献再重试。'; })
         .finally(function(){ btn.disabled = false; });
     });
   });
@@ -1194,8 +1316,8 @@ footer{padding:44px 0 56px}
         showBalance(data.points);
         pointsMsg.className = 'pool-msg ok';
         pointsMsg.textContent = data.exists
-          ? '@' + u + (data.claimed_follow ? ' 已领过关注积分。' : ' 还没领关注积分，关注后点领取。')
-          : '@' + u + ' 还没有积分，关注后点「领 10 分」。';
+          ? '@' + u + (data.claimed_follow ? ' 关注贡献已记录。' : ' 还没记录关注贡献，关注后点按钮。')
+          : '@' + u + ' 还没有贡献记录，关注后点「关注 +10」。';
       } else {
         pointsMsg.className = 'pool-msg err';
         pointsMsg.textContent = (data && data.error) ? data.error : '查询失败，请稍后再试。';
@@ -1250,7 +1372,7 @@ function validPointsUser(){
     var u = validPointsUser(); if(!u) return;
     saveUser(u); updateEchoLink(u);
     var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
-    var text = '掘金AI实验室：Muse 邀请码供需对接、验过的羊毛、积分能聊模型。用我的链接来，你额外 +5 分：' + link;
+    var text = '掘金AI实验室：Muse 邀请码供需对接、验过的免费额度、贡献能调用模型与解锁深度内容。用我的链接来，你额外 +5 分：' + link;
     window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
     dailyClaim('share', shareBtn, '谢谢转发');
   });
@@ -1320,7 +1442,7 @@ function validPointsUser(){
   });
   var shareCopyBtn = document.getElementById('shareCopyBtn');
   if(shareCopyBtn) shareCopyBtn.addEventListener('click', function(){
-    var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。关注、点赞、分享还能攒积分换模型聊天。 jingouai.com/muse.html';
+    var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。贡献可调用模型算力、解锁深度内容。 jingouai.com/muse.html';
     function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '分享文案已复制，发到 X 或群里后回来领 +10 分。'; }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '复制失败，手动分享本站链接也可以，分享后回来领分。'; });
@@ -1354,7 +1476,7 @@ function validPointsUser(){
   }
   var drawBtn = document.getElementById('drawBtn');
   if(drawBtn) drawBtn.addEventListener('click', function(){
-    spendAction('/api/game/draw', drawBtn, function(d){ loadEngagement(); return '抽奖结果：' + d.prize + '。花了 ' + d.points_spent + ' 分。' + (d.pity_triggered ? '保底触发！' : '') + (d.draw_pity ? '离保底还差 ' + d.draw_pity.draws_to_pity + ' 抽。' : ''); });
+    spendAction('/api/game/draw', drawBtn, function(d){ loadEngagement(); return '探索结果：' + d.prize + '。调用了 ' + d.points_spent + ' 分。' + (d.pity_triggered ? '保底触发。' : '') + (d.draw_pity ? '离保底还差 ' + d.draw_pity.draws_to_pity + ' 次。' : ''); });
   });
   function itemAction(path, item, btn){
     var u = validPointsUser(); if(!u) return;
@@ -1381,7 +1503,7 @@ function validPointsUser(){
   });
   var reportBtn = document.getElementById('reportBtn');
   if(reportBtn) reportBtn.addEventListener('click', function(){
-    spendAction('/api/report/redeem', reportBtn, function(d){ return '已登记兑换（编号 ' + (d.redemption_id || '—') + '），花了 ' + d.points_spent + ' 分。' + (d.note || ''); });
+    spendAction('/api/report/redeem', reportBtn, function(d){ return '已登记激活（编号 ' + (d.redemption_id || '—') + '），调用了 ' + d.points_spent + ' 分。' + (d.note || ''); });
   });
 
   /* ---------- 参与激励：连签/限时/周榜/徽章/邀请 ---------- */
@@ -1482,11 +1604,11 @@ function validPointsUser(){
       var mk = document.getElementById('makeupText'), db = document.getElementById('doubleText'), nc = document.getElementById('newcomerText'), ex = document.getElementById('expiryText'), dp = document.getElementById('drawPityText');
       if(mk && mine.items) mk.textContent = '你有 ' + mine.items.makeup_card + ' 张补签卡。漏签了点「用补签卡」补近7天最近漏签日。';
       if(db && mine.items) db.textContent = '你有 ' + mine.items.double_card + ' 张翻倍卡。' + (mine.items.double_active_day ? '已激活：' + mine.items.double_active_day + ' 签到翻倍。' : '用一张，下一次签到翻倍。');
-      if(nc && mine.newcomer) nc.textContent = mine.newcomer.claimed ? '新手奖励已领：签满3天 +5 分到账，够抽一次奖。' : '新手进度：签到 ' + mine.newcomer.checkin_days + '/' + mine.newcomer.target + ' 天，签满奖 +' + mine.newcomer.bonus + ' 分，正好够抽一次奖。';
-      if(ex && mine.expiry) ex.textContent = mine.expiry.expiring_soon > 0 ? '提醒：你有 ' + mine.expiry.expiring_soon + ' 分将在7天内过期（' + String(mine.expiry.expiring_soon_at || '').slice(0,10) + '），先花掉别浪费！' : (mine.expiry.next_expiry_at ? '最近一批积分 ' + String(mine.expiry.next_expiry_at).slice(0,10) + ' 过期，90天内花掉就行。' : '暂时没有要过期的积分。');
+      if(nc && mine.newcomer) nc.textContent = mine.newcomer.claimed ? '新手奖励已到账：签满3天 +5 分。' : '新手进度：签到 ' + mine.newcomer.checkin_days + '/' + mine.newcomer.target + ' 天，签满奖 +' + mine.newcomer.bonus + ' 分。';
+      if(ex && mine.expiry) ex.textContent = mine.expiry.expiring_soon > 0 ? '提醒：你有 ' + mine.expiry.expiring_soon + ' 分将在7天内到期（' + String(mine.expiry.expiring_soon_at || '').slice(0,10) + '），及时调用成权益。' : (mine.expiry.next_expiry_at ? '最近一批凭证 ' + String(mine.expiry.next_expiry_at).slice(0,10) + ' 到期，90天内调用即可。' : '暂时没有临近到期的凭证。');
       if(dp && mine.draw_pity) dp.textContent = '你的保底进度：已连续 ' + mine.draw_pity.since_prize + ' 抽没中5分以上，离保底还差 ' + mine.draw_pity.draws_to_pity + ' 抽（累计抽了 ' + mine.draw_pity.total_draws + ' 次）。';
       if(shareBtn2 && mine.invite){
-        shareBtn2.href = 'https://x.com/intent/post?text=' + encodeURIComponent('关注领积分，积分能聊模型、领邀请码、抽奖，用我的链接你还额外 +5 分：' + mine.invite.link);
+        shareBtn2.href = 'https://x.com/intent/post?text=' + encodeURIComponent('在掘金AI实验室，贡献能调用模型算力、解锁深度内容。用我的链接你额外 +5 分：' + mine.invite.link);
       }
     }).catch(function(){});
   }
@@ -1511,7 +1633,7 @@ function validPointsUser(){
     var u = validPointsUser(); if(!u) return;
     saveUser(u);
     var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
-    var text = '关注领积分，积分能聊模型、领 Muse 邀请码、AI 算命测名字、抽奖。用我的链接首次领分你额外 +5 分，我 +10 分：' + link;
+    var text = '在掘金AI实验室，贡献能调用模型算力、解锁深度内容、参与每日智能挑战。用我的链接首次记录贡献你额外 +5 分：' + link;
     var msg = document.getElementById('engageMsg');
     function done(){ if(msg){ msg.className = 'pool-msg ok'; msg.textContent = '邀请文案已复制，发到 X 或群里，朋友领分你就 +10。'; } loadEngagement(); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){ if(msg){ msg.className = 'pool-msg err'; msg.textContent = '复制失败，手动复制上面的链接也可以。'; } });

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>积分模型聊天｜掘金AI实验室 JingouAI Labs</title>
-<meta name="description" content="掘金AI实验室积分模型网关：关注领积分、供码攒积分，1 积分在线聊一次免费大模型（小红书 Dots / AMD Token Factory）。积分只在本页使用，不能换钱。">
+<title>算力中心 · 模型调用｜掘金AI实验室 JingouAI Labs</title>
+<meta name="description" content="掘金AI实验室算力中心：贡献凭证调用免费大模型，1 分调用一次（小红书 Dots / AMD Token Factory）。凭证仅限站内使用，不能换钱。">
 <meta name="theme-color" content="#0b0d10">
 <style>
 :root{--bg:#0b0d10;--bg-2:#0e1116;--panel:#12161d;--panel-2:#151a22;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.14);--text:#f2f3f5;--text-2:#a7adb8;--text-3:#6e7684;--gold:#c6a15b;--gold-soft:rgba(198,161,91,.12);--green:#7fc97f;--radius:14px;--max:960px}
@@ -183,9 +183,9 @@ footer{padding:44px 0 56px}
 </div></nav>
 
 <header class="hero"><div class="wrap">
-<div class="eyebrow">Model Gateway · 积分换模型</div>
-<h1>积分不光能领码，<br><span class="dim">还能直接聊模型。</span></h1>
-<p class="hero-sub">我们把领到的免费模型额度接成网关：关注领积分、供码攒积分，1 积分在线聊一次。通道没响应会自动退分，不让你白花。</p>
+<div class="eyebrow">Compute Center · 算力中心</div>
+<h1>贡献不止于记录，<br><span class="dim">还能调用智能。</span></h1>
+<p class="hero-sub">我们把核实过的免费模型额度接成算力网关：你的贡献凭证 1 分调用一次。通道没响应会自动退回，不让你白花。</p>
 <div class="rules">
 <span class="rule"><b>+10 分</b>关注 X 后申报领取</span>
 <span class="rule"><b>+5 分</b>供一个邀请码上架</span>
@@ -203,7 +203,7 @@ footer{padding:44px 0 56px}
 <main class="wrap">
 <section class="panel">
 <h2>第一步 · 填用户名，选模型</h2>
-<p>用户名和邀请码页共用同一个积分账户。还没积分？先去 <a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页领 10 分</a>，或供一个码 +5 分。</p>
+<p>用户名和邀请码页共用同一个贡献账户。还没有凭证？先去 <a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心记录关注 +10 分，或供一个码 +5 分。</p>
 <div class="setup-grid">
 <div class="field">
 <label for="userInput">你的 X 用户名</label>
@@ -218,14 +218,14 @@ footer{padding:44px 0 56px}
 </select>
 </div>
 </div>
-<p class="balance" id="balanceLine">填好用户名后显示积分余额。</p>
+<p class="balance" id="balanceLine">填好用户名后显示算力余额。</p>
 <p class="status-line" id="statusLine">正在查询模型通道状态…</p>
 </section>
 
 <section class="panel">
 <h2>第二步 · 开始聊天</h2>
 <div class="chat-box" id="chatBox">
-<div class="msg system">填好用户名、确认有积分，就可以在下面提问。每次发送扣 1 积分，模型没响应自动退回。</div>
+<div class="msg system">填好用户名、确认有算力，就可以在下面提问。每次调用 1 分，模型没响应自动退回。</div>
 </div>
 <div class="composer">
 <textarea class="textarea" id="chatInput" rows="2" maxlength="4000" placeholder="问点什么：比如「帮我把这个选题改成一条能发的帖子」"></textarea>
@@ -292,14 +292,14 @@ footer{padding:44px 0 56px}
 <div class="sc-eyebrow">今日一图 · DAILY CARD</div>
 <div class="sc-title" id="scTitle">今天，也要往前走一点</div>
 <div class="sc-line" id="scLine">别人吹羊毛，我们验羊毛；机会留给先动手的人。</div>
-<ul><li id="scP1">关注领 10 积分，供码再 +5</li><li id="scP2">积分能聊模型、做卡片、抽奖</li><li id="scP3">每天签到打卡，快乐指数往上涨</li></ul>
+<ul><li id="scP1">关注记录 10 分贡献，供码再 +5</li><li id="scP2">贡献调用模型、解锁深度内容</li><li id="scP3">每天签到打卡，快乐指数往上涨</li></ul>
 <div class="sc-foot"><span id="scDate"></span><b id="scSign">掘金AI实验室 · jingouai.com</b></div>
 </div>
 <p class="msg-line" id="cardMsg"></p>
 </section>
 
 <section class="panel" id="tasks">
-<h2>智能体任务板 · 每日任务赚积分</h2>
+<h2>智能体任务板 · 每日贡献</h2>
 <p>每天一组小任务，做完申报领分（北京时间每天各一次）。点赞、分享、验线索、提建议靠自觉申报，无法自动验证——请真做完再领，大家一起把场子热起来。</p>
 <p class="balance" id="taskProgress">填好用户名后显示今日任务进度。</p>
 <div class="task-list" id="taskList"><div class="task"><div><h3>任务加载中…</h3></div></div></div>
@@ -343,7 +343,7 @@ footer{padding:44px 0 56px}
 
 <section class="panel" id="happiness">
 <h2>每日快乐指数 · 签到 +3 分 · 心情打卡 +2 分</h2>
-<p>每天来签个到，再记一下今天心情几颗星（每天各一次，北京时间）。用户名用上面填的同一个积分账户，积分攒够就能聊模型、用工具。</p>
+<p>每天来签个到，再记一下今天心情几颗星（每天各一次，北京时间）。用户名用上面填的同一个贡献账户，凭证足够即可调用模型与工具。</p>
 <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
 <button class="btn btn-gold" id="checkinBtn" type="button">每日签到 +3 分</button>
 </div>
@@ -364,16 +364,16 @@ footer{padding:44px 0 56px}
 </section>
 
 <section class="panel">
-<h2>积分还能干嘛</h2>
+<h2>算力还能做什么</h2>
 <p>赚分：关注 +10、点赞 +2/天、分享 +10/天、供码 +5、签到 +3/天、快乐打卡 +2/天。花分：</p>
 <div class="uses">
 <div class="use"><h3>模型聊天 · <b>1 分/次</b></h3><p>就在上面，聊免费大模型。</p><a class="btn btn-line" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">去聊天</a></div>
 <div class="use"><h3>AI 工具箱 · <b>2 分/次</b></h3><p>文案/标题/钩子/拆解，还有 AI 算命、测名字、今日运势娱乐工具，上面直接用。</p><a class="btn btn-line" href="#tools">去工具箱</a></div>
-<div class="use"><h3>小游戏抽奖 · <b>5 分/次</b></h3><p>奖池返还 2 / 5 / 10 / 30 积分。</p><a class="btn btn-line" href="muse.html#points">去抽奖</a></div>
+<div class="use"><h3>深度内容解锁 · <b>20 / 50 分</b></h3><p>验真清单与智能体流水线，贡献解锁专属阅读。</p><a class="btn btn-line" href="muse.html#points">去解锁</a></div>
 <div class="use"><h3>AI 今日一图 · <b>2 分/次</b></h3><p>生成分享卡片，下载 PNG 发 X/朋友圈，分享再申报 +5 分。</p><a class="btn btn-line" href="#daily-card">去做卡片</a></div>
 <div class="use"><h3>智能体任务板 · <b>每日赚分</b></h3><p>签到、点赞、分享、验线索、提建议，每天一组任务。</p><a class="btn btn-line" href="#tasks">去做任务</a></div>
 <div class="use"><h3>模型擂台 · <b>投票 +2 分</b></h3><p>Dots vs AMD，每天站一次队。</p><a class="btn btn-line" href="#arena">去投票</a></div>
-<div class="use"><h3>实测报告 · <b>50 分兑换</b></h3><p>报告筹备中，先登记兑换。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
+<div class="use"><h3>实测报告 · <b>50 分激活</b></h3><p>报告筹备中，先登记激活。</p><a class="btn btn-line" href="muse.html#points">去登记</a></div>
 </div>
 </section>
 
@@ -406,11 +406,11 @@ footer{padding:44px 0 56px}
 
   function showBalance(points){
     if (points === null || points === undefined) return;
-    balanceLine.innerHTML = '当前积分 <b>' + points + '</b> 分' + (points >= 1 ? '，可以聊 ' + points + ' 次。' : '，先去<a href="muse.html#points">领积分</a>再来聊。');
+    balanceLine.innerHTML = '当前算力 <b>' + points + '</b> 分' + (points >= 1 ? '，可调用 ' + points + ' 次。' : '，先去<a href="muse.html#points">贡献者中心</a>记录贡献。');
   }
   function refreshBalance(){
     var u = cleanUser();
-    if (!validUser(u)) { balanceLine.textContent = '填好用户名后显示积分余额。'; return; }
+    if (!validUser(u)) { balanceLine.textContent = '填好用户名后显示算力余额。'; return; }
     saveUser(u);
     fetch('/api/points?user=' + encodeURIComponent(u))
       .then(function(r){ return r.json(); })
@@ -475,14 +475,14 @@ footer{padding:44px 0 56px}
           addMsg('assistant', d.reply, (d.provider_label || '模型') + (d.model ? ' · ' + d.model : ''));
           history.push({ role: 'assistant', content: d.reply });
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
-          chatMsg.textContent = '已扣 1 积分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
+          chatMsg.textContent = '已调用 1 分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
         } else {
           pending.remove();
           history.pop();
           chatInput.value = text;
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
           chatMsg.textContent = d.error || '发送失败，请稍后再试。';
-          if (res.status === 402) chatMsg.innerHTML = '积分不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页领积分</a>，关注 +10 分、供码 +5 分。';
+          if (res.status === 402) chatMsg.innerHTML = '算力不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心</a>记录贡献，关注 +10 分、供码 +5 分。';
         }
       })
       .catch(function(){
@@ -546,12 +546,12 @@ footer{padding:44px 0 56px}
         if (d.ok && d.result) {
           toolResult.textContent = d.result;
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
-          toolMsg.textContent = (d.tool || '工具') + '完成，已扣 2 积分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
+          toolMsg.textContent = (d.tool || '工具') + '完成，已调用 2 分，剩余 ' + (d.points !== null && d.points !== undefined ? d.points : '—') + ' 分。';
         } else {
           toolResult.textContent = '这次没生成出来。';
           if (d.points !== null && d.points !== undefined) showBalance(d.points);
           toolMsg.textContent = d.error || '生成失败，请稍后再试。';
-          if (res.status === 402) toolMsg.innerHTML = '积分不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">邀请码页攒积分</a>，关注 +10、分享 +10、供码 +5。';
+          if (res.status === 402) toolMsg.innerHTML = '算力不足。先去<a href="muse.html#points" style="color:var(--gold);font-weight:640">贡献者中心</a>，关注 +10、分享 +10、供码 +5。';
         }
       })
       .catch(function(){
@@ -643,7 +643,7 @@ footer{padding:44px 0 56px}
 
   // ---------- AI 今日一图 ----------
   var cardMsg = document.getElementById('cardMsg');
-  var cardShareText = '今天也往前走一点。关注领积分、供码攒积分，积分能聊模型、做卡片、抽奖：jingouai.com';
+  var cardShareText = '今天也往前走一点。在掘金AI实验室，贡献能调用模型算力、解锁深度内容：jingouai.com';
   function todayLabel(){
     try { return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date()); }
     catch(e){ return new Date().toLocaleDateString(); }
@@ -665,13 +665,13 @@ footer{padding:44px 0 56px}
     var title = get('标题'), line = get('金句'), share = get('分享文案');
     var pts = [get('要点1'), get('要点2'), get('要点3')].filter(Boolean);
     if (!title && !line) return null;
-    return { title:title, line:line, points:pts.length?pts:['关注领积分','供码攒积分','每天签到打卡'], share:share };
+    return { title:title, line:line, points:pts.length?pts:['关注记录贡献','供码 +5 分','每天签到打卡'], share:share };
   }
   function localCard(){
     var topic = document.getElementById('cardInput').value.trim() || 'AI 搞钱与免费额度';
     setCard('今日一图 · ' + topic.slice(0,14), '机会不等人，先动手的人先尝到甜头。',
-      ['关注 @bitcoins8888 领 10 积分','供码 +5 分，领码看剩余次数','积分聊模型、做卡片、抽奖'],
-      '今日一图：' + topic + '。关注领积分、供码攒积分，积分能聊模型做卡片：jingouai.com');
+      ['关注 @bitcoins8888 记录 10 分贡献','供码 +5 分，领码看剩余次数','贡献调用模型、解锁深度内容'],
+      '今日一图：' + topic + '。贡献调用模型算力、解锁深度内容：jingouai.com');
     cardMsg.textContent = '本地模板卡片已生成（免费，未扣分）。下载 PNG 或复制文案去分享，分享后任务板申报 +5 分。';
   }
   var cardBusy = false;
@@ -888,7 +888,7 @@ footer{padding:44px 0 56px}
     if (!validUser(u)) { msg.textContent = '先在上面填你的 X 用户名，再生成邀请链接。'; userInput.focus(); return; }
     saveUser(u);
     var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
-    var text = '关注领积分，积分能聊模型、领 Muse 邀请码、抽奖。用我的链接首次领分你额外 +5 分，我 +10 分：' + link;
+    var text = '在掘金AI实验室，贡献能调用模型算力、解锁深度内容。用我的链接首次记录贡献你额外 +5 分：' + link;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ msg.textContent = '邀请文案已复制，发到 X，朋友领分你就 +10。'; }).catch(function(){ msg.textContent = '复制失败，手动复制：' + link; });
     else msg.textContent = '手动复制邀请链接：' + link;
   });
