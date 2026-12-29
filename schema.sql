@@ -10,3 +10,5 @@ CREATE TABLE IF NOT EXISTS daily_actions (username TEXT NOT NULL, action TEXT NO
 CREATE TABLE IF NOT EXISTS report_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, cost INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS arena_votes (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, choice TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day));
 CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice);
+CREATE TABLE IF NOT EXISTS referrals (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_referrals_inviter_day ON referrals(inviter, day);

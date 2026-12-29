@@ -32,6 +32,16 @@ const POINTS_DRAW_COST = 5;
 const POINTS_REPORT_COST = 50;
 const DAILY_ACTIONS = { like: POINTS_LIKE_DAILY, share: POINTS_SHARE_DAILY, checkin: POINTS_CHECKIN_DAILY, task_verify: 5, task_card: 5, task_feedback: 3 };
 const POINTS_ARENA_VOTE = 2;
+// 参与心理设计（X 用户）：连签损失厌恶、限时稀缺、周榜竞争、徽章成就、邀请双得。
+const STREAK_MILESTONES = { 3: 5, 7: 15, 14: 30, 30: 80 };
+const POINTS_INVITE_INVITER = 10;
+const POINTS_INVITE_INVITEE = 5;
+const INVITE_DAILY_CAP = 5;
+const FLASH_WINDOWS = [
+  { id: "flash_morning", label: "早鸟限时", task: "去 X 给最新帖点赞并留言一句早安", start: 7, end: 9, points: 6 },
+  { id: "flash_noon", label: "午间限时", task: "分享今日一图或本站到 X", start: 12, end: 14, points: 8 },
+  { id: "flash_night", label: "夜猫限时", task: "转发最新帖并 @ 一位朋友来看", start: 20, end: 22, points: 10 },
+];
 // 智能体任务板：每日任务赚积分（自觉申报，每天各一次，北京时间）
 const AGENT_TASKS = [
   { id: "checkin", label: "每日签到", desc: "来报个到，今天也要开心", points: POINTS_CHECKIN_DAILY },
@@ -103,6 +113,8 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_happiness_day_score ON happiness_checkins(day, score DESC, created_at ASC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS arena_votes (username TEXT NOT NULL, display_name TEXT NOT NULL, day TEXT NOT NULL, choice TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (username, day))"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_arena_day_choice ON arena_votes(day, choice)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, day TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_referrals_inviter_day ON referrals(inviter, day)"),
   ]);
 }
 function normalizeUser(raw) {
@@ -216,6 +228,128 @@ async function recentCodes(env) {
   return json({ ok: true, recent: results.map((r) => ({ user: maskName(r.display_name), code_tail: r.code_tail, created_at: r.created_at })) });
 }
 
+
+// ---------- 参与激励：连签 / 限时 / 周榜 / 徽章 / 邀请 ----------
+function beijingNow() { return new Date(Date.now() + 8 * 3600 * 1000); }
+function dayOffset(day, offset) {
+  const d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+async function checkinDays(env, username) {
+  const { results } = await env.DB.prepare("SELECT day FROM daily_actions WHERE username = ? AND action = 'checkin' ORDER BY day DESC LIMIT 90").bind(username).all();
+  return new Set(results.map((r) => r.day));
+}
+function streakFrom(days, today) {
+  let start = null;
+  if (days.has(today)) start = today;
+  else if (days.has(dayOffset(today, -1))) start = dayOffset(today, -1);
+  if (!start) return { streak: 0, checked_today: false, at_risk: false };
+  let n = 0, cur = start;
+  while (days.has(cur)) { n++; cur = dayOffset(cur, -1); }
+  return { streak: n, checked_today: days.has(today), at_risk: !days.has(today) && n > 0 };
+}
+function nextMilestone(streak) {
+  for (const m of [3, 7, 14, 30]) if (streak < m) return { days: m, bonus: STREAK_MILESTONES[m], left: m - streak };
+  return null;
+}
+function flashState() {
+  const now = beijingNow();
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  for (const w of FLASH_WINDOWS) {
+    if (mins >= w.start * 60 && mins < w.end * 60)
+      return { active: true, ...w, ends_in_seconds: w.end * 3600 - (mins * 60 + now.getUTCSeconds()) };
+  }
+  let next = FLASH_WINDOWS.find((w) => mins < w.start * 60);
+  let waitMin;
+  if (next) waitMin = next.start * 60 - mins;
+  else { next = FLASH_WINDOWS[0]; waitMin = 24 * 60 - mins + next.start * 60; }
+  return { active: false, next: { ...next }, starts_in_seconds: waitMin * 60 - now.getUTCSeconds() };
+}
+async function weeklyBoard(env, username) {
+  const { results } = await env.DB.prepare(
+    "SELECT e.username AS username, COALESCE(p.display_name, e.username) AS user, SUM(e.delta) AS earned FROM point_events e LEFT JOIN points p ON p.username = e.username WHERE e.delta > 0 AND e.reason NOT LIKE '%refund' AND e.reason <> 'game_prize' AND e.created_at >= datetime('now', '-7 days') GROUP BY e.username ORDER BY earned DESC, MIN(e.created_at) ASC LIMIT 50"
+  ).all();
+  let my = null;
+  if (username) {
+    const idx = results.findIndex((r) => r.username === username);
+    if (idx >= 0) my = { rank: idx + 1, earned: results[idx].earned, gap_to_next: idx > 0 ? results[idx - 1].earned - results[idx].earned + 1 : 0, next_user: idx > 0 ? results[idx - 1].user : null };
+    else {
+      const row = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS earned FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund' AND reason <> 'game_prize' AND created_at >= datetime('now', '-7 days')").bind(username).first();
+      my = { rank: null, earned: row ? row.earned : 0, gap_to_next: results.length ? results[results.length - 1].earned - (row ? row.earned : 0) + 1 : 0, next_user: null };
+    }
+  }
+  return { board: results.slice(0, 10).map((r, i) => ({ rank: i + 1, user: r.user, earned: r.earned })), my };
+}
+async function userBadges(env, user, streak) {
+  const q = async (sql, ...binds) => { const r = await env.DB.prepare(sql).bind(...binds).first(); return r ? (r.n ?? r.total ?? 0) : 0; };
+  const [follow, supply, invites, happyDays, arenaDays, checkinTotal, earned, spentActions] = await Promise.all([
+    q("SELECT claimed_follow AS n FROM points WHERE username = ?", user.username),
+    q("SELECT COUNT(*) AS n FROM point_events WHERE username = ? AND reason = 'supply_code'", user.username),
+    q("SELECT COUNT(*) AS n FROM referrals WHERE inviter = ?", user.username),
+    q("SELECT COUNT(*) AS n FROM happiness_checkins WHERE username = ?", user.username),
+    q("SELECT COUNT(*) AS n FROM arena_votes WHERE username = ?", user.username),
+    q("SELECT COUNT(*) AS n FROM daily_actions WHERE username = ? AND action = 'checkin'", user.username),
+    q("SELECT COALESCE(SUM(delta),0) AS n FROM point_events WHERE username = ? AND delta > 0 AND reason NOT LIKE '%refund'", user.username),
+    q("SELECT COUNT(*) AS n FROM point_events WHERE username = ? AND delta < 0", user.username),
+  ]);
+  const defs = [
+    { id: "first_follow", name: "初来乍到", desc: "关注并领到第一笔积分", progress: follow ? 1 : 0, target: 1 },
+    { id: "streak3", name: "三日之约", desc: "连签 3 天", progress: Math.min(streak, 3), target: 3 },
+    { id: "streak7", name: "一周不落", desc: "连签 7 天", progress: Math.min(streak, 7), target: 7 },
+    { id: "streak30", name: "月度常客", desc: "连签 30 天", progress: Math.min(streak, 30), target: 30 },
+    { id: "supplier", name: "供码侠", desc: "供码上架 3 次", progress: Math.min(supply, 3), target: 3 },
+    { id: "inviter", name: "带朋友来", desc: "成功邀请 3 位朋友", progress: Math.min(invites, 3), target: 3 },
+    { id: "happy7", name: "快乐收藏家", desc: "快乐打卡累计 7 天", progress: Math.min(happyDays, 7), target: 7 },
+    { id: "arena7", name: "擂台常客", desc: "模型擂台投票 7 天", progress: Math.min(arenaDays, 7), target: 7 },
+    { id: "earned200", name: "掘金能手", desc: "累计赚到 200 积分", progress: Math.min(earned, 200), target: 200 },
+    { id: "spender10", name: "会花才算赚", desc: "用积分消费 10 次", progress: Math.min(spentActions, 10), target: 10 },
+  ];
+  return { badges: defs.map((b) => ({ ...b, unlocked: b.progress >= b.target })), stats: { supply, invites, happy_days: happyDays, arena_days: arenaDays, checkin_total: checkinTotal, earned_total: earned } };
+}
+// GET /api/engagement?user=xxx：连签/限时/周榜/徽章/邀请一站式状态。
+async function engagement(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  const today = beijingDay();
+  const flash = flashState();
+  let flashDone = false;
+  if (user && flash.active) {
+    const row = await env.DB.prepare("SELECT action FROM daily_actions WHERE username = ? AND action = ? AND day = ?").bind(user.username, flash.id, today).first();
+    flashDone = !!row;
+  }
+  const weekly = await weeklyBoard(env, user ? user.username : null);
+  let mine = null;
+  if (user) {
+    const days = await checkinDays(env, user.username);
+    const st = streakFrom(days, today);
+    const badgeData = await userBadges(env, user, st.streak);
+    const inviteToday = await env.DB.prepare("SELECT COUNT(*) AS n FROM referrals WHERE inviter = ? AND day = ?").bind(user.username, today).first();
+    mine = {
+      streak: st.streak, checked_today: st.checked_today, at_risk: st.at_risk,
+      next_milestone: nextMilestone(st.streak),
+      badges: badgeData.badges, stats: badgeData.stats,
+      invite: { total: badgeData.stats.invites, today: inviteToday ? inviteToday.n : 0, daily_cap: INVITE_DAILY_CAP, inviter_points: POINTS_INVITE_INVITER, invitee_points: POINTS_INVITE_INVITEE, link: "https://jingouai.com/muse.html?ref=" + encodeURIComponent(user.display) + "#points" },
+    };
+  }
+  return json({ ok: true, day: today, flash: { ...flash, done: flashDone }, weekly, mine,
+    rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位" } });
+}
+// POST /api/flash/claim {user}：限时窗口内申报，过期不能补。
+async function flashClaim(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const flash = flashState();
+  if (!flash.active) return json({ ok: false, error: "现在不在限时窗口，下一场「" + flash.next.label + "」北京时间 " + flash.next.start + ":00 开始。", code: "flash_closed", flash }, 409);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "申报太频繁，请稍后再试" }, 429);
+  const day = beijingDay();
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO daily_actions (username, action, day) VALUES (?, ?, ?)").bind(user.username, flash.id, day).run();
+  if (!ins.meta || ins.meta.changes === 0) return json({ ok: false, error: "这场限时任务你已经领过了，下一场再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
+  const points = await addPoints(env, user, flash.points, flash.id);
+  return json({ ok: true, user: user.display, flash: flash.id, label: flash.label, points_added: flash.points, points, note: "限时任务为自觉申报，未自动验证" });
+}
+
 // POST /api/points/claim {user}：关注 X 后自觉申报领 10 分，每用户名一次，IP 限流。
 async function claimPoints(request, env) {
   const body = await parseBody(request);
@@ -236,8 +370,27 @@ async function claimPoints(request, env) {
       .bind(user.username, user.display, POINTS_FOLLOW_CLAIM).run();
   }
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, ?, 'follow_claim')").bind(user.username, POINTS_FOLLOW_CLAIM).run();
+  // 邀请双得：好友用邀请链接首次领分，邀请人 +10、被邀请人额外 +5；自邀无效、每人每天最多带 5 位。
+  let inviteBonus = 0, inviterName = null;
+  const ref = normalizeUser(body.ref);
+  if (ref && ref.username !== user.username) {
+    const inviterRow = await env.DB.prepare("SELECT display_name FROM points WHERE username = ?").bind(ref.username).first();
+    if (inviterRow) {
+      const day = beijingDay();
+      const todayCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM referrals WHERE inviter = ? AND day = ?").bind(ref.username, day).first();
+      if (!todayCount || todayCount.n < INVITE_DAILY_CAP) {
+        const insRef = await env.DB.prepare("INSERT OR IGNORE INTO referrals (invitee, inviter, day) VALUES (?, ?, ?)").bind(user.username, ref.username, day).run();
+        if (insRef.meta && insRef.meta.changes > 0) {
+          inviterName = inviterRow.display_name;
+          await addPoints(env, { username: ref.username, display: inviterRow.display_name }, POINTS_INVITE_INVITER, "invite_friend");
+          await addPoints(env, user, POINTS_INVITE_INVITEE, "invited_bonus");
+          inviteBonus = POINTS_INVITE_INVITEE;
+        }
+      }
+    }
+  }
   const row = await env.DB.prepare("SELECT points FROM points WHERE username = ?").bind(user.username).first();
-  return json({ ok: true, user: user.display, points_added: POINTS_FOLLOW_CLAIM, points: row ? row.points : POINTS_FOLLOW_CLAIM, note: "关注为自觉申报，未自动验证" });
+  return json({ ok: true, user: user.display, points_added: POINTS_FOLLOW_CLAIM + inviteBonus, invite_bonus: inviteBonus, invited_by: inviterName, points: row ? row.points : POINTS_FOLLOW_CLAIM + inviteBonus, note: "关注为自觉申报，未自动验证" });
 }
 
 // GET /api/points?user=xxx：查积分。GET /api/points/board：积分榜前 20。
@@ -277,8 +430,17 @@ async function dailyAction(request, env) {
     const doneLabel = doneTask ? doneTask.label : action;
     return json({ ok: false, error: "今天已经完成「" + doneLabel + "」了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
   }
-  const points = await addPoints(env, user, reward, "daily_" + action);
-  return json({ ok: true, user: user.display, action, day, points_added: reward, points, note: action === "checkin" ? "每日签到成功，明天继续。" : "任务为自觉申报，未自动验证" });
+  let points = await addPoints(env, user, reward, "daily_" + action);
+  let streak = null, streakBonus = 0, milestoneBonus = 0;
+  if (action === "checkin") {
+    const days = await checkinDays(env, user.username);
+    streak = streakFrom(days, day).streak;
+    streakBonus = Math.min(Math.max(streak - 1, 0), 7);
+    milestoneBonus = STREAK_MILESTONES[streak] || 0;
+    if (streakBonus > 0) points = await addPoints(env, user, streakBonus, "streak_bonus");
+    if (milestoneBonus > 0) points = await addPoints(env, user, milestoneBonus, "streak_milestone_" + streak);
+  }
+  return json({ ok: true, user: user.display, action, day, points_added: reward + streakBonus + milestoneBonus, base_points: reward, streak, streak_bonus: streakBonus, milestone_bonus: milestoneBonus, next_milestone: streak ? nextMilestone(streak) : null, points, note: action === "checkin" ? "连签 " + streak + " 天，明天别断，断了从头算。" : "任务为自觉申报，未自动验证" });
 }
 
 // POST /api/happiness {user, score:1-5}：快乐指数心情打卡 +2 分，北京时间每天一次。
@@ -329,6 +491,9 @@ function pointsCatalog() {
       { id: "task_card", label: "智能体任务：分享今日一图", points: 5, limit: "每天一次" },
       { id: "task_feedback", label: "智能体任务：提一条建议", points: 3, limit: "每天一次" },
       { id: "arena_vote", label: "模型擂台投票", points: POINTS_ARENA_VOTE, limit: "每天一次" },
+      { id: "streak", label: "连签奖励（第2天起每天额外+1上限+7，3/7/14/30天再奖+5/+15/+30/+80）", points: 7, limit: "断签清零" },
+      { id: "flash", label: "限时任务（北京时间7-9/12-14/20-22）", points: 10, limit: "每场一次，过期不补" },
+      { id: "invite", label: "邀请好友双得（你+10，好友额外+5）", points: POINTS_INVITE_INVITER, limit: "每天最多带5位" },
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
@@ -652,6 +817,8 @@ export default {
         if (url.pathname === "/api/tasks" && request.method === "GET") return await agentTasks(url, env);
         if (url.pathname === "/api/arena" && request.method === "GET") return await arenaStatus(url, env);
         if (url.pathname === "/api/arena/vote" && request.method === "POST") return await arenaVote(request, env);
+        if (url.pathname === "/api/engagement" && request.method === "GET") return await engagement(url, env);
+        if (url.pathname === "/api/flash/claim" && request.method === "POST") return await flashClaim(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);

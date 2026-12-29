@@ -111,6 +111,69 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 @media(max-width:720px){.wrap,.nav-in{padding:0 20px}.brand small{display:none}.hero{padding:52px 0 32px}.setup-grid{grid-template-columns:1fr}.panel{padding:22px 20px}.msg{max-width:94%}.composer{grid-template-columns:1fr}.btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
+<style id="human-layout">
+/* 全站统一排版：像人排的，不像模板套的。克制、好读、按钮好点。 */
+:root{--max:1120px;--radius:14px}
+html{scroll-padding-top:76px}
+body{font-size:16px;line-height:1.8;letter-spacing:0}
+.wrap,.nav-in{max-width:1120px;padding-left:24px;padding-right:24px}
+.nav-in{height:60px;gap:20px}
+.brand{font-size:15.5px}
+.brand small{letter-spacing:.04em}
+.nav-links{gap:22px}
+.nav-links a{padding:8px 0}
+.nav-cta{border-radius:9px;padding:8px 15px;min-height:38px;display:inline-flex;align-items:center}
+.hero{padding:68px 0 52px}
+.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.eyebrow::before{width:24px}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.28;font-weight:680;letter-spacing:0;margin-top:20px;max-width:760px}
+.hero-sub,.hero p{font-size:16.5px;line-height:1.85;max-width:640px;margin-top:18px}
+.hero-actions{margin-top:30px;gap:12px;align-items:center}
+.btn,.btn-gold,.btn-ghost,.btn-solid,.btn-line,.btn-invite,.copy-btn,.share-btn,.pool-btn,.code-copy-btn,.step-btn{
+  border-radius:10px;min-height:46px;padding:11px 22px;font-size:15px;font-weight:620;justify-content:center}
+.btn-invite{padding:12px 24px;font-size:15.5px}
+.chip{border-radius:10px;min-height:44px;padding:10px 16px}
+section{padding:68px 0}
+.section{padding:56px 0}
+.sec-head{margin-bottom:36px;gap:20px}
+.sec-head h2,.section h2{font-size:clamp(25px,3vw,32px);line-height:1.35;font-weight:680;letter-spacing:0}
+.section-head{margin-bottom:10px}
+.section-sub{margin-bottom:26px;line-height:1.8}
+.lead{font-size:15.5px;line-height:1.85}
+.card,.panel,.solution,.notice,.invite-strip,.follow-guide{border-radius:14px}
+.card{padding:24px}
+.card h3{font-size:18px;line-height:1.5;margin-bottom:8px}
+.card p{font-size:15px;line-height:1.85}
+.panel{padding:24px;margin-bottom:16px}
+.panel h2{font-size:18px;line-height:1.5;margin-bottom:8px}
+.grid,.grid-3{gap:16px}
+.hero-meta,.stats{margin-top:44px;padding-top:24px;gap:22px}
+.metric b,.stat b{font-size:26px}
+input,select,textarea,.input,.select,.textarea{border-radius:10px;min-height:46px;font-size:15px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.reveal{opacity:1;transform:none;transition:none}
+footer{padding:44px 0 56px}
+@media(max-width:760px){
+  .wrap,.nav-in{padding-left:20px;padding-right:20px}
+  .nav-in{gap:14px}
+  .brand small{display:none}
+  .nav-links{gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{white-space:nowrap}
+  .hero{padding:44px 0 38px}
+  .hero h1{font-size:32px;line-height:1.35}
+  .hero-actions .btn,.hero-actions .btn-invite{width:100%}
+  section{padding:48px 0}
+  .section{padding:42px 0}
+  .sec-head{grid-template-columns:1fr;margin-bottom:28px}
+  .lead{justify-self:start}
+  .card,.panel{padding:20px}
+  .hero-meta,.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
 </head>
 <body>
 <nav class="nav"><div class="nav-in">
@@ -265,6 +328,17 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
 <div class="arena-bar" aria-hidden="true"><span class="bar-dots" id="barDots" style="width:50%"></span><span class="bar-amd" id="barAmd" style="width:50%"></span></div>
 <p class="status-line" id="arenaStats">擂台数据加载中…</p>
 <p class="msg-line" id="arenaMsg"></p>
+</section>
+
+<section class="panel" id="engagement">
+<h2>连签 / 限时 / 周榜 / 邀请 · <span style="color:var(--gold)">别断签</span></h2>
+<p id="engageSummary">填好上面的 X 用户名，显示你的连签天数、限时任务和周榜排名。连签第 2 天起每天额外 +1，3/7/14/30 天奖 +5/+15/+30/+80，断签清零；限时任务北京时间 7-9 / 12-14 / 20-22，过期不补；邀请好友你 +10、好友额外 +5。</p>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-gold" id="flashBtn" type="button" disabled>限时任务申报</button>
+<button class="btn btn-line" id="inviteCopyBtn" type="button">复制邀请文案 · 好友领分你 +10</button>
+<a class="btn btn-line" href="muse.html#engagement">看周榜和成就徽章</a>
+</div>
+<p class="msg-line" id="engageMsg"></p>
 </section>
 
 <section class="panel" id="happiness">
@@ -557,7 +631,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
   }
   var checkinBtn = document.getElementById('checkinBtn');
   if (checkinBtn) checkinBtn.addEventListener('click', function(){
-    dailyEarn('/api/points/action', { action:'checkin' }, checkinBtn, function(d){ return '签到成功，今天也要开心，+' + d.points_added + ' 分已到账。'; });
+    dailyEarn('/api/points/action', { action:'checkin' }, checkinBtn, function(d){ loadEngagement(); return '签到成功，+' + d.points_added + ' 分已到账' + (d.streak ? '，已连签 ' + d.streak + ' 天' + (d.milestone_bonus ? '，里程碑大奖 +' + d.milestone_bonus + ' 分' : '') + '，明天别断。' : '。'); });
   });
   var happyBtn = document.getElementById('happyBtn');
   if (happyBtn) happyBtn.addEventListener('click', function(){
@@ -765,6 +839,61 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--text-3);
   loadTasks();
   loadArena();
 
+
+  // ---------- 参与激励摘要：连签/限时/周榜/邀请 ----------
+  function loadEngagement(){
+    var u = cleanUser() || savedUser();
+    var url = '/api/engagement' + (validUser(u) ? '?user=' + encodeURIComponent(u) : '');
+    fetch(url).then(function(r){ return r.json(); }).then(function(data){
+      if (!data || !data.ok) return;
+      var summary = document.getElementById('engageSummary'), btn = document.getElementById('flashBtn');
+      var flash = data.flash || {};
+      var flashText = flash.active
+        ? '「' + flash.label + '」进行中：' + flash.task + '，申报 +' + flash.points + ' 分，窗口关了过期不补。'
+        : '下一场限时「' + (flash.next ? flash.next.label : '') + '」北京时间 ' + (flash.next ? flash.next.start : '') + ':00 开始，+' + (flash.next ? flash.next.points : '') + ' 分。';
+      var mineText = '';
+      if (data.mine) {
+        mineText = data.mine.at_risk
+          ? '警告：你已连签 ' + data.mine.streak + ' 天，今天还没签，今天不签明天清零。'
+          : '你已连签 ' + data.mine.streak + ' 天' + (data.mine.next_milestone ? '，再连 ' + data.mine.next_milestone.left + ' 天奖 +' + data.mine.next_milestone.bonus + ' 分' : '') + '；已邀请 ' + data.mine.invite.total + ' 位朋友。';
+      }
+      if (data.weekly && data.weekly.my && data.weekly.my.rank) mineText += ' 本周第 ' + data.weekly.my.rank + ' 名' + (data.weekly.my.rank > 1 ? '，再赚 ' + data.weekly.my.gap_to_next + ' 分超过上一名。' : '，守住第一。');
+      if (summary) summary.textContent = (mineText ? mineText + ' ' : '') + flashText;
+      if (btn) {
+        btn.disabled = !flash.active || !!flash.done;
+        btn.textContent = flash.done ? '这场限时已领' : (flash.active ? '限时任务做完了，申报 +' + flash.points + ' 分' : '限时还没开始');
+      }
+    }).catch(function(){});
+  }
+  var flashBtn = document.getElementById('flashBtn');
+  if (flashBtn) flashBtn.addEventListener('click', function(){
+    var u = cleanUser();
+    var msg = document.getElementById('engageMsg');
+    if (!validUser(u)) { msg.textContent = '先在上面填你的 X 用户名。'; userInput.focus(); return; }
+    saveUser(u); flashBtn.disabled = true;
+    fetch('/api/flash/claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user:u }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { status:r.status, data:d }; }); })
+      .then(function(res){
+        var d = res.data || {};
+        msg.textContent = d.ok ? '限时任务 +' + d.points_added + ' 分到账，赶上了。' : (d.error || '申报失败，请稍后再试。');
+        if (d.points !== null && d.points !== undefined) showBalance(d.points);
+        loadEngagement();
+      })
+      .catch(function(){ msg.textContent = '接口暂时没通，请稍后再试。'; flashBtn.disabled = false; });
+  });
+  var inviteCopyBtn = document.getElementById('inviteCopyBtn');
+  if (inviteCopyBtn) inviteCopyBtn.addEventListener('click', function(){
+    var u = cleanUser();
+    var msg = document.getElementById('engageMsg');
+    if (!validUser(u)) { msg.textContent = '先在上面填你的 X 用户名，再生成邀请链接。'; userInput.focus(); return; }
+    saveUser(u);
+    var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
+    var text = '关注领积分，积分能聊模型、领 Muse 邀请码、抽奖。用我的链接首次领分你额外 +5 分，我 +10 分：' + link;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ msg.textContent = '邀请文案已复制，发到 X，朋友领分你就 +10。'; }).catch(function(){ msg.textContent = '复制失败，手动复制：' + link; });
+    else msg.textContent = '手动复制邀请链接：' + link;
+  });
+  userInput.addEventListener('change', loadEngagement);
+  loadEngagement();
   var saved = savedUser();
   if (saved) userInput.value = saved;
   refreshBalance();
