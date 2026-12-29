@@ -203,6 +203,28 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .expiry{color:var(--gold);font-weight:650}
 .hero-live{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(198,161,91,.45);background:var(--gold-soft);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:650;color:var(--text);margin-top:22px}
 .hero-live .dot{width:7px;height:7px;border-radius:50%;background:#4caf50}
+/* 积分闭环 */
+.points-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
+.points-box h3{font-size:19px;font-weight:660;margin:10px 0 10px}
+.points-box .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.points-box p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
+.points-box .hl{color:var(--gold);font-weight:640}
+.points-rules{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
+.points-rule{border:1px solid var(--line-strong);background:var(--bg-2);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
+.points-rule b{color:var(--gold);font-size:17px;margin-right:4px}
+.points-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.points-balance{font-size:15px;color:var(--text-2);min-height:24px}
+.points-balance b{color:var(--gold);font-size:22px}
+.points-board{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:16px 20px}
+.points-board h4{font-size:14px;font-weight:650;color:var(--text-2);margin-bottom:10px;letter-spacing:.08em}
+.points-board ol{list-style:none;counter-reset:rank}
+.points-board li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2)}
+.points-board li:last-child{border-bottom:none}
+.points-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
+.points-board .pb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.points-board .pb-pts{color:var(--gold);font-weight:660;white-space:nowrap}
+.points-note{margin-top:16px;color:var(--text-3);font-size:13.5px}
+@media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}}
 </style>
 </head>
 <body>
@@ -213,6 +235,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     <div class="nav-links">
       <a href="index.html">首页</a>
       <a href="#pool">邀请码集合</a>
+      <a href="#points">积分</a>
       <a href="#fix">卡点排查</a>
       <a href="#code">邀请码</a>
       <a href="#scam">安全提醒</a>
@@ -302,6 +325,36 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
         <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
       </ul>
+    </div>
+    <div class="points-box" id="points">
+      <div class="pool-tag">Points · 积分闭环</div>
+      <h3>关注领积分，供码攒积分，领码用积分</h3>
+      <p>积分在这里流转：关注我们领一笔，供码再赚，领码时花一点优先。积分只在本页使用，不能换钱、不能转让。</p>
+      <div class="points-rules">
+        <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
+        <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
+        <span class="points-rule"><b>-1 分</b>复制领码优先（没分也能领）</span>
+      </div>
+      <div class="points-grid">
+        <div>
+          <div class="pool-form" style="margin-top:0">
+            <label for="pointsUser">你的 X 用户名</label>
+            <input class="pool-input" id="pointsUser" type="text" maxlength="16" autocomplete="off" placeholder="例如 @yourname" style="text-transform:none;letter-spacing:.04em">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a class="pool-btn pool-btn-gold" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">1. 先关注 @bitcoins8888</a>
+              <button class="pool-btn pool-btn-gold" type="button" id="claimBtn">2. 关注后领 10 分</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的积分</button>
+            </div>
+            <p class="pool-msg" id="pointsMsg"></p>
+            <p class="points-balance" id="pointsBalance"></p>
+          </div>
+        </div>
+        <div class="points-board">
+          <h4>积分榜 · 前 10</h4>
+          <ol id="pointsBoard"><li><span class="pb-user">加载中…</span></li></ol>
+        </div>
+      </div>
+      <p class="points-note">如实说明：关注状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注再领，一个 X 用户名只能领一次。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
     </div>
   </div>
 </section>
@@ -614,8 +667,8 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         copyText(c,
           function(){
             flashBtn(btn, '已复制，去兑换吧', '一键复制');
-            fetch('/api/codes/use', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c})})
-              .then(function(){ setTimeout(loadCodes, 1200); }).catch(function(){});
+            fetch('/api/codes/use', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, user:savedUser()})})
+              .then(function(r){ return r.json().catch(function(){return {};}); }).then(function(d){ if(d && d.points_deducted) showBalance(d.points); loadBoard(); setTimeout(loadCodes, 1200); }).catch(function(){});
           },
           function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
       });
@@ -683,12 +736,14 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
     }
     supplyBtn.disabled = true;
     supplyBtn.textContent = '提交中…';
-    fetch('/api/codes', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, remaining:remaining})})
+    fetch('/api/codes', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, remaining:remaining, user:savedUser()})})
       .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
       .then(function(res){
         if(res.data && res.data.ok){
           supplyMsg.className = 'pool-msg ok';
-          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，超过 3 天自动下架。';
+          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，超过 3 天自动下架。' + (res.data.points_added ? '供码 +' + res.data.points_added + ' 分已到账。' : '');
+          if(res.data.points !== null && res.data.points !== undefined) showBalance(res.data.points);
+          loadBoard();
           document.getElementById('supplyCode').value = '';
           loadCodes();
         } else {
@@ -705,6 +760,97 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
         supplyBtn.textContent = '提交上架';
       });
   });
+
+  /* ---------- 积分闭环 ---------- */
+  var pointsInput = document.getElementById('pointsUser');
+  var pointsMsg = document.getElementById('pointsMsg');
+  function savedUser(){
+    try { return localStorage.getItem('jingouai_x_user') || ''; } catch(e){ return ''; }
+  }
+  function saveUser(u){
+    try { localStorage.setItem('jingouai_x_user', u); } catch(e){}
+  }
+  function cleanUser(raw){ return String(raw||'').trim().replace(/^@+/, ''); }
+  function showBalance(pts){
+    var el = document.getElementById('pointsBalance');
+    if(el && pts !== null && pts !== undefined) el.innerHTML = '当前积分：<b>' + esc(pts) + '</b> 分';
+  }
+  function loadBoard(){
+    var board = document.getElementById('pointsBoard');
+    if(!board) return;
+    fetch('/api/points/board').then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !Array.isArray(data.board)) throw new Error('bad');
+      if(!data.board.length){
+        board.innerHTML = '<li><span class="pb-user">还没有人上榜，关注领分做第一个</span></li>';
+        return;
+      }
+      board.innerHTML = data.board.slice(0,10).map(function(row){
+        return '<li><span class="pb-user">@' + esc(row.user) + '</span><span class="pb-pts">' + esc(row.points) + ' 分</span></li>';
+      }).join('');
+    }).catch(function(){
+      board.innerHTML = '<li><span class="pb-user">积分榜暂时加载不了，稍后再看</span></li>';
+    });
+  }
+  if(pointsInput && savedUser()) pointsInput.value = '@' + savedUser();
+  var claimBtn = document.getElementById('claimBtn');
+  if(claimBtn) claimBtn.addEventListener('click', function(){
+    var u = cleanUser(pointsInput.value);
+    pointsMsg.className = 'pool-msg';
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = 'X 用户名须为 1-15 位字母、数字或下划线。';
+      return;
+    }
+    claimBtn.disabled = true;
+    fetch('/api/points/claim', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u})})
+      .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          saveUser(u);
+          pointsMsg.className = 'pool-msg ok';
+          pointsMsg.textContent = '已到账 +' + res.data.points_added + ' 分。供码再 +5，领码扣 1 分优先。';
+          showBalance(res.data.points);
+          loadBoard();
+        } else {
+          if(res.status === 409) saveUser(u);
+          pointsMsg.className = 'pool-msg err';
+          pointsMsg.textContent = (res.data && res.data.error) ? res.data.error : '领取失败，请稍后再试。';
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+        }
+      })
+      .catch(function(){
+        pointsMsg.className = 'pool-msg err';
+        pointsMsg.textContent = '接口暂时没通，请稍后再试。';
+      })
+      .finally(function(){ claimBtn.disabled = false; });
+  });
+  var queryBtn = document.getElementById('queryBtn');
+  if(queryBtn) queryBtn.addEventListener('click', function(){
+    var u = cleanUser(pointsInput.value);
+    pointsMsg.className = 'pool-msg';
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '先填你的 X 用户名再查。';
+      return;
+    }
+    fetch('/api/points?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok){
+        saveUser(u);
+        showBalance(data.points);
+        pointsMsg.className = 'pool-msg ok';
+        pointsMsg.textContent = data.exists
+          ? '@' + u + (data.claimed_follow ? ' 已领过关注积分。' : ' 还没领关注积分，关注后点领取。')
+          : '@' + u + ' 还没有积分，关注后点「领 10 分」。';
+      } else {
+        pointsMsg.className = 'pool-msg err';
+        pointsMsg.textContent = (data && data.error) ? data.error : '查询失败，请稍后再试。';
+      }
+    }).catch(function(){
+      pointsMsg.className = 'pool-msg err';
+      pointsMsg.textContent = '接口暂时没通，请稍后再试。';
+    });
+  });
+  loadBoard();
 
   /* ---------- FAQ 折叠 ---------- */
   var items = document.querySelectorAll('#faqList .faq-item');
