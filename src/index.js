@@ -44,7 +44,17 @@ const ITEM_DEFS = {
 };
 const DRAW_PITY_EVERY = 10; // 连续9次未中>=5分，第10次必中>=5分
 const NEWCOMER_CHECKIN_TARGET = 3;
-const NEWCOMER_BONUS = 5; // 签满3天奖5分，正好够抽一次奖，完成首次兑现
+const NEWCOMER_BONUS = 5;
+// 回响型积分：动作只给启动分，真实回响给大头。专属链接点击 +1/次（同访客每天一次、每天上限50），新用户 +30。
+const POINTS_ECHO_CLICK = 1;
+const ECHO_CLICK_DAILY_CAP = 50;
+const POINTS_ECHO_NEW_USER = 30;
+const HEAT_POOL_TARGET = 50; // 当日全站 like+share 达标，次日全员签到基础分双倍
+const ECHO_REDEEM_DEFS = {
+  topic_boost: { label: "话题加热/首页曝光位", cost: 150, desc: "你发起的话题进首页曝光，人工排期上站" },
+  pin: { label: "帖子精选/置顶位", cost: 100, desc: "你的帖子/话题站内精选置顶，人工排期" },
+  badge: { label: "编号身份徽章", cost: 300, desc: "专属编号徽章，可写进 X 简介展示，一人一号" },
+}; // 签满3天奖5分，正好够抽一次奖，完成首次兑现
 const POINTS_INVITE_INVITEE = 5;
 const INVITE_DAILY_CAP = 5;
 const FLASH_WINDOWS = [
@@ -131,6 +141,10 @@ async function ensurePointsTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS item_effects (username TEXT NOT NULL, item TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (username, item, day))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS draw_state (username TEXT PRIMARY KEY, total_draws INTEGER NOT NULL DEFAULT 0, since_prize INTEGER NOT NULL DEFAULT 0)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS flywheel_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS echo_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, sharer TEXT NOT NULL, visitor_hash TEXT NOT NULL, day TEXT NOT NULL, credited INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(sharer, visitor_hash, day))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_echo_clicks_sharer_day ON echo_clicks(sharer, day)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, item TEXT NOT NULL, cost INTEGER NOT NULL, detail TEXT, badge_no TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC)"),
   ]);
   // 存量积分一次性建批次：从升级日起算90天，不追溯扣旧分。
   const meta = await env.DB.prepare("SELECT value FROM flywheel_meta WHERE key = 'lots_backfilled'").first();
@@ -375,6 +389,7 @@ async function engagement(url, env) {
     flashDone = !!row;
   }
   const weekly = await weeklyBoard(env, user ? user.username : null);
+  const heat = await heatPool(env, today);
   let mine = null;
   if (user) {
     const days = await checkinDays(env, user.username);
@@ -395,7 +410,7 @@ async function engagement(url, env) {
       invite: { total: badgeData.stats.invites, today: inviteToday ? inviteToday.n : 0, daily_cap: INVITE_DAILY_CAP, inviter_points: POINTS_INVITE_INVITER, invitee_points: POINTS_INVITE_INVITEE, link: "https://jingouai.com/muse.html?ref=" + encodeURIComponent(user.display) + "#points" },
     };
   }
-  return json({ ok: true, day: today, flash: { ...flash, done: flashDone }, weekly, mine,
+  return json({ ok: true, day: today, flash: { ...flash, done: flashDone }, weekly, heat, echo: user ? await echoSummary(env, user) : null, mine,
     rules: { streak: "签到基础 +3，连签第2天起每天额外 +1（上限+7）；连签3/7/14/30天再奖 +5/+15/+30/+80，断签清零；补签卡8分补近7天漏签，翻倍卡6分下次签到翻倍", flash: "北京时间7-9/12-14/20-22限时任务，过期不补", invite: "好友用你的链接首次领关注分，你 +10、好友额外 +5；每人每天最多带5位", expiry: "积分自到账起90天过期，先到期先花，过期前7天在这里提醒；积分仅限站内使用，不可提现、不可兑换人民币、不可转让", draw: "抽奖5分/次，概率公示：0分50%、2分25%、5分15%、10分8%、30分2%；连续9次未中5分以上，第10次保底必中5分以上" } });
 }
 // POST /api/flash/claim {user}：限时窗口内申报，过期不能补。
@@ -449,6 +464,7 @@ async function claimPoints(request, env) {
         if (insRef.meta && insRef.meta.changes > 0) {
           inviterName = inviterRow.display_name;
           await addPoints(env, { username: ref.username, display: inviterRow.display_name }, POINTS_INVITE_INVITER, "invite_friend");
+          await addPoints(env, { username: ref.username, display: inviterRow.display_name }, POINTS_ECHO_NEW_USER, "echo_new_user");
           await addPoints(env, user, POINTS_INVITE_INVITEE, "invited_bonus");
           inviteBonus = POINTS_INVITE_INVITEE;
         }
@@ -499,7 +515,11 @@ async function dailyAction(request, env) {
     return json({ ok: false, error: "今天已经完成「" + doneLabel + "」了，明天再来。", code: "already_claimed_today", points: await currentPoints(env, user.username) }, 409);
   }
   let points = await addPoints(env, user, reward, "daily_" + action);
-  let streak = null, streakBonus = 0, milestoneBonus = 0, doubleBonus = 0, newcomerBonus = 0;
+  let streak = null, streakBonus = 0, milestoneBonus = 0, doubleBonus = 0, newcomerBonus = 0, heatBonus = 0;
+  if (action === "checkin") {
+    const yHeat = await heatPool(env, dayOffset(day, -1));
+    if (yHeat.unlocked) { heatBonus = reward; points = await addPoints(env, user, heatBonus, "heat_pool_double"); }
+  }
   if (action === "checkin") {
     const days = await checkinDays(env, user.username);
     streak = streakFrom(days, day).streak;
@@ -520,7 +540,7 @@ async function dailyAction(request, env) {
       points = await addPoints(env, user, newcomerBonus, "newcomer_bonus");
     }
   }
-  return json({ ok: true, user: user.display, action, day, points_added: reward + streakBonus + milestoneBonus + doubleBonus + newcomerBonus, base_points: reward, streak, streak_bonus: streakBonus, milestone_bonus: milestoneBonus, double_bonus: doubleBonus, newcomer_bonus: newcomerBonus, next_milestone: streak ? nextMilestone(streak) : null, points, note: action === "checkin" ? "连签 " + streak + " 天，明天别断，断了从头算。" + (doubleBonus ? "翻倍卡生效，额外 +" + doubleBonus + " 分。" : "") + (newcomerBonus ? "新手签满3天奖 +" + newcomerBonus + " 分，正好够抽一次奖，去兑现吧。" : "") : "任务为自觉申报，未自动验证" });
+  return json({ ok: true, user: user.display, action, day, points_added: reward + streakBonus + milestoneBonus + doubleBonus + newcomerBonus + heatBonus, heat_bonus: heatBonus, base_points: reward, streak, streak_bonus: streakBonus, milestone_bonus: milestoneBonus, double_bonus: doubleBonus, newcomer_bonus: newcomerBonus, next_milestone: streak ? nextMilestone(streak) : null, points, note: action === "checkin" ? "连签 " + streak + " 天，明天别断，断了从头算。" + (doubleBonus ? "翻倍卡生效，额外 +" + doubleBonus + " 分。" : "") + (newcomerBonus ? "新手签满3天奖 +" + newcomerBonus + " 分，正好够抽一次奖，去兑现吧。" : "") : "任务为自觉申报，未自动验证" });
 }
 
 // POST /api/happiness {user, score:1-5}：快乐指数心情打卡 +2 分，北京时间每天一次。
@@ -574,6 +594,9 @@ function pointsCatalog() {
       { id: "streak", label: "连签奖励（第2天起每天额外+1上限+7，3/7/14/30天再奖+5/+15/+30/+80）", points: 7, limit: "断签清零" },
       { id: "flash", label: "限时任务（北京时间7-9/12-14/20-22）", points: 10, limit: "每场一次，过期不补" },
       { id: "invite", label: "邀请好友双得（你+10，好友额外+5）", points: POINTS_INVITE_INVITER, limit: "每天最多带5位" },
+      { id: "echo_click", label: "回响：专属链接带来有效访问", points: POINTS_ECHO_CLICK, limit: "同访客每天一次，每天上限50分" },
+      { id: "echo_new_user", label: "回响：专属链接带来新用户", points: POINTS_ECHO_NEW_USER, limit: "每位新用户一次" },
+      { id: "heat_pool", label: "全站热度池达标，次日签到基础分双倍", points: POINTS_CHECKIN_DAILY, limit: "当日全站点赞+转发达" + HEAT_POOL_TARGET + "次" },
     ],
     spend: [
       { id: "chat", label: "模型聊天", cost: POINTS_CHAT_COST, url: "model.html" },
@@ -584,6 +607,9 @@ function pointsCatalog() {
       { id: "use_code", label: "复制领码优先（没分也能领）", cost: POINTS_USE_COST, url: "muse.html#pool" },
       { id: "makeup_card", label: "补签卡（补近7天漏签保连签）", cost: ITEM_DEFS.makeup_card.cost, url: "muse.html#points" },
       { id: "double_card", label: "签到翻倍卡（下次签到总奖励翻倍）", cost: ITEM_DEFS.double_card.cost, url: "muse.html#points" },
+      { id: "topic_boost", label: ECHO_REDEEM_DEFS.topic_boost.label, cost: ECHO_REDEEM_DEFS.topic_boost.cost, url: "muse.html#points" },
+      { id: "pin", label: ECHO_REDEEM_DEFS.pin.label, cost: ECHO_REDEEM_DEFS.pin.cost, url: "muse.html#points" },
+      { id: "badge", label: ECHO_REDEEM_DEFS.badge.label, cost: ECHO_REDEEM_DEFS.badge.cost, url: "muse.html#points" },
     ],
     draw: { cost: POINTS_DRAW_COST, prizes: DRAW_PRIZES.map((x) => ({ points: x.points, label: x.label, probability: x.weight + "%" })), pity: "连续9次未中5分以上，第10次保底必中5分以上（5/10/30分按原权重比例）", expected_return: 2.65 },
     expiry: { days: POINTS_EXPIRE_DAYS, warn_days: POINTS_EXPIRY_WARN_DAYS, rule: "积分自到账起90天过期，先到期先花，过期前7天站内提醒" },
@@ -694,6 +720,88 @@ async function itemUse(request, env) {
   await env.DB.prepare("INSERT INTO point_events (username, delta, reason) VALUES (?, 0, ?)").bind(user.username, "use_" + body.item).run();
   return json({ ok: true, item: body.item, label: def.label, ...detail, points: await currentPoints(env, user.username), items: await itemInventory(env, user.username),
     note: body.item === "makeup_card" ? "已补签 " + detail.makeup_day + "，连签保住了（补签当天不发签到分）。" : "翻倍卡已激活，" + detail.double_day + " 签到总奖励翻倍。" });
+}
+
+// ---------- 回响型积分：专属链接归因 / 面板 / 兑换 / 热度池 ----------
+async function heatPool(env, day) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_actions WHERE day = ? AND action IN ('like','share')").bind(day).first();
+  const count = row ? row.n : 0;
+  return { day, count, target: HEAT_POOL_TARGET, unlocked: count >= HEAT_POOL_TARGET, note: "当日全站真实点赞+转发申报达" + HEAT_POOL_TARGET + "次，次日全员签到基础分双倍" };
+}
+async function echoSummary(env, user) {
+  const today = beijingDay();
+  const clicks = await env.DB.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(credited),0) AS credited_total, SUM(CASE WHEN day = ? THEN 1 ELSE 0 END) AS today_clicks, SUM(CASE WHEN day = ? THEN credited ELSE 0 END) AS today_credited FROM echo_clicks WHERE sharer = ?").bind(today, today, user.username).first();
+  const news = await env.DB.prepare("SELECT COUNT(*) AS n FROM referrals WHERE inviter = ?").bind(user.username).first();
+  const earned = await env.DB.prepare("SELECT COALESCE(SUM(delta),0) AS n FROM point_events WHERE username = ? AND reason IN ('echo_click','echo_new_user')").bind(user.username).first();
+  const { results: boardRows } = await env.DB.prepare("SELECT p.display_name AS user, COUNT(c.id) AS clicks FROM points p LEFT JOIN echo_clicks c ON c.sharer = p.username GROUP BY p.username ORDER BY clicks DESC, p.updated_at ASC LIMIT 10").all();
+  const board = boardRows.map((r, i) => ({ rank: i + 1, user: r.user, clicks: r.clicks }));
+  const myRankRow = board.find((r) => r.user.toLowerCase() === user.username);
+  const { results: reds } = await env.DB.prepare("SELECT item, cost, detail, badge_no, status, created_at FROM echo_redemptions WHERE username = ? ORDER BY id DESC LIMIT 10").bind(user.username).all();
+  const badge = reds.find((r) => r.item === "badge" && r.badge_no);
+  return {
+    link: "https://jingouai.com/muse.html?ref=" + encodeURIComponent(user.display) + "#points",
+    clicks_total: clicks ? clicks.total : 0, clicks_today: clicks && clicks.today_clicks ? clicks.today_clicks : 0,
+    credited_today: clicks && clicks.today_credited ? clicks.today_credited : 0, click_daily_cap: ECHO_CLICK_DAILY_CAP, click_points: POINTS_ECHO_CLICK,
+    new_users: news ? news.n : 0, new_user_points: POINTS_ECHO_NEW_USER, echo_points_earned: earned ? earned.n : 0,
+    rank: myRankRow ? myRankRow.rank : null, board, badge_no: badge ? badge.badge_no : null,
+    redemptions: reds, redeem_defs: ECHO_REDEEM_DEFS, heat: await heatPool(env, today),
+    note: "回响按专属链接归因：同访客每天只算一次，自己点自己不算；点击每天上限50分，新用户每位+30分",
+  };
+}
+// POST /api/echo/click {ref, user?}：访客经专属链接进站时前端上报，归因给分享者。
+async function echoClick(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const sharer = normalizeUser(body.ref);
+  if (!sharer) return json({ ok: false, error: "链接无效" }, 400);
+  const visitor = normalizeUser(body.user);
+  if (visitor && visitor.username === sharer.username) return json({ ok: true, credited: false, reason: "self" });
+  const sharerRow = await env.DB.prepare("SELECT display_name FROM points WHERE username = ?").bind(sharer.username).first();
+  if (!sharerRow) return json({ ok: true, credited: false, reason: "unknown_sharer" });
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkChatRateLimit(env.DB, ip))) return json({ ok: false, error: "太频繁" }, 429);
+  const visitorHash = await hashIp(ip + "|" + (request.headers.get("User-Agent") || ""));
+  const day = beijingDay();
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO echo_clicks (sharer, visitor_hash, day, credited) VALUES (?, ?, ?, 0)").bind(sharer.username, visitorHash, day).run();
+  if (!ins.meta || ins.meta.changes === 0) return json({ ok: true, credited: false, reason: "duplicate_today" });
+  const todayRow = await env.DB.prepare("SELECT COALESCE(SUM(credited),0) AS n FROM echo_clicks WHERE sharer = ? AND day = ?").bind(sharer.username, day).first();
+  if (todayRow && todayRow.n >= ECHO_CLICK_DAILY_CAP) return json({ ok: true, credited: false, reason: "daily_cap", cap: ECHO_CLICK_DAILY_CAP });
+  await env.DB.prepare("UPDATE echo_clicks SET credited = 1 WHERE sharer = ? AND visitor_hash = ? AND day = ?").bind(sharer.username, visitorHash, day).run();
+  await addPoints(env, { username: sharer.username, display: sharerRow.display_name }, POINTS_ECHO_CLICK, "echo_click");
+  return json({ ok: true, credited: true, points_added: POINTS_ECHO_CLICK, sharer: sharerRow.display_name });
+}
+// GET /api/echo?user=xxx：回响面板。GET /api/echo/heat：今日热度池。
+async function echoPanel(url, env) {
+  const user = normalizeUser(url.searchParams.get("user"));
+  if (!user) return json({ ok: false, error: "请提供有效的 X 用户名" }, 400);
+  return json({ ok: true, user: user.display, echo: await echoSummary(env, user) });
+}
+// POST /api/echo/redeem {user, item, detail?}：话题加热150/置顶100/编号徽章300，登记待排期。
+async function echoRedeem(request, env) {
+  const body = await parseBody(request);
+  if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
+  const user = normalizeUser(body.user);
+  if (!user) return json({ ok: false, error: "请先填你的 X 用户名" }, 400);
+  const def = ECHO_REDEEM_DEFS[body.item];
+  if (!def) return json({ ok: false, error: "兑换项不存在" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
+  if (body.item === "badge") {
+    const existing = await env.DB.prepare("SELECT badge_no FROM echo_redemptions WHERE username = ? AND item = 'badge' AND badge_no IS NOT NULL ORDER BY id ASC LIMIT 1").bind(user.username).first();
+    if (existing) return json({ ok: true, item: "badge", label: def.label, badge_no: existing.badge_no, points_spent: 0, points: await currentPoints(env, user.username), note: "你已有编号徽章 " + existing.badge_no + "，不用重复兑换。写进 X 简介：掘金AI实验室共创者 " + existing.badge_no });
+  }
+  if (!(await spendPoints(env, user, def.cost, "echo_redeem_" + body.item))) {
+    return json({ ok: false, error: "积分不足，" + def.label + "要 " + def.cost + " 分。回响点击+1、新用户+30，先分享你的专属链接攒回响。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
+  }
+  const detail = String(body.detail || "").slice(0, 200) || null;
+  let badgeNo = null;
+  if (body.item === "badge") {
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM echo_redemptions WHERE item = 'badge' AND badge_no IS NOT NULL").first();
+    badgeNo = "JG-" + String((cnt ? cnt.n : 0) + 1).padStart(4, "0");
+  }
+  const ins = await env.DB.prepare("INSERT INTO echo_redemptions (username, display_name, item, cost, detail, badge_no) VALUES (?, ?, ?, ?, ?, ?)").bind(user.username, user.display, body.item, def.cost, detail, badgeNo).run();
+  return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, item: body.item, label: def.label, badge_no: badgeNo, status: "pending", points_spent: def.cost, points: await currentPoints(env, user.username),
+    note: badgeNo ? "编号徽章 " + badgeNo + " 已发放，写进 X 简介：掘金AI实验室共创者 " + badgeNo : def.label + "已登记，我们会按登记顺序排期上站，进度看回响面板。" });
 }
 
 // ---------- 模型网关：积分换模型调用 ----------
@@ -975,6 +1083,10 @@ export default {
         if (url.pathname === "/api/flash/claim" && request.method === "POST") return await flashClaim(request, env);
         if (url.pathname === "/api/items/buy" && request.method === "POST") return await itemBuy(request, env);
         if (url.pathname === "/api/items/use" && request.method === "POST") return await itemUse(request, env);
+        if (url.pathname === "/api/echo/click" && request.method === "POST") return await echoClick(request, env);
+        if (url.pathname === "/api/echo" && request.method === "GET") return await echoPanel(url, env);
+        if (url.pathname === "/api/echo/heat" && request.method === "GET") return json({ ok: true, heat: await heatPool(env, beijingDay()) });
+        if (url.pathname === "/api/echo/redeem" && request.method === "POST") return await echoRedeem(request, env);
         return json({ ok: false, error: "接口不存在" }, 404);
       } catch {
         return json({ ok: false, error: "服务器错误，请稍后再试" }, 500);

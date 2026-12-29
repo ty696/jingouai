@@ -18,3 +18,7 @@ CREATE TABLE IF NOT EXISTS user_items (username TEXT NOT NULL, item TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS item_effects (username TEXT NOT NULL, item TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (username, item, day));
 CREATE TABLE IF NOT EXISTS draw_state (username TEXT PRIMARY KEY, total_draws INTEGER NOT NULL DEFAULT 0, since_prize INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS flywheel_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS echo_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, sharer TEXT NOT NULL, visitor_hash TEXT NOT NULL, day TEXT NOT NULL, credited INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(sharer, visitor_hash, day));
+CREATE INDEX IF NOT EXISTS idx_echo_clicks_sharer_day ON echo_clicks(sharer, day);
+CREATE TABLE IF NOT EXISTS echo_redemptions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, display_name TEXT NOT NULL, item TEXT NOT NULL, cost INTEGER NOT NULL, detail TEXT, badge_no TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS idx_echo_redemptions_user ON echo_redemptions(username, created_at DESC);

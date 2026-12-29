@@ -446,8 +446,28 @@ footer{padding:44px 0 56px}
     </div>
     <div class="points-box" id="points">
       <div class="pool-tag">Points · 积分闭环</div>
-      <h3>关注、点赞、分享、签到攒积分，聊天、工具、抽奖花积分</h3>
-      <p>积分在这里流转：关注、点赞、分享、供码、每日签到、快乐打卡都能赚；领码、聊模型、用 AI 工具、抽奖、换实测报告都能花。每天来签个到、记一下心情，快乐指数一点点涨。</p>
+      <h3>一键攒分，就四下</h3>
+      <p>用户名只填一次，本机记住。点按钮直达 X，回来自动申报，不用再手写。</p>
+      <div class="pool-form" style="margin-top:0">
+        <label for="pointsUser">你的 X 用户名（只填一次）</label>
+        <input class="pool-input" id="pointsUser" type="text" maxlength="16" autocomplete="username" placeholder="例如 @yourname" style="text-transform:none;letter-spacing:.04em">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="pool-btn pool-btn-gold" type="button" id="checkinBtn">一键签到 +3</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="followBtn">关注 +10</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="likeBtn">点赞 +2</button>
+          <button class="pool-btn pool-btn-gold" type="button" id="shareBtn">转发 +10</button>
+        </div>
+        <p class="pool-msg" id="pointsMsg"></p>
+        <p class="points-balance" id="pointsBalance"></p>
+        <p id="echoNums" style="margin:4px 0">回响：填用户名后显示你的点击、新用户和排名。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <span class="invite-link" id="echoLink" style="flex:1;min-width:220px">专属链接：填用户名后生成</span>
+          <button class="pool-btn pool-btn-ghost" type="button" id="copyEchoBtn">复制专属链接</button>
+        </div>
+        <p style="margin:4px 0;font-size:.92em">别人点你的链接进站你 +1 分（每天上限 50），带来新用户 +30 分。转发按钮会自动带上你的专属链接。</p>
+      </div>
+      <details id="morePlay" style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:600;padding:10px 0">更多玩法：快乐打卡 / 连签 / 徽章 / 抽奖 / 回响兑换（点开）</summary>
       <div class="points-rules">
         <span class="points-rule"><b>+10 分</b>关注 X 后申报领取</span>
         <span class="points-rule"><b>+5 分</b>供一个邀请码上架</span>
@@ -465,24 +485,11 @@ footer{padding:44px 0 56px}
       <div class="points-grid">
         <div>
           <div class="pool-form" style="margin-top:0">
-            <label for="pointsUser">你的 X 用户名</label>
-            <input class="pool-input" id="pointsUser" type="text" maxlength="16" autocomplete="off" placeholder="例如 @yourname" style="text-transform:none;letter-spacing:.04em">
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <a class="pool-btn pool-btn-gold" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">1. 先关注 @bitcoins8888</a>
-              <button class="pool-btn pool-btn-gold" type="button" id="claimBtn">2. 关注后领 10 分</button>
+              <button class="pool-btn pool-btn-ghost" type="button" id="claimBtn">补领关注分 +10</button>
               <button class="pool-btn pool-btn-ghost" type="button" id="queryBtn">查我的积分</button>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <a class="pool-btn pool-btn-ghost" href="https://x.com/bitcoins8888" target="_blank" rel="noopener">去 X 点赞</a>
-              <button class="pool-btn pool-btn-gold" type="button" id="likeBtn">点赞后领 +2 分</button>
               <button class="pool-btn pool-btn-ghost" type="button" id="shareCopyBtn">复制分享文案</button>
-              <button class="pool-btn pool-btn-gold" type="button" id="shareBtn">分享后领 +10 分</button>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button class="pool-btn pool-btn-gold" type="button" id="checkinBtn">每日签到 +3 分</button>
-            </div>
-            <p class="pool-msg" id="pointsMsg"></p>
-            <p class="points-balance" id="pointsBalance"></p>
           </div>
         </div>
         <div class="points-board">
@@ -599,7 +606,29 @@ footer{padding:44px 0 56px}
           <button class="pool-btn pool-btn-gold" type="button" id="reportBtn">50 分登记兑换</button>
         </div>
       </div>
-      <p class="points-note">积分规则：积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天过期，先到期先花，过期前 7 天站内提醒。抽奖概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      <div class="points-uses">
+        <div class="points-use">
+          <h4>话题加热 / 首页曝光 · <b>150 分</b></h4>
+          <p>你发起的话题进首页曝光，登记后按顺序排期上站。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="topic_boost">150 分兑换加热</button>
+        </div>
+        <div class="points-use">
+          <h4>帖子精选 / 置顶 · <b>100 分</b></h4>
+          <p>你的帖子或话题站内精选置顶，登记后排期。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="pin">100 分兑换置顶</button>
+        </div>
+        <div class="points-use">
+          <h4>编号身份徽章 · <b>300 分</b></h4>
+          <p id="badgeNoText">专属编号，一人一号，可写进 X 简介展示。</p>
+          <button class="pool-btn pool-btn-gold" type="button" data-echo-redeem="badge">300 分兑换徽章</button>
+        </div>
+        <div class="points-use">
+          <h4>全站热度池 · <b>达标次日双倍</b></h4>
+          <p id="heatText">今天全站点赞+转发达 50 次，明天全员签到基础分双倍。</p>
+        </div>
+      </div>
+      <p class="points-note">回响规则：专属链接带来有效访问 +1 分（同访客每天只算一次、自己点不算、每天上限 50 分），带来新用户 +30 分；话题加热 150 分、置顶 100 分、编号徽章 300 分，登记后排期。积分规则：积分仅限站内使用，不可提现、不可兑换人民币、不可转让；自到账起 90 天过期，先到期先花，过期前 7 天站内提醒。抽奖概率与保底见上方公示。如实说明：关注、点赞、分享状态<span class="hl">无法自动验证，靠自觉申报</span>——请先真关注、真点赞、真分享再领；关注分每用户名一次，点赞、分享、签到和快乐打卡每天各一次（北京时间）；快乐榜只展示用户名和星级。填好用户名后，供码会自动 +5 分、复制领码有分自动扣 1 分；没积分也不影响供码和领码，不设门槛。我们只存你的 X 用户名和积分，不收邮箱、密码、验证码。</p>
+      </details>
     </div>
   </div>
 </section>
@@ -683,7 +712,7 @@ footer{padding:44px 0 56px}
       <div class="code-meta">加入后 <span class="hl">48 小时内</span>在设置中兑换，双方各得 10 亿词元</div>
       <div class="code-actions">
         <button class="copy-btn" id="copyBtn" type="button">一键复制邀请码</button>
-        <button class="share-btn" id="shareBtn" type="button">复制分享文案</button>
+        <button class="share-btn" id="shareCopyBtn2" type="button">复制分享文案</button>
       </div>
       <div class="share-preview"><span class="pv-label">分享文案预览</span><span id="shareText"></span></div>
       <p class="code-note">领到了也帮别人一把：点「复制分享文案」，发到 X 或群里，让需要的人自己来领。提示次数已用完，说明这轮领完了，关注 X @bitcoins8888 等下一轮。</p>
@@ -886,7 +915,7 @@ footer{padding:44px 0 56px}
     + '绑卡被扣 140 日元别慌，那是临时验证款会退回；卡在等待、收不到验证码的，排查清单都在这里：jingouai.com/muse.html\n\n'
     + '掘金AI实验室，只发验过的羊毛。';
   document.getElementById('shareText').textContent = shareCopy;
-  var shareBtn = document.getElementById('shareBtn');
+  var shareBtn = document.getElementById('shareCopyBtn2');
   shareBtn.addEventListener('click', function(){
     copyText(shareCopy,
       function(){ flashBtn(shareBtn, '文案已复制，去发吧', '复制分享文案'); },
@@ -1060,8 +1089,56 @@ footer{padding:44px 0 56px}
     });
   }
   if(pointsInput && savedUser()) pointsInput.value = '@' + savedUser();
+  if(pointsInput) pointsInput.addEventListener('input', function(){
+    var u = cleanUser(pointsInput.value);
+    if(/^[A-Za-z0-9_]{1,15}$/.test(u)){ saveUser(u); updateEchoLink(u); }
+  });
+  function updateEchoLink(u){
+    var el = document.getElementById('echoLink');
+    if(el && u) el.textContent = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
+  }
+  if(savedUser()) updateEchoLink(savedUser());
+  function loadEcho(){
+    var u = cleanUser(pointsInput ? pointsInput.value : '') || savedUser();
+    if(!/^[A-Za-z0-9_]{1,15}$/.test(u)) return;
+    updateEchoLink(u);
+    fetch('/api/echo?user=' + encodeURIComponent(u)).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || !data.ok || !data.echo) return;
+      var e = data.echo, el = document.getElementById('echoNums');
+      if(el) el.innerHTML = '回响：点击 <b>' + e.clicks_total + '</b> 次（今天 ' + e.clicks_today + '，已奖 ' + e.credited_today + '/' + e.click_daily_cap + ' 分）· 新用户 <b>' + e.new_users + '</b> 位 · 回响已赚 <b>' + e.echo_points_earned + '</b> 分' + (e.rank ? ' · 传播榜第 <b>' + e.rank + '</b> 名' : '') + (e.badge_no ? ' · 徽章 <b>' + esc(e.badge_no) + '</b>' : '');
+      var ht = document.getElementById('heatText');
+      if(ht && e.heat) ht.textContent = '今日热度 ' + e.heat.count + '/' + e.heat.target + (e.heat.unlocked ? '，已达标！明天全员签到基础分双倍。' : '，达标后明天全员签到基础分双倍。');
+      var bt = document.getElementById('badgeNoText');
+      if(bt && e.badge_no) bt.textContent = '你的编号徽章：' + e.badge_no + '，写进 X 简介：掘金AI实验室共创者 ' + e.badge_no;
+    }).catch(function(){});
+  }
+  var copyEchoBtn = document.getElementById('copyEchoBtn');
+  if(copyEchoBtn) copyEchoBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u); updateEchoLink(u);
+    var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
+    function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '专属链接已复制，发出去有人点你就 +1、来新用户 +30。'; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='复制失败，手动复制上面的链接。'; });
+    else { pointsMsg.className='pool-msg err'; pointsMsg.textContent='手动复制上面的链接。'; }
+  });
+  document.querySelectorAll('[data-echo-redeem]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var u = validPointsUser(); if(!u) return;
+      btn.disabled = true;
+      fetch('/api/echo/redeem', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:u, item:btn.getAttribute('data-echo-redeem')})})
+        .then(function(r){ return r.json().then(function(data){ return {status:r.status, data:data}; }); })
+        .then(function(res){
+          pointsMsg.className = 'pool-msg ' + (res.data && res.data.ok ? 'ok' : 'err');
+          pointsMsg.textContent = res.data && res.data.ok ? (res.data.note || '兑换成功。') : ((res.data && res.data.error) || '兑换失败，请稍后再试。');
+          if(res.data && res.data.points !== undefined) showBalance(res.data.points);
+          loadBoard(); loadEcho();
+        })
+        .catch(function(){ pointsMsg.className='pool-msg err'; pointsMsg.textContent='接口暂时没通，先查积分再重试。'; })
+        .finally(function(){ btn.disabled = false; });
+    });
+  });
   var claimBtn = document.getElementById('claimBtn');
-  if(claimBtn) claimBtn.addEventListener('click', function(){
+  function doClaim(claimBtn){
     var u = cleanUser(pointsInput.value);
     pointsMsg.className = 'pool-msg';
     if(!/^[A-Za-z0-9_]{1,15}$/.test(u)){
@@ -1090,7 +1167,17 @@ footer{padding:44px 0 56px}
         pointsMsg.className = 'pool-msg err';
         pointsMsg.textContent = '接口暂时没通，请稍后再试。';
       })
-      .finally(function(){ claimBtn.disabled = false; });
+      .finally(function(){ claimBtn.disabled = false; loadEcho(); });
+  }
+  if(claimBtn) claimBtn.addEventListener('click', function(){ doClaim(claimBtn); });
+  var followBtn = document.getElementById('followBtn');
+  if(followBtn) followBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u);
+    window.open('https://x.com/intent/follow?screen_name=bitcoins8888', '_blank', 'noopener');
+    pointsMsg.className = 'pool-msg ok';
+    pointsMsg.textContent = '已打开 X 关注页，点完关注回来，10 分自动申报。';
+    doClaim(followBtn);
   });
   var queryBtn = document.getElementById('queryBtn');
   if(queryBtn) queryBtn.addEventListener('click', function(){
@@ -1139,7 +1226,7 @@ function validPointsUser(){
           saveUser(u);
           pointsMsg.className = 'pool-msg ok';
           pointsMsg.textContent = doneText + ' +' + res.data.points_added + ' 分已到账。' + (res.data.streak ? '已连签 ' + res.data.streak + ' 天' + (res.data.milestone_bonus ? '，里程碑大奖 +' + res.data.milestone_bonus + ' 分' : '') + '，明天别断。' : '');
-          loadEngagement();
+          loadEngagement(); loadEcho();
           showBalance(res.data.points);
           loadBoard();
         } else {
@@ -1152,9 +1239,21 @@ function validPointsUser(){
       .finally(function(){ btn.disabled = false; });
   }
   var likeBtn = document.getElementById('likeBtn');
-  if(likeBtn) likeBtn.addEventListener('click', function(){ dailyClaim('like', likeBtn, '谢谢点赞'); });
+  if(likeBtn) likeBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u);
+    window.open('https://x.com/bitcoins8888', '_blank', 'noopener');
+    dailyClaim('like', likeBtn, '谢谢点赞');
+  });
   var shareBtn = document.getElementById('shareBtn');
-  if(shareBtn) shareBtn.addEventListener('click', function(){ dailyClaim('share', shareBtn, '谢谢分享'); });
+  if(shareBtn) shareBtn.addEventListener('click', function(){
+    var u = validPointsUser(); if(!u) return;
+    saveUser(u); updateEchoLink(u);
+    var link = 'https://jingouai.com/muse.html?ref=' + encodeURIComponent(u) + '#points';
+    var text = '掘金AI实验室：Muse 邀请码供需对接、验过的羊毛、积分能聊模型。用我的链接来，你额外 +5 分：' + link;
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    dailyClaim('share', shareBtn, '谢谢转发');
+  });
   var checkinBtn = document.getElementById('checkinBtn');
   if(checkinBtn) checkinBtn.addEventListener('click', function(){ dailyClaim('checkin', checkinBtn, '签到成功，今天也要开心'); });
   var happyScore = 0;
@@ -1294,6 +1393,14 @@ function validPointsUser(){
       if(/^[A-Za-z0-9_]{1,15}$/.test(ref)){
         localStorage.setItem('jingouai_ref', ref);
         var banner = document.getElementById('refBanner');
+        if(ref.toLowerCase() !== savedUser().toLowerCase()){
+          try {
+            if(!sessionStorage.getItem('jingouai_echo_sent_' + ref.toLowerCase())){
+              sessionStorage.setItem('jingouai_echo_sent_' + ref.toLowerCase(), '1');
+              fetch('/api/echo/click', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ref:ref, user:savedUser()})}).catch(function(){});
+            }
+          } catch(e2){}
+        }
         if(banner){ banner.hidden = false; banner.innerHTML = '朋友 <span class="hl">@' + esc(ref) + '</span> 邀请你来：关注 @bitcoins8888 后在上面填你的 X 用户名领分，你额外多得 <span class="hl">+5 分</span>，朋友得 +10 分。'; }
       }
     } catch(e){}
@@ -1414,6 +1521,12 @@ function validPointsUser(){
   loadBoard();
   loadHappyBoard();
   loadEngagement();
+  loadEcho();
+  if(savedUser()){
+    fetch('/api/points?user=' + encodeURIComponent(savedUser())).then(function(r){ return r.json(); }).then(function(data){
+      if(data && data.ok) showBalance(data.points);
+    }).catch(function(){});
+  }
 
   /* ---------- FAQ 折叠 ---------- */
   var items = document.querySelectorAll('#faqList .faq-item');
