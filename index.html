@@ -21,7 +21,7 @@
 :root{
   --bg:#0b0d10; --bg-2:#0e1116; --panel:#12161d; --panel-2:#151a22;
   --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
-  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#6e7684;
+  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#8a94a3;
   --gold:#c6a15b; --gold-soft:rgba(198,161,91,.12);
   --paper:#f4f2ec; --paper-panel:#fbfaf7; --ink:#171a1f; --ink-2:#565d68; --ink-line:rgba(23,26,31,.12);
   --radius:14px; --max:1160px;
@@ -39,7 +39,7 @@ a{color:inherit;text-decoration:none}
 .nav-in{max-width:var(--max);margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
 .brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:14px;font-weight:700;letter-spacing:0}
-.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.14em;margin-left:2px}
+.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.04em;margin-left:2px}
 .nav-links{display:flex;gap:30px}
 .nav-links a{color:var(--text-2);font-size:14px;transition:color .18s ease}
 .nav-links a:hover{color:var(--text)}
@@ -48,7 +48,7 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- Hero ---------- */
 .hero{padding:112px 0 84px;border-bottom:1px solid var(--line)}
-.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
 .hero h1{font-size:clamp(44px,6.4vw,72px);line-height:1.14;font-weight:700;letter-spacing:-.01em;margin:28px 0 0;max-width:820px}
 .hero h1 .dim{color:var(--text-3)}
@@ -83,7 +83,7 @@ a{color:inherit;text-decoration:none}
 section{padding:96px 0}
 section + section{border-top:1px solid var(--line)}
 .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end;margin-bottom:52px}
-.sec-kicker{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin-bottom:16px}
+.sec-kicker{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px}
 .sec-head h2{font-size:clamp(30px,4vw,42px);line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .lead{color:var(--text-2);font-size:16px;line-height:1.85;max-width:520px;justify-self:end}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
@@ -91,7 +91,7 @@ section + section{border-top:1px solid var(--line)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px;transition:border-color .2s ease,background .2s ease}
 .card:hover{border-color:var(--line-strong);background:var(--panel-2)}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
-.card-no{color:var(--text-3);font-size:13px;letter-spacing:.18em}
+.card-no{color:var(--text-3);font-size:13px;letter-spacing:.04em}
 .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);border:1px solid var(--line-strong);border-radius:999px;padding:3px 12px;white-space:nowrap}
 .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-3)}
 .badge.on{color:var(--gold);border-color:rgba(198,161,91,.45)}
@@ -106,7 +106,7 @@ section + section{border-top:1px solid var(--line)}
 .term{margin-top:20px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .term-bar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line)}
 .term-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
-.term-bar span{margin-left:8px;color:var(--text-3);font-size:12.5px;letter-spacing:.06em}
+.term-bar span{margin-left:8px;color:var(--text-3);font-size:12.5px;letter-spacing:.04em}
 .term-body{padding:22px 24px;font-size:13.5px;line-height:2;color:var(--text-2);overflow-x:auto;white-space:pre}
 .term-body .c{color:var(--text-3)}
 .term-body .g{color:var(--gold)}
@@ -115,7 +115,7 @@ section + section{border-top:1px solid var(--line)}
 /* 路线图 */
 .rows{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:200px 1fr 1.4fr;gap:32px;padding:34px 4px;border-bottom:1px solid var(--line);align-items:baseline}
-.row .when{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.row .when{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .row h3{font-size:21px;font-weight:650}
 .row p{color:var(--text-2);font-size:15px;line-height:1.85}
 
@@ -126,17 +126,18 @@ section.paper + section{border-top:none}
 .paper .card{background:var(--paper-panel);border-color:var(--ink-line)}
 .paper .card:hover{border-color:rgba(23,26,31,.28);background:#fff}
 .paper .card p{color:var(--ink-2)}
-.paper .card-no{color:#9aa0aa}
+.paper .card-no{color:#6f6e69}
 .paper .badge{color:var(--ink-2);border-color:var(--ink-line)}
 .paper .badge::before{background:#b6bcc6}
-.paper .badge.on{color:#8a6d33;border-color:rgba(138,109,51,.45)}
+.paper .badge.on{color:#7a5c1e;border-color:rgba(138,109,51,.45)}
 .paper .badge.on::before{background:var(--gold)}
-.paper .card .foot{border-top-color:var(--ink-line);color:#9aa0aa}
+.paper .sec-kicker{color:#7a5c1e}
+.paper .card .foot{border-top-color:var(--ink-line);color:#6f6e69}
 
 /* 避坑原则 */
 .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
 .rule{padding:30px 2px;border-top:1px solid var(--line)}
-.rule .no{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;margin-bottom:12px}
+.rule .no{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;margin-bottom:12px}
 .rule h3{font-size:19px;font-weight:650;margin-bottom:8px}
 .rule p{color:var(--text-2);font-size:15px;line-height:1.85}
 
@@ -146,7 +147,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 72px}
 .foot-brand{font-size:17px;font-weight:650}
 .foot-sub{display:block;margin-top:8px;color:var(--text-3);font-size:13.5px;font-weight:450;line-height:1.8}
 .foot-links{display:flex;gap:56px;flex-wrap:wrap}
-.foot-col h4{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+.foot-col h4{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
 .foot-col a{display:block;color:var(--text-2);font-size:14.5px;padding:4px 0;transition:color .18s ease}
 .foot-col a:hover{color:var(--gold)}
 .foot-note{margin-top:52px;padding-top:24px;border-top:1px solid var(--line);color:var(--text-3);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -219,7 +220,7 @@ body{font-size:16px;line-height:1.8;letter-spacing:0}
 .nav-links a{padding:8px 0}
 .nav-cta{border-radius:9px;padding:8px 15px;min-height:38px;display:inline-flex;align-items:center}
 .hero{padding:68px 0 52px}
-.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:none}
 .eyebrow::before{width:24px}
 .hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.28;font-weight:680;letter-spacing:0;margin-top:20px;max-width:760px}
 .hero-sub,.hero p{font-size:16.5px;line-height:1.85;max-width:640px;margin-top:18px}
@@ -331,8 +332,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <header class="hero" id="top">
   <div class="wrap">
-    <div class="eyebrow">JingouAI Labs · Est. 2026</div>
-    <h1>让智能体先看清机会，<br><span class="dim">再决定是否下注。</span></h1>
+        <h1>让智能体先看清机会，<br><span class="dim">再决定是否下注。</span></h1>
     <p class="hero-sub">掘金AI实验室以 AI 智能体为引擎，全天候挖掘、核查并实测前沿机会——开源项目、智能体工具与一人公司实践。不堆清单，只交经得起复核的结论。</p>
     <div class="hero-actions">
       <a class="btn btn-invite" href="muse.html">Muse 邀请码供需对接<span class="invite-badge"><span class="dot"></span><span id="inviteCountBadge">实时查询中</span></span></a>
@@ -371,33 +371,33 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 <section id="matrix" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">00 · Product Matrix</div><h2>产品矩阵</h2></div>
+      <div><div class="sec-kicker">产品</div><h2>产品矩阵</h2></div>
       <p class="lead">拒绝一款产品打天下。按受众拆分需求、逐款交付：每款工具独立仓库、独立迭代，本站是统一入口。</p>
     </div>
     <div class="grid">
       <div class="card">
-        <div class="card-top"><span class="card-no mono">01</span><span class="badge on">运行中 · 每日更新</span></div>
+        <div class="card-top"><span class="badge on">运行中 · 每日更新</span></div>
         <h3>搞钱人群</h3>
         <p>挖掘雷达、机会信号模拟盘与羊毛提醒。先核查风险，再讨论机会；信号只作提示，决策始终由你作出。</p>
         <div class="meter"><i style="width:62%"></i></div>
         <div class="foot"><span>雷达 v0.1 已交付</span><span>自动扫描版开发中</span></div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">02</span><span class="badge on">供料中</span></div>
+        <div class="card-top"><span class="badge on">供料中</span></div>
         <h3>内容创作者</h3>
         <p>热点雷达、选题挖掘与实测素材库。每日从开源社区与全球资讯中，筛选可写、可传播且经得起核查的议题。</p>
         <div class="meter"><i style="width:45%"></i></div>
         <div class="foot"><span>每日挖掘帖在发</span><span>简报工具排队实测</span></div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">03</span><span class="badge">规划中</span></div>
+        <div class="card-top"><span class="badge">规划中</span></div>
         <h3>普通用户</h3>
         <p>即开即用的轻量工具与小游戏：门槛低、体验直接、易于分享。待 agent-sprite-forge 实测完成，从小游戏线切入。</p>
         <div class="meter"><i style="width:28%"></i></div>
         <div class="foot"><span>校园游戏示范版已交付</span><span>新工具筹备中</span></div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">04</span><span class="badge on">开放咨询</span></div>
+        <div class="card-top"><span class="badge on">开放咨询</span></div>
         <h3>接单客户</h3>
         <p>网站搭建、自动化工作流与智能体代搭。把我们已跑通的流水线，转化为可交付、可验收的客户方案。</p>
         <div class="meter"><i style="width:52%"></i></div>
@@ -410,22 +410,22 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 <section id="frontier" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">01 · Frontier Radar</div><h2>前沿雷达</h2></div>
+      <div><h2>前沿雷达</h2></div>
       <p class="lead">代码、资讯、开发与热点，只追前沿。全天候扫描开源趋势与全球先进技术；每条信号注明来源与日期，绝不编造数字。</p>
     </div>
     <div class="grid grid-3">
       <div class="card">
-        <div class="card-top"><span class="card-no mono">01</span><span class="badge on">每日跟踪</span></div>
+        <div class="card-top"><span class="badge on">每日跟踪</span></div>
         <h3>GitHub 热门与新项目</h3>
         <p>对高速增长的开源项目先行核查：解决什么问题、变现路径、入门门槛与潜在风险。核查通过才进入清单，绝不照抄榜单。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">02</span><span class="badge on">每日跟踪</span></div>
+        <div class="card-top"><span class="badge on">每日跟踪</span></div>
         <h3>AI 智能体与开发工具</h3>
         <p>智能体框架、编程机器人与自动化工具，真装真跑并交付实测报告。所有工具只认官方仓库，先审安全，再谈使用。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">03</span><span class="badge">机会与避坑</span></div>
+        <div class="card-top"><span class="badge">机会与避坑</span></div>
         <h3>加密与美股信息挖掘</h3>
         <p>仅提供信息、风险与避坑分析，聚焦合约、IP 与叙事三项审查。不荐币、不喊单、不承诺收益，最终决策由你作出。</p>
       </div>
@@ -436,27 +436,27 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 <section id="test" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">02 · Field Tests</div><h2>挖掘实测</h2></div>
+      <div><div class="sec-kicker">实测记录</div><h2>挖掘实测</h2></div>
       <p class="lead">前沿技术与开源项目，遵循同一顺序：先核查、再实测、最后下结论。未完成者明确标注排队中。</p>
     </div>
     <div class="grid">
       <div class="card">
-        <div class="card-top"><span class="card-no mono">01</span><span class="badge on">核查完成 · 2026-12-29</span></div>
+        <div class="card-top"><span class="badge on">核查完成 · 2026-12-29</span></div>
         <h3>Agent-Reach</h3>
         <p>约 12.8 万星，为智能体打通 B站、小红书、X 与 GitHub 等信息源。结论：B站 / GitHub / V2EX 免登录渠道价值最高；X 属实验档且需登录，主账号切勿绑定；PyPI 存在同名假包，只认官方仓库。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">02</span><span class="badge">趋势第一 · 待实测</span></div>
+        <div class="card-top"><span class="badge">趋势第一 · 待实测</span></div>
         <h3>agent-sprite-forge</h3>
         <p>2026-12-29 登顶 GitHub AI 趋势榜，单日新增近 1500 星。一句话即可生成 2D 角色、动作与地图，甚至浏览器内可玩的完整小游戏。注意：代码开源免费，但图像生成需接入模型并消耗额度。实测排期中。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">03</span><span class="badge on">挖掘帖已发 · 2026-12-28</span></div>
+        <div class="card-top"><span class="badge on">挖掘帖已发 · 2026-12-28</span></div>
         <h3>Orca</h3>
         <p>增长迅猛的 AI 编程编排工具，让一个人指挥一支智能体团队。真正的瓶颈不在生成速度，而在验收质量。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">04</span><span class="badge">排队中</span></div>
+        <div class="card-top"><span class="badge">排队中</span></div>
         <h3>Horizon</h3>
         <p>AI 新闻雷达，自动生成中英文每日简报。计划接入免费模型额度为挖掘流水线供料，实测完成后发布报告。</p>
       </div>
@@ -467,26 +467,26 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 <section id="software" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">03 · In-House Software</div><h2>自研软件</h2></div>
+      <div><h2>自研软件</h2></div>
       <p class="lead">我们不只评估项目，也亲手造工具。交付标准不打折：架构清晰、真机验证、拒绝半成品。每款软件独立仓库，主仓库统一索引。</p>
     </div>
     <div class="grid grid-3">
       <div class="card">
-        <div class="card-top"><span class="card-no mono">01</span><span class="badge on">v0.1 已交付</span></div>
+        <div class="card-top"><span class="badge on">v0.1 已交付</span></div>
         <h3>GitHub 搞钱项目挖掘雷达</h3>
         <p>扫描热门开源项目，按变现潜力、入门门槛与风险三维打分，生成每日挖掘清单。下一版接入自动扫描与免费模型分析。</p>
         <div class="meter"><i style="width:40%"></i></div>
         <div class="foot"><span>v0.1 打分清单</span><span>自动扫描版开发中</span></div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">02</span><span class="badge">开发中</span></div>
+        <div class="card-top"><span class="badge">开发中</span></div>
         <h3>掘金信号 + 模拟盘</h3>
         <p>为新项目做风险打分，先以模拟资金验证胜率；信号仅作提醒，执行需人工确认。不接真钱自动交易、不触碰私钥，资产始终在你自己的钱包。</p>
         <div class="meter"><i style="width:24%"></i></div>
         <div class="foot"><span>信号打分设计中</span><span>模拟盘随后上线</span></div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">03</span><span class="badge">持续上新</span></div>
+        <div class="card-top"><span class="badge">持续上新</span></div>
         <h3>受众工具矩阵</h3>
         <p>面向搞钱人群、内容创作者、普通用户与接单客户四类受众，逐款开发、逐款实测，成熟一款，上架一款。</p>
         <div class="meter"><i style="width:18%"></i></div>
@@ -508,7 +508,7 @@ $ radar scan --source github --score money,barrier,risk
 <section id="roadmap" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">04 · Roadmap</div><h2>路线图</h2></div>
+      <div><div class="sec-kicker">进度</div><h2>路线图</h2></div>
       <p class="lead">实验室不是短期项目。挖掘、实测、开发与变现四条线并行，每一步都留下可验证的交付物。</p>
     </div>
     <div class="rows">
@@ -534,37 +534,37 @@ $ radar scan --source github --score money,barrier,risk
 <section id="plan" class="paper reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">05 · Plan &amp; Future</div><h2>项目规划与未来目标</h2></div>
+      <div><h2>项目规划与未来目标</h2></div>
       <p class="lead">已上线、进行中、规划中、研究验证中——状态逐项标清，绝不拿规划冒充成果。模型接入与抗量子等前沿方向，先跟踪权威标准与白皮书，再做小规模验证，结论公开上墙。</p>
     </div>
     <div class="grid">
       <div class="card">
-        <div class="card-top"><span class="card-no mono">01</span><span class="badge on">已上线</span></div>
+        <div class="card-top"><span class="badge on">已上线</span></div>
         <h3>已交付地基</h3>
         <p>jingouai.com 已正式上线（GitHub 托管、Cloudflare 自动发布）；挖掘雷达 v0.1 与 Agent-Reach 核查报告均已交付；X 每日挖掘持续发布。品牌为掘金AI实验室，域名保持不变。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">02</span><span class="badge on">进行中</span></div>
+        <div class="card-top"><span class="badge on">进行中</span></div>
         <h3>流水线与产品矩阵</h3>
         <p>雷达自动扫描版开发中；实测流水线持续运转（agent-sprite-forge、Horizon 等排队中）；面向四类受众的工具逐款推进。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">03</span><span class="badge on">进行中 · 接入</span></div>
+        <div class="card-top"><span class="badge on">进行中 · 接入</span></div>
         <h3>模型开发与接入</h3>
         <p>优先接入开源大模型 API 与免费额度（AMD Token Factory、E2B 等），自研智能体工作流，并持续做效果评测与成本对比，选出性价比最优组合支撑挖掘与简报。远期探索微调与小模型蒸馏；现阶段不声称已自研大模型。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">04</span><span class="badge">研究验证中</span></div>
+        <div class="card-top"><span class="badge">研究验证中</span></div>
         <h3>抗量子技术</h3>
         <p>跟踪 NIST 后量子密码标准（如 ML-KEM、ML-DSA），研读权威期刊与白皮书，开展学习、复现与验证实验，并逐步应用于网站与工具的安全设计。现为研究验证阶段：不宣称突破，不虚构论文成果。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">05</span><span class="badge">研究验证中</span></div>
+        <div class="card-top"><span class="badge">研究验证中</span></div>
         <h3>前沿科技开发与验证</h3>
         <p>持续跟踪智能体、具身智能与机器人、多模态生成等方向。先以小规模实验验证可落地性与变现路径，再决定是否产品化；结论注明来源与日期，公开上墙。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-no mono">06</span><span class="badge">规划中 · 未来目标</span></div>
+        <div class="card-top"><span class="badge">规划中 · 未来目标</span></div>
         <h3>30 天 / 90 天 / 长期</h3>
         <p>30 天跑通「挖掘—实测—发布」流水线；90 天形成产品矩阵并稳定模型接入；长期建成一人公司 × AI 智能体舰队，让挖掘方法与工具链服务更多普通人。</p>
       </div>
@@ -575,14 +575,14 @@ $ radar scan --source github --score money,barrier,risk
 <section id="rules" class="reveal">
   <div class="wrap">
     <div class="sec-head">
-      <div><div class="sec-kicker">06 · Risk Rules</div><h2>避坑原则</h2></div>
+      <div><div class="sec-kicker">原则</div><h2>避坑原则</h2></div>
       <p class="lead">先保住本金与账号，再谈增长。四条红线，不破。</p>
     </div>
     <div class="rules">
-      <div class="rule"><div class="no mono">RULE 01</div><h3>不荐币、不喊单、不吹稳赚</h3><p>投资相关内容只讲信息、风险与方法；决策由你作出，收益从不承诺。</p></div>
-      <div class="rule"><div class="no mono">RULE 02</div><h3>看项目先看三样</h3><p>合约、IP、叙事——任一项不过关即放弃，热度再高也不追。</p></div>
-      <div class="rule"><div class="no mono">RULE 03</div><h3>工具只认官方来源</h3><p>同名假包、网页代理、来源不明的免费 VPN，一律不用。</p></div>
-      <div class="rule"><div class="no mono">RULE 04</div><h3>私钥和密码不经任何人的手</h3><p>索要私钥者即为盗币。账号亲自注册，资产留在自己的钱包。</p></div>
+      <div class="rule"><h3>不荐币、不喊单、不吹稳赚</h3><p>投资相关内容只讲信息、风险与方法；决策由你作出，收益从不承诺。</p></div>
+      <div class="rule"><h3>看项目先看三样</h3><p>合约、IP、叙事——任一项不过关即放弃，热度再高也不追。</p></div>
+      <div class="rule"><h3>工具只认官方来源</h3><p>同名假包、网页代理、来源不明的免费 VPN，一律不用。</p></div>
+      <div class="rule"><h3>私钥和密码不经任何人的手</h3><p>索要私钥者即为盗币。账号亲自注册，资产留在自己的钱包。</p></div>
     </div>
   </div>
 </section>

@@ -21,7 +21,7 @@
 :root{
   --bg:#0b0d10; --bg-2:#0e1116; --panel:#12161d; --panel-2:#151a22;
   --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
-  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#6e7684;
+  --text:#f2f3f5; --text-2:#a7adb8; --text-3:#8a94a3;
   --gold:#c6a15b; --gold-soft:rgba(198,161,91,.12);
   --radius:14px; --max:860px;
 }
@@ -36,14 +36,14 @@ a{color:inherit;text-decoration:none}
 .nav-in{max-width:1160px;margin:0 auto;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
 .brand-mark{width:30px;height:30px;border:1px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:14px;font-weight:700}
-.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.14em;margin-left:2px}
+.brand small{color:var(--text-3);font-weight:450;font-size:12px;letter-spacing:.04em;margin-left:2px}
 .nav-links{display:flex;gap:26px}
 .nav-links a{color:var(--text-2);font-size:14px;transition:color .18s ease}
 .nav-links a:hover{color:var(--text)}
 .nav-cta{border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;font-size:14px;transition:border-color .18s ease,background .18s ease;white-space:nowrap}
 .nav-cta:hover{border-color:var(--gold);background:var(--gold-soft)}
 .hero{padding:84px 0 56px;border-bottom:1px solid var(--line)}
-.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
 .hero h1{font-size:clamp(34px,5.4vw,54px);line-height:1.2;font-weight:680;letter-spacing:-.01em;margin:26px 0 20px}
 .hero p{color:var(--text-2);max-width:660px;font-size:17px}
@@ -57,7 +57,7 @@ a{color:inherit;text-decoration:none}
 .notice strong{color:var(--text);font-weight:650}
 .section{padding:64px 0;border-bottom:1px solid var(--line)}
 .section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:12px}
-.section-num{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.2em}
+.section-num{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.04em}
 .section h2{font-size:28px;font-weight:660;letter-spacing:-.01em}
 .section-sub{color:var(--text-3);font-size:14.5px;margin-bottom:32px}
 .follow-guide{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--gold-soft);padding:18px 22px;margin-bottom:24px}
@@ -70,7 +70,7 @@ a{color:inherit;text-decoration:none}
 .chip:hover{color:var(--text);border-color:var(--gold)}
 .chip.active{background:var(--gold);border-color:var(--gold);color:#171307;font-weight:660}
 .solution{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);padding:30px 32px}
-.solution .tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.solution .tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .solution h3{font-size:21px;font-weight:660;margin:10px 0 12px}
 .solution p{color:var(--text-2);font-size:15.5px;margin-bottom:12px}
 .solution ol{margin:6px 0 6px 20px;color:var(--text-2);font-size:15.5px}
@@ -89,7 +89,7 @@ a{color:inherit;text-decoration:none}
 .step input:checked ~ .box{background:var(--gold);border-color:var(--gold);color:#171307}
 .step-body{flex:1;min-width:0}
 .step-title{font-size:16.5px;font-weight:640;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.step-title .idx{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.16em}
+.step-title .idx{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.04em}
 .step input:checked ~ .step-body .step-title{color:var(--text-3)}
 .step-desc{color:var(--text-2);font-size:14.5px;margin-top:6px}
 .step-desc .hl{color:var(--gold)}
@@ -101,8 +101,8 @@ a{color:inherit;text-decoration:none}
 .code-status{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line-strong);border-radius:999px;padding:6px 16px;color:var(--text-2);font-size:13.5px}
 .code-status .dot{width:8px;height:8px;border-radius:50%;background:#8fae7c;flex:none}
 .code-status .hl{color:var(--gold);font-weight:660}
-.code-label{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin-top:26px}
-.code-value{font-size:clamp(42px,8vw,60px);font-weight:700;letter-spacing:.22em;margin:14px 0 8px}
+.code-label{color:var(--text-3);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-top:26px}
+.code-value{font-size:clamp(42px,8vw,60px);font-weight:700;letter-spacing:.18em;margin:14px 0 8px}
 .code-meta{color:var(--text-2);font-size:14.5px}
 .code-meta .hl{color:var(--gold);font-weight:640}
 .code-actions{margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -113,12 +113,12 @@ a{color:inherit;text-decoration:none}
 .share-btn:hover{border-color:var(--gold);background:var(--gold-soft)}
 .share-btn.copied{border-color:#8fae7c;color:#a9c496}
 .share-preview{margin:26px auto 0;max-width:560px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);padding:18px 20px;color:var(--text-3);font-size:13.5px;line-height:1.8;white-space:pre-line}
-.share-preview .pv-label{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;display:block;margin-bottom:8px}
+.share-preview .pv-label{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:8px}
 .code-note{margin:20px auto 0;color:var(--text-3);font-size:13.5px;max-width:540px}
 /* 邀请码集合 */
 .pool-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:start}
 .pool-col{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
-.pool-col .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.pool-col .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .pool-col h3{font-size:19px;font-weight:660;margin:10px 0 10px}
 .pool-col p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
 .pool-col ol{margin:4px 0 16px 20px;color:var(--text-2);font-size:14.5px}
@@ -132,7 +132,7 @@ a{color:inherit;text-decoration:none}
 .code-list{display:grid;gap:12px;margin-bottom:16px}
 .code-item{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg-2);padding:18px 20px}
 .code-item-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.code-item-code{font-size:26px;font-weight:700;letter-spacing:.18em}
+.code-item-code{font-size:26px;font-weight:700;letter-spacing:.14em}
 .code-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);border-radius:999px;padding:4px 13px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
 .code-badge .dot{width:7px;height:7px;border-radius:50%;background:#8fae7c;flex:none}
 .code-item-meta{color:var(--text-3);font-size:13.5px;margin:10px 0 14px}
@@ -145,8 +145,8 @@ a{color:inherit;text-decoration:none}
 .code-item.is-used .code-badge .dot,.code-item.is-expired .code-badge .dot{background:var(--text-3)}
 .code-item.is-used .code-copy-btn,.code-item.is-expired .code-copy-btn{background:transparent;color:var(--text-3);border-color:var(--line-strong);cursor:not-allowed}
 .pool-form{display:grid;gap:12px;margin:16px 0 6px}
-.pool-form label{color:var(--text-3);font-size:13px;font-weight:600;letter-spacing:.08em}
-.pool-input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:16px;font-family:inherit;letter-spacing:.14em;text-transform:uppercase}
+.pool-form label{color:var(--text-3);font-size:13px;font-weight:600;letter-spacing:.04em}
+.pool-input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:16px;font-family:inherit;letter-spacing:.12em;text-transform:uppercase}
 .pool-input:focus{outline:none;border-color:var(--gold)}
 .pool-select{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-2);color:var(--text);padding:12px 16px;font-size:15px;font-family:inherit}
 .pool-select:focus{outline:none;border-color:var(--gold)}
@@ -164,7 +164,7 @@ a{color:inherit;text-decoration:none}
 .scam{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:28px 30px}
 .scam-top{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:10px}
 .scam h3{font-size:17.5px;font-weight:660}
-.scam .price{color:var(--gold);font-size:13.5px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.scam .price{color:var(--gold);font-size:13.5px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 .scam p{color:var(--text-2);font-size:15px;margin-bottom:10px}
 .scam p:last-child{margin-bottom:0}
 .scam .verdict{color:var(--text);font-weight:600}
@@ -216,7 +216,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .hero-live .dot{width:7px;height:7px;border-radius:50%;background:#4caf50}
 /* 兑换成功滚动条：慢速横滚，悬停暂停，克制不闪 */
 .recent-ticker{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 16px;margin:-12px 0 26px;overflow:hidden}
-.recent-ticker .rt-label{flex:none;color:var(--gold);font-size:12.5px;font-weight:650;letter-spacing:.14em;white-space:nowrap}
+.recent-ticker .rt-label{flex:none;color:var(--gold);font-size:12.5px;font-weight:650;letter-spacing:.04em;white-space:nowrap}
 .recent-ticker .rt-viewport{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 .recent-ticker .rt-track{display:inline-flex;gap:44px;white-space:nowrap;color:var(--text-2);font-size:13.5px;animation:rt-scroll 46s linear infinite;will-change:transform}
 .recent-ticker:hover .rt-track{animation-play-state:paused}
@@ -227,7 +227,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 /* 积分闭环 */
 .points-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
 .points-box h3{font-size:19px;font-weight:660;margin:10px 0 10px}
-.points-box .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.points-box .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .points-box p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
 .points-box .hl{color:var(--gold);font-weight:640}
 .points-rules{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
@@ -237,7 +237,7 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .points-balance{font-size:15px;color:var(--text-2);min-height:24px}
 .points-balance b{color:var(--gold);font-size:22px}
 .points-board{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:16px 20px}
-.points-board h4{font-size:14px;font-weight:650;color:var(--text-2);margin-bottom:10px;letter-spacing:.08em}
+.points-board h4{font-size:14px;font-weight:650;color:var(--text-2);margin-bottom:10px;letter-spacing:.04em}
 .points-board ol{list-style:none;counter-reset:rank}
 .points-board li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2)}
 .points-board li:last-child{border-bottom:none}
@@ -301,7 +301,7 @@ body{font-size:16px;line-height:1.8;letter-spacing:0}
 .nav-links a{padding:8px 0}
 .nav-cta{border-radius:9px;padding:8px 15px;min-height:38px;display:inline-flex;align-items:center}
 .hero{padding:68px 0 52px}
-.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.eyebrow,.sec-kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:none}
 .eyebrow::before{width:24px}
 .hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.28;font-weight:680;letter-spacing:0;margin-top:20px;max-width:760px}
 .hero-sub,.hero p{font-size:16.5px;line-height:1.85;max-width:640px;margin-top:18px}
@@ -419,7 +419,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Invite Pool · 邀请码供需对接</div>
     <h1>Muse 注册卡住了？<br>先别绑卡，先看这里</h1>
     <p>绑卡等待、140 日元扣款、收不到验证码——多数人卡住的就这几个地方。需要邀请码的先看下面集合区，供方填码上架、需方直接复制；注册卡住了再点症状看解法。</p>
     <div class="hero-actions">
@@ -433,7 +432,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="pool">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">01</span><h2>邀请码集合</h2></div>
+    <div class="section-head"><h2>邀请码集合</h2></div>
     <p class="section-sub">有码的人供码，需要的人领码。供需分开，解决邀请码闭塞：不用到处求，也不用买。</p>
     <div class="follow-guide">
       <p><strong>领码前，欢迎先关注我们的 X。</strong>新码上架、额度消息会第一时间发在那里。不强制、不验证，关注与否都不影响你在这里供码和领码。</p>
@@ -513,7 +512,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="fix">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">02</span><h2>卡点排查</h2></div>
+    <div class="section-head"><h2>卡点排查</h2></div>
     <p class="section-sub">你卡在哪一步？点选症状，下面直接给解法。</p>
     <div class="symptoms" id="symptoms">
       <button class="chip active" type="button" data-key="waiting">绑卡后一直等待中</button>
@@ -528,7 +527,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="steps">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">03</span><h2>注册清单</h2></div>
+    <div class="section-head"><h2>注册清单</h2></div>
     <p class="section-sub">还没开始的，按这四步走。点任意一步即可勾选，进度只存在你自己的浏览器里。</p>
     <ul class="checklist" id="checklist">
       <li>
@@ -581,7 +580,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="code">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">04</span><h2>邀请码</h2></div>
+    <div class="section-head"><h2>邀请码</h2></div>
     <p class="section-sub">实验室的邀请码，先到先得。用完会在 X 上更新下一轮。</p>
     <div class="code-card">
       <div class="code-status"><span class="dot"></span>当前状态：可用 · 还可使用 <span class="hl">3 次</span></div>
@@ -600,7 +599,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="scam">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">05</span><h2>安全提醒</h2></div>
+    <div class="section-head"><h2>安全提醒</h2></div>
     <p class="section-sub">注册和兑换走正规渠道，账号才长久。下面三条记住就够。</p>
     <div class="scam-list">
       <div class="scam">
@@ -621,7 +620,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
 
 <section class="section" id="faq">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">06</span><h2>常见问题</h2></div>
+    <div class="section-head"><h2>常见问题</h2></div>
     <p class="section-sub">问得最多的几个，点开看答案。</p>
     <div class="faq" id="faqList">
       <div class="faq-item">
