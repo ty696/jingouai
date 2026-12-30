@@ -269,6 +269,53 @@ footer{padding:44px 0 56px}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 </style>
+<style id="jg-motion">
+/* 克制动效层：借鉴 Motion 弹簧 / NumberFlow 数字滚动 / Animate UI·Magic UI 按钮微交互 /
+   React Bits 标题入场 / Bézier 缓动曲线。原生实现，无外部库；一次性入场，不循环、不闪烁。 */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.35,.64,1);
+  --ease-press:cubic-bezier(.4,0,.2,1);
+}
+/* 标题入场：淡入 + 上移 12px + 轻微去模糊，错峰一次 */
+@keyframes jg-rise{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.hero .eyebrow,.hero h1,.hero-sub,.hero-actions,.hero-live{animation:jg-rise .56s var(--ease-out) both}
+.hero h1{animation-delay:.07s}
+.hero-sub{animation-delay:.14s}
+.hero-actions,.hero-live{animation-delay:.21s}
+/* 板块标题滚动入场（JS 加 .jg-on 后触发，只播一次） */
+.jg-reveal{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+.jg-reveal.jg-on{opacity:1;transform:none}
+/* 按钮微交互：悬停微抬、按下回弹 */
+.btn,.btn-gold,.btn-ghost,.btn-solid,.btn-line,.btn-invite,.copy-btn,.share-btn,.pool-btn,.code-copy-btn,.step-btn,.chip,.nav-cta,button{
+  transition:transform .22s var(--ease-spring),background .18s ease,border-color .18s ease,color .18s ease,box-shadow .22s var(--ease-out)}
+@media(hover:hover){
+  .btn:hover,.btn-gold:hover,.btn-solid:hover,.btn-invite:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  .card:hover,.panel:hover,.invite-strip:hover{transform:translateY(-2px)}
+}
+.btn:active,.btn-gold:active,.btn-ghost:active,.btn-solid:active,.btn-line:active,.btn-invite:active,
+.copy-btn:active,.share-btn:active,.pool-btn:active,.code-copy-btn:active,.step-btn:active,.chip:active,button:active{
+  transform:scale(.97);transition-duration:.08s;transition-timing-function:var(--ease-press)}
+button:disabled,.btn[disabled]{transform:none;box-shadow:none}
+/* 卡片让位感：平滑位移而非跳变 */
+.card,.panel,.invite-strip{transition:transform .28s var(--ease-out),border-color .2s ease,background .2s ease}
+/* 导航下划线生长 */
+.nav-links a{position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--gold,#c6a15b);
+  transform:scaleX(0);transform-origin:left;transition:transform .26s var(--ease-out)}
+@media(hover:hover){.nav-links a:hover::after{transform:scaleX(1)}}
+/* 数字滚动：等宽数字防抖动 */
+.metric b,.stat b,[data-jg-num]{font-variant-numeric:tabular-nums}
+/* 输入框聚焦微过渡 */
+input,select,textarea{transition:border-color .18s ease,box-shadow .22s var(--ease-out)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16)}
+@media(prefers-reduced-motion:reduce){
+  .hero .eyebrow,.hero h1,.hero-sub,.hero-actions,.hero-live{animation:none}
+  .jg-reveal{opacity:1;transform:none;transition:none}
+  .btn,.card,.panel,.invite-strip,button{transition:none}
+  .btn:hover,.card:hover,.panel:hover,.invite-strip:hover{transform:none;box-shadow:none}
+}
+</style>
 </head>
 <body>
 
@@ -638,6 +685,51 @@ fetch('/api/codes').then(function(r){if(!r.ok)throw 0;return r.json();}).then(fu
   if(codes.length){badge.textContent=codes.length+' 个可用码 · 共 '+total+' 次';nav.textContent=codes.length+' 个可用';}
   else{badge.textContent='暂无可用码 · 去求码';nav.textContent='求码中';}
 }).catch(function(){badge.textContent='查看实时清单';nav.textContent='实时';});
+})();
+</script>
+<script id="jg-motion-js">
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* 板块标题滚动入场：只播一次 */
+  var heads = document.querySelectorAll(".sec-head, .section-head, section > .wrap > h2");
+  if (!reduced && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add("jg-on"); io.unobserve(en.target); }
+      });
+    }, {threshold: 0.15, rootMargin: "0px 0px -8% 0px"});
+    heads.forEach(function(h){ h.classList.add("jg-reveal"); io.observe(h); });
+  }
+  /* 数字滚动（NumberFlow 式）：进入视口后从 0 滚到目标值，弹簧式减速，只滚一次 */
+  function roll(el){
+    var node = el.firstChild;
+    if (!node || node.nodeType !== 3) return;
+    var raw = node.nodeValue.trim();
+    var m = raw.match(/^(\d[\d,]*)(.*)$/);
+    if (!m) return;
+    var target = parseInt(m[1].replace(/,/g, ""), 10);
+    if (!target || target > 100000) return;
+    var suffix = m[2] || "", dur = 700, t0 = null;
+    function frame(t){
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3); /* easeOutCubic，起步快收尾稳 */
+      node.nodeValue = Math.round(target * eased).toLocaleString("zh-CN") + suffix;
+      if (p < 1) requestAnimationFrame(frame);
+      else node.nodeValue = target.toLocaleString("zh-CN") + suffix;
+    }
+    requestAnimationFrame(frame);
+  }
+  var nums = document.querySelectorAll(".metric b, .stat b, [data-jg-num]");
+  if (!reduced && "IntersectionObserver" in window && nums.length) {
+    var io2 = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { roll(en.target); io2.unobserve(en.target); }
+      });
+    }, {threshold: 0.4});
+    nums.forEach(function(n){ io2.observe(n); });
+  }
 })();
 </script>
 </body>
