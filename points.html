@@ -999,7 +999,7 @@ function validPointsUser(){ return savedUser(); }
   });
   var shareCopyBtn = document.getElementById('shareCopyBtn');
   if(shareCopyBtn) shareCopyBtn.addEventListener('click', function(){
-    var u2 = validPointsUser(); var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，过期自动下架。贡献可调用模型算力、解锁深度内容。用我的链接首次签到额外 +5 分：https://jingouai.com/points.html?ref=' + encodeURIComponent(u2) + '#points';
+    var u2 = validPointsUser(); var text = 'Muse 邀请码供需对接：有码的供码、需要的领码，剩余次数看得见，上架超过 48 小时自动下架。贡献可调用模型算力、解锁深度内容。用我的链接首次签到额外 +5 分：https://jingouai.com/points.html?ref=' + encodeURIComponent(u2) + '#points';
     function done(){ pointsMsg.className = 'pool-msg ok'; pointsMsg.textContent = '分享文案已复制，带你的专属链接：有人点进来你 +1 分，新用户首次签到你 +30 分回响。'; }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(function(){ pointsMsg.className = 'pool-msg err'; pointsMsg.textContent = '复制失败，手动复制上面的专属链接也可以。'; });

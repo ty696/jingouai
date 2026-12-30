@@ -4,6 +4,7 @@
 
 export const ALLOWED_ORIGIN = "https://jingouai.com";
 export const CODE_RE = /^[A-Z0-9]{6}$/;
+export const CODE_TTL_HOURS = 48; // 与 Muse 官方 48 小时兑换窗口对齐
 const RATE_LIMIT_PER_HOUR = 10;
 
 export function corsHeaders() {

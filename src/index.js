@@ -13,6 +13,7 @@
 
 const ALLOWED_ORIGIN = "https://jingouai.com";
 const CODE_RE = /^[A-Z0-9]{6}$/;
+const CODE_TTL_HOURS = 48; // 与 Muse 官方 48 小时兑换窗口对齐，上架超过 48 小时自动下架
 const RATE_LIMIT_PER_HOUR = 10;
 const CLAIM_RATE_LIMIT_PER_HOUR = 5;
 const X_USER_RE = /^[A-Za-z0-9_]{1,15}$/;
@@ -330,10 +331,10 @@ async function levelInfo(env, username) {
 
 async function listCodes(env) {
   await env.DB.batch([
-    env.DB.prepare("UPDATE codes SET status = 'expired', updated_at = datetime('now') WHERE status = 'available' AND created_at < datetime('now', '-3 days')"),
+    env.DB.prepare(`UPDATE codes SET status = 'expired', updated_at = datetime('now') WHERE status = 'available' AND created_at < datetime('now', '-${CODE_TTL_HOURS} hours')`),
     env.DB.prepare("UPDATE codes SET status = 'used', updated_at = datetime('now') WHERE status = 'available' AND remaining <= 0"),
   ]);
-  const { results } = await env.DB.prepare("SELECT code, remaining, created_at FROM codes WHERE status = 'available' AND remaining > 0 AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 100").all();
+  const { results } = await env.DB.prepare(`SELECT code, remaining, created_at FROM codes WHERE status = 'available' AND remaining > 0 AND created_at >= datetime('now', '-${CODE_TTL_HOURS} hours') ORDER BY created_at DESC LIMIT 100`).all();
   return json({ ok: true, codes: results });
 }
 
@@ -361,8 +362,12 @@ async function useCode(request, env) {
   if (!body) return json({ ok: false, error: "请求格式错误" }, 400);
   const code = String(body.code || "").trim().toUpperCase();
   if (!CODE_RE.test(code)) return json({ ok: false, error: "邀请码格式错误" }, 400);
-  const row = await env.DB.prepare("SELECT remaining, status FROM codes WHERE code = ?").bind(code).first();
+  const row = await env.DB.prepare(`SELECT remaining, status, created_at >= datetime('now', '-' || ? || ' hours') AS fresh FROM codes WHERE code = ?`).bind(CODE_TTL_HOURS, code).first();
   if (!row || row.status !== "available" || row.remaining <= 0) return json({ ok: false, error: "邀请码不可用或已用完" }, 404);
+  if (!row.fresh) {
+    await env.DB.prepare("UPDATE codes SET status = 'expired', updated_at = datetime('now') WHERE code = ? AND status = 'available'").bind(code).run();
+    return json({ ok: false, error: "邀请码上架已超过48小时，已自动下架" }, 410);
+  }
   const remaining = row.remaining - 1;
   const status = remaining <= 0 ? "used" : "available";
   await env.DB.prepare("UPDATE codes SET remaining = ?, status = ?, updated_at = datetime('now') WHERE code = ?").bind(remaining, status, code).run();

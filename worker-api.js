@@ -2,9 +2,9 @@
  * 掘金AI实验室 邀请码集合后端（Cloudflare Worker + D1）
  *
  * 接口：
- *   GET  /api/codes      返回可用邀请码列表（status=available 且 remaining>0）
+ *   GET  /api/codes      返回可用邀请码列表（status=available、remaining>0 且上架未超过48小时）
  *   POST /api/codes      提交邀请码 {code, remaining}，校验格式/次数/防重复/限流
- *   POST /api/codes/use  标记用掉一次 {code}，次数归零自动下架
+ *   POST /api/codes/use  标记用掉一次 {code}，次数归零或上架超过48小时自动下架
  *
  * 底线：只存邀请码本身、剩余次数与时间；不存邮箱/密码/验证码。
  * CORS 只允许 https://jingouai.com。
@@ -14,6 +14,7 @@
 const ALLOWED_ORIGIN = "https://jingouai.com";
 const CODE_RE = /^[A-Z0-9]{6}$/;
 const RATE_LIMIT_PER_HOUR = 10; // 每 IP 每小时最多提交 10 次
+const CODE_TTL_HOURS = 48; // 与 Muse 官方 48 小时兑换窗口对齐
 
 function corsHeaders() {
   return {
@@ -56,11 +57,24 @@ async function checkRateLimit(db, ip) {
 }
 
 async function listCodes(db) {
+  await db.batch([
+    db.prepare(
+      "UPDATE codes SET status = 'expired', updated_at = datetime('now') " +
+        "WHERE status = 'available' AND created_at < datetime('now', '-' || ? || ' hours')"
+    ).bind(CODE_TTL_HOURS),
+    db.prepare(
+      "UPDATE codes SET status = 'used', updated_at = datetime('now') " +
+        "WHERE status = 'available' AND remaining <= 0"
+    ),
+  ]);
   const { results } = await db
     .prepare(
       "SELECT code, remaining, created_at, updated_at FROM codes " +
-        "WHERE status = 'available' AND remaining > 0 ORDER BY created_at DESC LIMIT 100"
+        "WHERE status = 'available' AND remaining > 0 " +
+        "AND created_at >= datetime('now', '-' || ? || ' hours') " +
+        "ORDER BY created_at DESC LIMIT 100"
     )
+    .bind(CODE_TTL_HOURS)
     .all();
   return json({ ok: true, codes: results });
 }
@@ -104,11 +118,18 @@ async function useCode(db, request) {
   if (!CODE_RE.test(code)) return json({ ok: false, error: "邀请码格式错误" }, 400);
 
   const row = await db
-    .prepare("SELECT remaining, status FROM codes WHERE code = ?")
-    .bind(code)
+    .prepare("SELECT remaining, status, created_at >= datetime('now', '-' || ? || ' hours') AS fresh FROM codes WHERE code = ?")
+    .bind(CODE_TTL_HOURS, code)
     .first();
   if (!row || row.status !== "available" || row.remaining <= 0)
     return json({ ok: false, error: "邀请码不可用或已用完" }, 404);
+  if (!row.fresh) {
+    await db
+      .prepare("UPDATE codes SET status = 'expired', updated_at = datetime('now') WHERE code = ? AND status = 'available'")
+      .bind(code)
+      .run();
+    return json({ ok: false, error: "邀请码上架已超过48小时，已自动下架" }, 410);
+  }
 
   const remaining = row.remaining - 1;
   const status = remaining <= 0 ? "used" : "available"; // 归零自动下架

@@ -395,7 +395,7 @@ footer{padding:44px 0 56px}
     <div class="pool-stats" id="poolStats">
       <span class="pool-stat"><b id="statCodes">—</b>个可用邀请码</span>
       <span class="pool-stat"><b id="statTotal">—</b>次剩余领取机会</span>
-      <span class="pool-stat warn"><b>3 天</b>过期自动下架</span>
+      <span class="pool-stat warn"><b>48 小时</b>上架过期自动下架</span>
       <span class="pool-stat warn"><b>48 小时</b>内兑换</span>
     </div>
     <div class="recent-ticker" id="recentTicker" hidden>
@@ -410,7 +410,7 @@ footer{padding:44px 0 56px}
         <ol>
           <li>在下方填邀请码和剩余次数，点提交。</li>
           <li>提交后<span class="hl">立即上架到右侧清单</span>，标注剩余次数与时间。</li>
-          <li>超过 3 天或用完后<span class="hl">自动下架</span>，不让领码的人白跑。</li>
+          <li>上架超过 48 小时或用完后<span class="hl">自动下架</span>，不让领码的人白跑。</li>
         </ol>
         <div class="pool-form">
           <label for="supplyCode">邀请码（6 位字母或数字）</label>
@@ -450,7 +450,7 @@ footer{padding:44px 0 56px}
       <strong>集合规则（先说清）：</strong>
       <ul>
         <li>这里<span class="hl">只展示邀请码本身</span>，不收邮箱、密码、验证码，不代注册、不卖账号。</li>
-        <li>邀请码由供方自愿提供、免费领取；<span class="hl">超过 3 天或用完自动下架</span>，剩余次数实时显示，领前看更新时间。</li>
+        <li>邀请码由供方自愿提供、免费领取；<span class="hl">上架超过 48 小时或用完自动下架</span>，剩余次数实时显示，领前看更新时间。</li>
         <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
         <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
       </ul>
@@ -599,7 +599,7 @@ footer{padding:44px 0 56px}
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">清单上的码为什么会消失？<span class="arrow">+</span></button>
-        <div class="faq-a"><div class="faq-a-in">两个原因：<span class="hl">次数用完自动下架</span>，或<span class="hl">上架超过 3 天自动下架</span>。这样清单上留下的都是大概率还能用的码。复制后请尽快在 48 小时内兑换。</div></div>
+        <div class="faq-a"><div class="faq-a-in">两个原因：<span class="hl">次数用完自动下架</span>，或<span class="hl">上架超过 48 小时自动下架</span>。这样清单上留下的都是大概率还能用的码。复制后请尽快在 48 小时内兑换。</div></div>
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">这个页面是官方的吗？你们会收集我的信息吗？<span class="arrow">+</span></button>
@@ -742,7 +742,7 @@ footer{padding:44px 0 56px}
 
   /* ---------- 分享文案 ---------- */
   var shareCopy = '先等等，Muse 邀请码别到处求了，这里有现成的。\n\n'
-    + '邀请码供需对接：有闲置码的填上架，需要的直接复制，剩余次数实时显示，超过 3 天自动下架。\n\n'
+    + '邀请码供需对接：有闲置码的填上架，需要的直接复制，剩余次数实时显示，上架超过 48 小时自动下架。\n\n'
     + '绑卡被扣 140 日元别慌，那是临时验证款会退回；卡在等待、收不到验证码的，排查清单都在这里：jingouai.com/muse.html\n\n'
     + '掘金AI实验室，只发验过的羊毛。';
   document.getElementById('shareText').textContent = shareCopy;
@@ -807,7 +807,7 @@ footer{padding:44px 0 56px}
         + '<span class="code-badge"><span class="dot"></span>可用</span></div>'
         + remainBar(n)
         + '<p class="code-item-meta">还可使用 <span class="hl">' + esc(item.remaining) + ' 次</span>'
-        + (item.created_at ? ' · 上架于 ' + fmtDate(item.created_at) + ' · <span class="expiry">超过 3 天自动下架</span>' : '')
+        + (item.created_at ? ' · 上架于 ' + fmtDate(item.created_at) + ' · <span class="expiry">上架超过 48 小时自动下架</span>' : '')
         + '</p>'
         + '<button class="code-copy-btn" type="button" data-copy="' + esc(item.code) + '">一键复制</button></div>';
     }).join('');
@@ -869,7 +869,7 @@ footer{padding:44px 0 56px}
       .then(function(res){
         if(res.data && res.data.ok){
           supplyMsg.className = 'pool-msg ok';
-          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，超过 3 天自动下架。' + (res.data.points_added ? '供码 +' + res.data.points_added + ' 分已到账。' : '');
+          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，上架超过 48 小时自动下架。' + (res.data.points_added ? '供码 +' + res.data.points_added + ' 分已到账。' : '');
           if(res.data.points !== null && res.data.points !== undefined) showBalance(res.data.points);
           loadBoard();
           document.getElementById('supplyCode').value = '';

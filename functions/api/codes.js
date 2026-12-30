@@ -1,5 +1,5 @@
 // GET /api/codes 列表；POST /api/codes 提交 {code, remaining}
-import { CODE_RE, checkOrigin, checkRateLimit, json, onRequestOptions, parseBody } from "./_shared.js";
+import { CODE_RE, CODE_TTL_HOURS, checkOrigin, checkRateLimit, json, onRequestOptions, parseBody } from "./_shared.js";
 
 export { onRequestOptions };
 
@@ -7,11 +7,11 @@ export async function onRequestGet({ request, env }) {
   const blocked = checkOrigin(request);
   if (blocked) return blocked;
   try {
-    // 自动清除：超过3天下架、用完下架
+    // 自动清除：上架超过48小时下架、用完下架
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE codes SET status = 'expired', updated_at = datetime('now') " +
-          "WHERE status = 'available' AND created_at < datetime('now', '-3 days')"
+          `WHERE status = 'available' AND created_at < datetime('now', '-' || ${CODE_TTL_HOURS} || ' hours')`
       ),
       env.DB.prepare(
         "UPDATE codes SET status = 'used', updated_at = datetime('now') " +
@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
       .prepare(
         "SELECT code, remaining, created_at FROM codes " +
           "WHERE status = 'available' AND remaining > 0 " +
-          "AND created_at >= datetime('now', '-3 days') " +
+          `AND created_at >= datetime('now', '-' || ${CODE_TTL_HOURS} || ' hours') ` +
           "ORDER BY created_at DESC LIMIT 100"
       )
       .all();
