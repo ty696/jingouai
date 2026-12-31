@@ -146,15 +146,16 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
 // 情报数据独立文件 intel-data.json，雷达每轮核实后同步；页面实时读取并标注更新时间
 (function(){
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var LEDGER_MAP={};
 function card(it){
   var go=it.url?'<a href="'+esc(it.url)+'"'+(/^https?:/.test(it.url)?' target="_blank" rel="noopener"':'')+'>'+esc(it.cta)+'</a>':'<span>'+esc(it.cta)+'</span>';
   return '<div class="card"><div class="card-top"><span class="level '+esc(it.level_class||"")+'">'+esc(it.level)+'</span>'
     +'<span class="deadline'+(it.hot?" hot":"")+'">'+esc(it.deadline)+'</span></div>'
     +'<h3>'+esc(it.name)+'</h3><div class="amount">'+esc(it.amount)+'</div><p>'+esc(it.desc)+'</p>'
     +'<div class="facts"><div><b>门槛</b>'+esc(it.threshold)+'</div><div><b>绑卡</b>'+esc(it.card)+'</div>'
-    +'<div class="pit"><b>坑</b>'+esc(it.pit)+'</div></div><div class="go">'+go+'</div></div>';
+    +'<div class="pit"><b>坑</b>'+esc(it.pit)+'</div></div><div class="go">'+go+(LEDGER_MAP[it.name]?' <a href="verify.html?id='+encodeURIComponent(LEDGER_MAP[it.name])+'" style="color:var(--gold);font-weight:650">查账 '+esc(LEDGER_MAP[it.name])+'</a>':'')+'</div></div>';
 }
-fetch("intel-data.json?v="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+fetch("ledger.json?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(l){if(l)(l.entries||[]).forEach(function(e){if(e.type==="羊毛核实")LEDGER_MAP[e.name]=e.id;});}).catch(function(){}).then(function(){return fetch("intel-data.json?v="+Date.now(),{cache:"no-store"});}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
   document.getElementById("updatedAt").textContent=d.updated_at||"—";
   document.getElementById("intelSections").innerHTML=(d.sections||[]).map(function(sec){
     return '<section><div class="wrap"><div class="sec-head"><div class="sec-kicker">'+esc(sec.kicker)+'</div><h2>'+esc(sec.title)+'</h2><p>'+esc(sec.intro)+'</p></div><div class="grid">'+(sec.items||[]).map(card).join("")+'</div></div></section>';
