@@ -224,33 +224,6 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .recent-ticker .rt-item .hl{color:var(--gold);font-weight:640}
 @keyframes rt-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.recent-ticker .rt-track{animation:none}}
-/* 积分闭环 */
-.points-box{margin-top:16px;border:1px solid rgba(198,161,91,.45);border-radius:var(--radius);background:var(--panel);padding:28px 28px}
-.points-box h3{font-size:19px;font-weight:660;margin:10px 0 10px}
-.points-box .pool-tag{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.points-box p{color:var(--text-2);font-size:14.5px;margin-bottom:12px}
-.points-box .hl{color:var(--gold);font-weight:640}
-.points-rules{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
-.points-rule{border:1px solid var(--line-strong);background:var(--bg-2);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--text-2)}
-.points-rule b{color:var(--gold);font-size:17px;margin-right:4px}
-.points-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
-.points-balance{font-size:15px;color:var(--text-2);min-height:24px}
-.points-balance b{color:var(--gold);font-size:22px}
-.points-board{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:16px 20px}
-.points-board h4{font-size:14px;font-weight:650;color:var(--text-2);margin-bottom:10px;letter-spacing:.04em}
-.points-board ol{list-style:none;counter-reset:rank}
-.points-board li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2)}
-.points-board li:last-child{border-bottom:none}
-.points-board li::before{counter-increment:rank;content:counter(rank);color:var(--gold);font-weight:700;width:22px;flex:none}
-.points-board .pb-user{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.points-board .pb-pts{color:var(--gold);font-weight:660;white-space:nowrap}
-.points-note{margin-top:16px;color:var(--text-3);font-size:13.5px}
-.points-uses{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
-.points-use{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:16px 18px}
-.points-use h4{font-size:15px;font-weight:650;margin-bottom:4px}
-.points-use h4 b{color:var(--gold)}
-.points-use p{font-size:13.5px;margin-bottom:12px}
-.points-use .pool-btn{padding:9px 18px;font-size:13.5px}
 .happy-box{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:18px 20px}
 .happy-box h4{font-size:15px;font-weight:660;margin-bottom:4px}
 .happy-box h4 b{color:var(--gold)}
@@ -286,7 +259,6 @@ footer{padding:56px 0 72px;color:var(--text-3);font-size:14px}
 .badge .bar i{display:block;height:100%;background:var(--gold)}
 .invite-link{word-break:break-all;font-size:13px;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 @media (max-width:640px){.engage-grid,.badge-grid{grid-template-columns:1fr}}
-@media (max-width:640px){.points-grid{grid-template-columns:1fr}.points-box{padding:24px 20px}.points-uses{grid-template-columns:1fr}}
 </style>
 <style id="human-layout">
 /* 全站统一排版：像人排的，不像模板套的。克制、好读、按钮好点。 */
@@ -407,7 +379,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
     <div class="nav-links">
       <a href="index.html">首页</a>
       <a href="#pool">邀请码集合</a>
-      <a href="points.html">贡献者中心</a>
+      
       <a href="#fix">卡点排查</a>
       <a href="#code">邀请码</a>
       <a href="#scam">安全提醒</a>
@@ -500,12 +472,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
         <li>加入后必须在 <span class="hl">48 小时内</span>兑换，过期无法补兑；兑换只在 Muse 官方设置里操作。</li>
         <li>有人借供码向你收费或索要验证码的，不要理，截图发我们 X 曝光。</li>
       </ul>
-    </div>
-    <div class="points-box" id="points-entry">
-      <div class="pool-tag">Contributor Center · 贡献者中心</div>
-      <h3>供码 +5 分，贡献有回响</h3>
-      <p>签到一键记分，转发按真实回响，凭证可调用模型算力、做智能体核查、解锁深度内容。贡献者中心已独立成页，点下面直达。</p>
-      <div style="margin-top:14px"><a class="pool-btn pool-btn-gold" href="points.html">去贡献者中心</a></div>
     </div>
   </div>
 </section>
@@ -819,7 +785,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
           function(){
             flashBtn(btn, '已复制，去兑换吧', '一键复制');
             fetch('/api/codes/use', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code:c, user:savedUser()})})
-              .then(function(r){ return r.json().catch(function(){return {};}); }).then(function(d){ if(d && d.points_deducted) showBalance(d.points); loadBoard(); loadRecent(); setTimeout(loadCodes, 1200); }).catch(function(){});
+              .then(function(r){ return r.json().catch(function(){return {};}); }).then(function(d){ loadRecent(); setTimeout(loadCodes, 1200); }).catch(function(){});
           },
           function(){ btn.textContent = '复制失败，请长按邀请码手动复制'; });
       });
@@ -915,9 +881,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
       .then(function(res){
         if(res.data && res.data.ok){
           supplyMsg.className = 'pool-msg ok';
-          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，上架超过 48 小时自动下架。' + (res.data.points_added ? '供码 +' + res.data.points_added + ' 分已到账。' : '');
-          if(res.data.points !== null && res.data.points !== undefined) showBalance(res.data.points);
-          loadBoard();
+          supplyMsg.textContent = '已上架：' + c + '，还可使用 ' + remaining + ' 次，上架超过 48 小时自动下架。';
           document.getElementById('supplyCode').value = '';
           loadCodes();
         } else {
@@ -935,7 +899,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,161,91,.16
       });
   });
 
-  /* ---------- 匿名身份（与贡献者中心共用） ---------- */
+  /* ---------- 匿名身份 ---------- */
   function deviceId(){
     try {
       var id = localStorage.getItem('jingouai_device_id');
