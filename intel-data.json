@@ -3,28 +3,28 @@
  "sections": [
   {
    "id": "closing",
-   "intro": "窗口就剩一天。领之前先看坑标注，尤其注意自动扣费类。",
+   "intro": "12月31日截止项已下架。剩下的按截止日排，领之前先看坑标注。",
    "items": [
     {
-     "amount": "每模型 100 万 Token · 有效期 1 年",
-     "card": "不绑卡；额度用尽未开后付费会自动停止",
-     "cta": "官方规则与入口 →",
-     "deadline": "2026-12-31 前领取",
-     "desc": "所有语言模型各 100 万 Token 免费体验额度，领取后一年内有效，是这批里囤得最久的一份。",
+     "name": "Replit Pro 免费 2 个月",
+     "amount": "Pro 免费 2 个月（官方价 $100/月）· 免绑卡",
+     "card": "不绑卡；官方条款未写 2 个月后自动扣费",
+     "cta": "官方活动页 →",
+     "deadline": "2027-01-01 15:59（北京时间）截止注册",
+     "desc": "新注册用户用符合资格的公司域名邮箱注册并验证，2 个月 Pro 从验证时起算；含最多 10 个并行 Agent 任务。",
      "hot": true,
-     "level": "重磅 · 先领",
-     "level_class": "",
-     "name": "腾讯云 TokenHub 新人包",
-     "pit": "只领近期打算用的模型，过期未用自动失效",
-     "threshold": "腾讯云账号实名，开通 TokenHub",
-     "url": "https://cloud.tencent.com/document/product/1823/130053"
+     "level": "今天截止",
+     "level_class": "hot",
+     "pit": "个人邮箱（Gmail/QQ 等）不符合；公司域名是否合资格由 Replit 判定，已有订阅的邮箱不能领；一人限一次。",
+     "threshold": "新用户 + 公司域名邮箱",
+     "url": "https://replit.com/holiday-promo-2026"
     },
     {
      "amount": "10 亿文本 Token + 10 万张生图 · 三期另加 14 亿视频 Token",
      "card": "不绑卡",
      "cta": "官方文档 →",
-     "deadline": "二期 2026-12-31 收口；三期 2027-01-01 开至 2027-06-30",
-     "desc": "没领过二期的别赶今天：等明天三期，文本和生图额度不变，还多 14 亿视频 Token（需在计划页单独领）。一个小程序账号只能参加一次，领后 6 个月有效。",
+     "deadline": "三期 2027-01-01 开至 2027-06-30",
+     "desc": "三期今日已开：文本 10 亿 Token + 生图 10 万张 + 视频 14 亿 Token（视频需在计划页单独领，不自动发）。一个小程序账号只能参加一次，领后 6 个月有效。",
      "hot": true,
      "level": "限时 · 等三期更划算",
      "level_class": "mid",
@@ -32,48 +32,6 @@
      "pit": "只能在小程序基础库/云函数/云开发控制台里用，不是通用 API Key；领后不能换腾讯云账号和环境；文本额度用完改扣云开发套餐",
      "threshold": "小程序账号（个人主体可），微信公众平台→行业能力→小程序成长计划",
      "url": "https://docs.cloudbase.net/ai/ai-inspire-plan"
-    },
-    {
-     "amount": "2500 万 Token · 领后 30 天有效",
-     "card": "不绑卡",
-     "cta": "去官方领取 →",
-     "deadline": "2026-12-31 领取截止",
-     "desc": "未领过的新老用户可领，同一实名身份限一次。领到后 30 天内用完，是今天这批里能带进 1 月用的一份。",
-     "hot": true,
-     "level": "限时 · 今天最后一天",
-     "level_class": "mid",
-     "name": "移动云 MoMA 免费体验包",
-     "pit": "只支持部分自营模型，合作/机密模型不支持；限流 3000 Token/分钟，只适合轻量调用；调用前先确认模型在免费名单内",
-     "threshold": "移动云账号实名，MoMA 控制台领取",
-     "url": "https://ecloud.10086.cn/"
-    },
-    {
-     "amount": "实名后每日 1 亿 Token",
-     "card": "不绑卡",
-     "cta": "官方入口待核实后上墙，请从七牛云官网活动页进入",
-     "deadline": "2026-12-31 23:59 停调",
-     "desc": "量给得最大，但只能用到年底。适合马上跑批处理、长文档的一次性任务。",
-     "hot": true,
-     "level": "限时",
-     "level_class": "mid",
-     "name": "七牛云 Conatus",
-     "pit": "每日零点重置不结转；12-31 23:59 停调，剩余额度作废，别把长期服务只挂在它上面",
-     "threshold": "实名认证",
-     "url": ""
-    },
-    {
-     "amount": "新客 1000 万 Token · 30 天有效",
-     "card": "不绑卡",
-     "cta": "官方入口待核实后上墙，请从 SCNet 官网活动页进入",
-     "deadline": "2026-12-31 23:59 截止",
-     "desc": "首次注册并实名可领，实时到账。网上流传的「免费 1 亿」不是这个档，别被标题带偏。",
-     "hot": true,
-     "level": "谨慎",
-     "level_class": "low",
-     "name": "国家超算互联网 SCNet 新客包",
-     "pit": "赠送额度用完会自动扣账户现金余额——账户别留大额余额，Key 设好用量上限",
-     "threshold": "首次注册 + 实名，每账号限一次",
-     "url": ""
     },
     {
      "amount": "注册得 100 积分 · 订阅邮件再加 50 分",
@@ -90,20 +48,6 @@
      "url": "amd.html"
     },
     {
-     "amount": "五款模型不限量免费 · 新户另有 5000 万 Token",
-     "card": "不绑卡",
-     "cta": "去官方领取 →",
-     "deadline": "2026-12-31 截止",
-     "desc": "分类、抽取、工具调用、摘要、压缩五款专用模型，12 月在自有 API 不限量免费。",
-     "hot": true,
-     "level": "限时",
-     "level_class": "mid",
-     "name": "ScaleDown 五款专用模型",
-     "pit": "不是通用聊天模型；OpenRouter 上只有 Toolcall 免费，其余已收费；1 月起 $0.05/百万输入 Token",
-     "threshold": "注册建 Key，自己调 API",
-     "url": "https://www.scaledown.ai"
-    },
-    {
      "amount": "2000 credits（平时 1000/月）",
      "card": "不绑卡",
      "cta": "去官方领取 →",
@@ -116,10 +60,38 @@
      "pit": "1 月 1 日后回落 1000；别绑卡开超额付费，或把月上限设 0",
      "threshold": "注册免费账号",
      "url": "https://www.firecrawl.dev/pricing"
+    },
+    {
+     "amount": "71 个开源模型全免费（目录 12-31 已缩至约 75 个）",
+     "card": "不绑卡，只需 API Key",
+     "cta": "官方入口 →",
+     "deadline": "免费至 2027-01-01 09:00 PT（北京时间 2027-01-02 01:00），之后无免费档",
+     "desc": "DeepSeek、GLM、Qwen、gpt-oss 等开源模型一个 OpenAI 兼容接口全免，适合元旦前跑批处理和模型对比。",
+     "hot": true,
+     "level": "限时 · 元旦后无免费档",
+     "level_class": "mid",
+     "name": "Sybil 全模型免费",
+     "pit": "官方明示未付费请求在免费期可能被存储，敏感内容别发；免费档共享限流、可能 429；1 月 1 日后无免费档，提前迁走",
+     "threshold": "注册账号建 Key（只显示一次）",
+     "url": "https://sybil.com/pricing"
+    },
+    {
+     "amount": "每天 1000 万 Token · 5 小时最多 400 万",
+     "card": "不绑卡（官方 FAQ 口径）",
+     "cta": "去官方领取 →",
+     "deadline": "加量至 2027-01-08（UTC），限前 25,000 个工作区",
+     "desc": "Google 登录即可用 DeepSeek V4.1 Flash，OpenAI 兼容接口，并发 2。1 月 9 日起恢复标准限额（官方未公布数字）。",
+     "hot": true,
+     "level": "限时 · 免绑卡",
+     "level_class": "mid",
+     "name": "Inferaft 免费档",
+     "pit": "第三方网关不是 DeepSeek 官方 API，敏感内容别发；只限 DeepSeek V4.1 Flash 一个模型，邮箱注册已关闭只能 Google 登录；高峰免费请求可能排队",
+     "threshold": "Google 账号登录，建 API Key",
+     "url": "https://inferaft.com/"
     }
    ],
    "kicker": "即将关门",
-   "title": "12 月 31 日截止，先领这几个"
+   "title": "元旦窗口，先看这几个"
   },
   {
    "id": "big",
@@ -236,5 +208,5 @@
    "title": "不急着抢，常驻的免费档"
   }
  ],
- "updated_at": "2026-12-31 09:27"
+ "updated_at": "2027-01-01 01:27"
 }
