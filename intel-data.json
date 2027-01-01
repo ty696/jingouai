@@ -88,6 +88,48 @@
      "pit": "第三方网关不是 DeepSeek 官方 API，敏感内容别发；只限 DeepSeek V4.1 Flash 一个模型，邮箱注册已关闭只能 Google 登录；高峰免费请求可能排队",
      "threshold": "Google 账号登录，建 API Key",
      "url": "https://inferaft.com/"
+    },
+    {
+     "name": "Zapier MCP 工具调用限免",
+     "amount": "成功调用 0 task 至 2027-01-05 12:00 ET（北京时间 1-06 01:00）· Free/试用档 250 次/天",
+     "card": "不绑卡（Free 档）",
+     "cta": "官方 MCP 页 →",
+     "deadline": "2027-01-05 12:00 ET 后每次成功调用扣 1 task",
+     "desc": "让 Claude/ChatGPT 等 AI 经 Zapier MCP 操作已连接的 10,000+ 应用；限免期成功调用不扣 task，之后 Free 档每月仅 100 task。",
+     "hot": true,
+     "level": "限时",
+     "level_class": "mid",
+     "pit": "需 Zapier 账号并逐个登录连接各 App；自带计价的动作照常收费；截止日官方口径曾反复，以官网当天为准。",
+     "threshold": "Zapier Free/试用账号",
+     "url": "https://zapier.com/mcp"
+    },
+    {
+     "name": "腾讯 WorkBuddy 双模型限免",
+     "amount": "DeepSeek-V4.1-Flash + GLM-5.3-Flash 客户端内限免至 2027-01-14，每日赠额度（数额未公布）；Hy4.1 flash 至 01-31",
+     "card": "不绑卡（个人版）",
+     "cta": "WorkBuddy 客户端内选模型",
+     "deadline": "2027-01-14（Hy4.1 flash 至 01-31）",
+     "desc": "个人版与企业旗舰版已全量开放，客户端模型列表标「限时免费」，订阅用户每日配额更高。",
+     "hot": false,
+     "level": "限时",
+     "level_class": "mid",
+     "pit": "只能在 WorkBuddy 客户端里用，不是通用 API Key；每日额度数额官方未公布，别把大活压在未知额度上；企业专享版未开。",
+     "threshold": "WorkBuddy 个人版账号",
+     "url": "https://workbuddy.cn/"
+    },
+    {
+     "name": "Devin $200 Cloud 额度",
+     "amount": "$200 Devin Cloud 额度，兑换后 30 天有效 · 免绑卡",
+     "card": "不绑卡",
+     "cta": "官方兑换页 →",
+     "deadline": "2027-01-03 前兑换（时区未公布，别拖最后一天）",
+     "desc": "Devin 免费档/新用户连接付费 ChatGPT 订阅后领取，含 Devin Bots 与标准 Linux 云机；GPT 模型用量走自己的 ChatGPT 套餐。",
+     "hot": true,
+     "level": "限时",
+     "level_class": "mid",
+     "pit": "必须有付费 ChatGPT（Go/Plus/Pro 或 Business 开共享），免费版与 Enterprise 不支持；还需连接 GitHub；额度只覆盖 Cloud 用量，不含非 GPT 模型等。",
+     "threshold": "付费 ChatGPT + GitHub 账号",
+     "url": "https://app.devin.ai/chatgpt"
     }
    ],
    "kicker": "即将关门",
@@ -208,5 +250,5 @@
    "title": "不急着抢，常驻的免费档"
   }
  ],
- "updated_at": "2027-01-01 01:27"
+ "updated_at": "2027-01-01 09:27"
 }
