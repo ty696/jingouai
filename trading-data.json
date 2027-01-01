@@ -1,0 +1,166 @@
+{
+ "schema": "jingouai-trading-public/v1",
+ "generated_at": "2027-01-01T00:43:29Z",
+ "disclaimer": "模拟盘数据，非实盘，不承诺收益，不构成投资建议；信号过期作废",
+ "audit_chain": {
+  "records": 13,
+  "head": "95a9641abfb757f2923d8288972203a347368aa6fe59d43d9afee61949212cc7"
+ },
+ "symbols": {
+  "BTCUSDT": {
+   "forward_days": 2,
+   "forward_curve": [
+    {
+     "date": "2026-12-31",
+     "equity": 10000.0,
+     "weight": 0.0,
+     "regime": "crisis",
+     "signal_long": false
+    },
+    {
+     "date": "2027-01-01",
+     "equity": 10000.0,
+     "weight": 0.0,
+     "regime": "crisis",
+     "signal_long": false
+    }
+   ],
+   "forward_fills": [],
+   "state": {
+    "last_date": "2027-01-01",
+    "cash": 10000.0,
+    "qty": 0.0,
+    "in_pos": false
+   },
+   "note": "前向模拟记录，只追加；天数不足90天前不作业绩解读",
+   "forward_progress": {
+    "days": 2,
+    "target_days": 90,
+    "pct": 2.2,
+    "rule": "满90天前不作业绩解读"
+   },
+   "forward_mdd": 0.0,
+   "current_signal": {
+    "symbol": "BTCUSDT",
+    "asof": "2027-01-01",
+    "signal_long": false,
+    "regime": "crisis",
+    "target_weight": 0.0,
+    "issued_at": "2027-01-01T00:00:00Z",
+    "expires_at": "2027-01-01T04:00:00Z",
+    "ttl_hours": 4,
+    "rule": "过期作废：超过有效期禁止据此手动确认，须等下一日信号",
+    "mode": "paper-forward（模拟，非实盘）",
+    "status_now": {
+     "status": "active",
+     "seconds_left": 11790
+    }
+   }
+  },
+  "ETHUSDT": {
+   "forward_days": 2,
+   "forward_curve": [
+    {
+     "date": "2026-12-31",
+     "equity": 10000.0,
+     "weight": 0.0,
+     "regime": "range",
+     "signal_long": false
+    },
+    {
+     "date": "2027-01-01",
+     "equity": 10000.0,
+     "weight": 0.0,
+     "regime": "range",
+     "signal_long": false
+    }
+   ],
+   "forward_fills": [],
+   "state": {
+    "last_date": "2027-01-01",
+    "cash": 10000.0,
+    "qty": 0.0,
+    "in_pos": false
+   },
+   "note": "前向模拟记录，只追加；天数不足90天前不作业绩解读",
+   "forward_progress": {
+    "days": 2,
+    "target_days": 90,
+    "pct": 2.2,
+    "rule": "满90天前不作业绩解读"
+   },
+   "forward_mdd": 0.0,
+   "current_signal": {
+    "symbol": "ETHUSDT",
+    "asof": "2027-01-01",
+    "signal_long": false,
+    "regime": "range",
+    "target_weight": 0.0,
+    "issued_at": "2027-01-01T00:00:00Z",
+    "expires_at": "2027-01-01T04:00:00Z",
+    "ttl_hours": 4,
+    "rule": "过期作废：超过有效期禁止据此手动确认，须等下一日信号",
+    "mode": "paper-forward（模拟，非实盘）",
+    "status_now": {
+     "status": "active",
+     "seconds_left": 11790
+    }
+   }
+  }
+ },
+ "stage3": {
+  "grid_tried_total": 16,
+  "symbols": {
+   "BTCUSDT": {
+    "pbo": 0.722,
+    "wf_oos_ret": 0.6958
+   },
+   "ETHUSDT": {
+    "pbo": 0.679,
+    "wf_oos_ret": 0.402
+   }
+  },
+  "verdict": "未达宣传门槛：PBO超拒绝线、前向不足90天、滑点未盘口全量实测"
+ },
+ "depth": {
+  "samples": 4,
+  "by_symbol": {
+   "BTCUSDT": {
+    "n": 2,
+    "median_spread_bps": 0.002,
+    "max_spread_bps": 0.002,
+    "last": {
+     "ts": "2027-01-01T00:43:28Z",
+     "symbol": "BTCUSDT",
+     "bid": 49274.92,
+     "ask": 49274.93,
+     "spread_bps": 0.002,
+     "bid_qty": 4.128,
+     "ask_qty": 1.83185,
+     "source": "Binance 公开深度 data-api.binance.vision（免Key，只读）"
+    }
+   },
+   "ETHUSDT": {
+    "n": 2,
+    "median_spread_bps": 0.0626,
+    "max_spread_bps": 0.0626,
+    "last": {
+     "ts": "2027-01-01T00:43:29Z",
+     "symbol": "ETHUSDT",
+     "bid": 1598.07,
+     "ask": 1598.08,
+     "spread_bps": 0.0626,
+     "bid_qty": 20.3431,
+     "ask_qty": 98.7237,
+     "source": "Binance 公开深度 data-api.binance.vision（免Key，只读）"
+    }
+   }
+  },
+  "note": "价差为盘口实测；与阶段3延迟漂移对比，执行成本主项是延迟不是价差"
+ },
+ "signal_ttl_hours": 4,
+ "anchor": {
+  "digest": "50fd01ea17c649164252568f3051bdc4194dcc34a49e99e01adafaf8840cdcc0",
+  "status": "pending_append（待与网站发布协调入账，双签后生效）"
+ }
+}
