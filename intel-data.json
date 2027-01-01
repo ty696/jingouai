@@ -130,6 +130,34 @@
      "pit": "必须有付费 ChatGPT（Go/Plus/Pro 或 Business 开共享），免费版与 Enterprise 不支持；还需连接 GitHub；额度只覆盖 Cloud 用量，不含非 GPT 模型等。",
      "threshold": "付费 ChatGPT + GitHub 账号",
      "url": "https://app.devin.ai/chatgpt"
+    },
+    {
+     "name": "Perplexity Computer GitHub 验证额度",
+     "amount": "免费号 $25（Light 模式）· Pro/Max $50",
+     "card": "免费号不绑卡",
+     "cta": "官方验证页 →",
+     "deadline": "至 2027-01-31（官方未公布时区与额度过期口径）",
+     "desc": "验证一个满 90 天的 GitHub 账号，领 Perplexity Computer 编程额度；官方称只查公开资料、不要求仓库权限。",
+     "hot": true,
+     "level": "限时",
+     "level_class": "mid",
+     "pit": "GitHub 账号须满 90 天；免费号只能 Light 模式；1 月 31 日是领取截止还是额度到期，官方未说清，别拖到月底。",
+     "threshold": "Perplexity 账号 + 满 90 天 GitHub 账号",
+     "url": "https://www.perplexity.ai/auth/computer/github-trial"
+    },
+    {
+     "name": "CodeRouter Qwen 编码模型限免",
+     "amount": "5 款 Qwen 编码模型 100 次/天/账号 · 并发 1",
+     "card": "不绑卡（免费试用 7 天）",
+     "cta": "官方文档 →",
+     "deadline": "2027-01-06 00:00 UTC（北京时间 1-06 08:00）",
+     "desc": "Qwen3.8-27B（含 pi/OpenCode/Hermes 适配版）与 Qwen3.6-35B-A3B，262K 上下文，指定模型名调用 $0。",
+     "hot": false,
+     "level": "限时",
+     "level_class": "mid",
+     "pit": "必须显式指定模型名，智能路由不会自动选免费模型；会保存每次请求最新消息前 500 字用于路由训练，私密代码别发；预充 Direct 模式超 100 次按标价扣费。",
+     "threshold": "注册建 Key",
+     "url": "https://www.coderouter.io/docs/integrations#tokenwatt-open-models-free-until-january-5-2027"
     }
    ],
    "kicker": "即将关门",
@@ -244,11 +272,25 @@
      "pit": "免费档每天 50 次（累计充值满 $10 后 1000 次）；免费轨迹会用于训练下一代模型，私密代码和客户数据别发",
      "threshold": "OpenRouter 账号建 Key",
      "url": "https://openrouter.ai"
+    },
+    {
+     "name": "NexRoute 免费档",
+     "amount": "每天 10 万 Token + 200 次请求，00:00 UTC 重置",
+     "card": "不绑卡",
+     "cta": "官方入口 →",
+     "deadline": "常驻免费档，无公布截止日",
+     "desc": "OpenAI 兼容接口，免费模型 granite-4.0-h-micro（131K 上下文），另有 embedding 模型；所有 Key 共享每日额度。",
+     "hot": false,
+     "level": "常驻观察",
+     "level_class": "low",
+     "pit": "第三方网关，训练政策未明示，敏感内容别发；免费模型只有小模型，单次输出上限 2048 Token、1 请求/秒；超限无余额时返回 429 不扣费。",
+     "threshold": "邮箱注册建 Key",
+     "url": "https://nexroute.run/"
     }
    ],
    "kicker": "长期免费",
    "title": "不急着抢，常驻的免费档"
   }
  ],
- "updated_at": "2027-01-01 09:27"
+ "updated_at": "2027-01-01 13:27"
 }
