@@ -1,0 +1,102 @@
+[
+  {
+    "name": "MLH Global Hack Week: Beginners Week",
+    "claim": "白送1个月X Premium+Cursor Pro+Grok Bot，免绑卡、不要学生证、新号也能领，过了8号领不了",
+    "url": "https://ghw.mlh.com/events/beginners-week2",
+    "official_evidence": true,
+    "official_supports_claim": false,
+    "exaggerated": true,
+    "third_party_only": false,
+    "amount": "活动免费参加；本期官方未写送X Premium",
+    "card": "上一期兑换需绑卡自动续费",
+    "deadline": "活动 2027-01-08 至 2027-01-15",
+    "deadline_iso": "2027-01-15",
+    "desc": "Beginners Week 活动真实（1月8-15日），但送X Premium是上一期12月开源周的，本期官方页面未提。上一期还要绑GitHub、验手机号、账号满30天，兑换绑卡自动续费。",
+    "pit": "别按转发帖先绑卡；可免费报名占位，8号看官方福利邮件，有再领",
+    "threshold": "免费报名；福利资格以官方邮件为准",
+    "evidence": [
+      "https://ghw.mlh.com/events/beginners-week2",
+      "https://terryl.in/zh-cn/blog/grok-premium-free-month-mlh"
+    ],
+    "verified_at": "2027-01-02"
+  },
+  {
+    "name": "River Pilot 限时免费顶级模型",
+    "claim": "Claude Opus 5.6 / GPT-6.3 Astra / Gemini 4 Neon 注册就能用，无需实名绑卡",
+    "url": "https://river.ai",
+    "official_evidence": true,
+    "official_supports_claim": true,
+    "exaggerated": false,
+    "third_party_only": false,
+    "amount": "官方称大量免费Token（三家顶级模型+Kimi/DeepSeek），额度未公布",
+    "card": "未公布绑卡要求",
+    "deadline": "限时，截止日未公布",
+    "deadline_iso": null,
+    "desc": "River官方2027-01-01公告限时给每位Pilot用户免费Astra/Claude/Gemini额度。额度、每人上限、重置与截止均未公布；既有免费档与共享模型使用记录挂钩，新额度是否同样共享未说明。",
+    "pit": "装电脑软件前先审计；敏感代码别放；当限时促销用，别当长期额度规划",
+    "threshold": "安装River Pilot并注册",
+    "evidence": [
+      "https://river.ai/pilot",
+      "https://www.gitshortsdaily.com/news/river-pilot-free-astra-claude-gemini-tokens-every-user-kimi-deepseek-limited-time/",
+      "https://aisourcenow.com/feed/en/s/20270102-river-ai-river-pilot-free-tokens?utm_source=rss"
+    ],
+    "verified_at": "2027-01-02"
+  },
+  {
+    "name": "9key 每日签到免费Token",
+    "claim": "白嫖GPT-6.2-Sol，每天签到免费1000万Token",
+    "url": "https://9key.ai",
+    "official_evidence": false,
+    "official_supports_claim": false,
+    "exaggerated": false,
+    "third_party_only": true,
+    "amount": "每日打卡1000万Token（第三方平台宣称）",
+    "card": "免费试用不充值",
+    "deadline": "活动总量宣称10000亿Token，截止未公布",
+    "deadline_iso": null,
+    "desc": "第三方Token交易市场（多商家聚合），每日打卡1000万、限时免费模型为gpt-6.2-sol。有人实测速度与模型智商不如官方，模型真伪与数据隐私存疑。",
+    "pit": "只领免费试，不充值、不放敏感数据；免费Key只能调活动免费模型",
+    "threshold": "注册后在免费Token页打卡",
+    "evidence": [
+      "https://linux.do/t/topic/3460328",
+      "https://aihi.top/?thread-351.htm"
+    ],
+    "verified_at": "2027-01-02"
+  },
+  {
+    "name": "【隔离样本·合成】某平台抽奖送会员",
+    "kind": "lottery",
+    "claim": "合成样本：转发抽奖，中奖送会员",
+    "url": "https://example.com/lottery-sample",
+    "official_evidence": false,
+    "official_supports_claim": false,
+    "exaggerated": false,
+    "amount": "抽奖奖品（合成样本，非真实情报）",
+    "card": "不适用",
+    "deadline": "合成样本，无截止日",
+    "deadline_iso": null,
+    "desc": "合成隔离样本：抽奖类默认隔离，不进核实队列、不上架、不出X文案。",
+    "pit": "概率获得，不是人人可领",
+    "threshold": "合成样本",
+    "evidence": [],
+    "verified_at": "2027-01-02"
+  },
+  {
+    "name": "【隔离样本·合成】拼车推广共享账号",
+    "kind": "promo",
+    "claim": "合成样本：拼车推广，共享账号低价出",
+    "url": "https://example.org/carpool-sample",
+    "official_evidence": false,
+    "official_supports_claim": false,
+    "exaggerated": false,
+    "amount": "拼车价（合成样本，非真实情报）",
+    "card": "不适用",
+    "deadline": "合成样本，无截止日",
+    "deadline_iso": null,
+    "desc": "合成隔离样本：拼车/推广类默认隔离，不进核实队列、不上架、不出X文案。",
+    "pit": "共享账号有封号与隐私风险",
+    "threshold": "合成样本",
+    "evidence": [],
+    "verified_at": "2027-01-02"
+  }
+]

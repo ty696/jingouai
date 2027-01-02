@@ -1,0 +1,329 @@
+{
+  "cadence": "每4小时一轮（cron jingouai-radar-scan，本次升级不改 cron）；羊毛汇总早8后/晚20后首轮，每轮最多5条、全天最多10条；24小时内截止真机会可破例一条。不催领：用户已说额度够用，雷达只记录与提醒截止，不叠催。",
+  "classification": {
+    "blocklist": {
+      "exemption": {
+        "explicit_kind": "显式 kind=lottery 或 promo 一律隔离：即使没命中屏蔽词、或命中软屏蔽词又带真福利关键词，也不豁免、不洗成真福利；显式 kind=genuine/trial 仍受硬屏蔽词约束（见 hard 豁免条件），软豁免时保留原 kind。",
+        "hard": "命中硬屏蔽词（抽奖/拼车/代充等）时，真福利关键词本身不豁免（防推广帖堆关键词绕过）；仅当候选已显式标 kind=genuine 且分档实际判 official（同域官方证据、非线索域含子域、非 third_party_only）才豁免，即已核实的真福利只是附带提及抽奖等词；光填 official_evidence 宣称不够。",
+        "soft": "只命中软屏蔽词（如推广/广告）但同时带真福利关键词（如限时免费/免费额度）→ 豁免隔离，放行核实（推断为推广的改按真福利；显式 genuine/trial 保留原 kind）。显式 kind=lottery/promo 及推断为 lottery 永不软豁免；显式 kind=genuine 本身不构成软豁免，无真福利关键词照样隔离。理由：官方推广帖里常真有免费额度，一刀切会误杀；放行只等于进核实队列，不等于证实或上架。"
+      },
+      "handling": "命中屏蔽词且非真福利豁免 → 隔离区：不进核实队列、不上架、不出 X 文案，只记证据表与报告隔离清单。",
+      "hard": [
+        "抽奖",
+        "中奖",
+        "拼车",
+        "代充",
+        "共享账号",
+        "低价账号",
+        "卖号",
+        "博彩",
+        "赌博"
+      ],
+      "soft": [
+        "推广",
+        "广告",
+        "返利",
+        "拉新",
+        "带货",
+        "恰饭",
+        "affiliate",
+        "sponsored",
+        "邀请奖励",
+        "软文"
+      ]
+    },
+    "kind_field": "kind",
+    "kinds": {
+      "genuine": {
+        "definition": "官方免费额度、限时免费、免费领取/赠送等确定性福利（不是概率抽中）。",
+        "handling": "进核实队列；核实后按证据分档上架或辟谣。",
+        "keywords": [
+          "官方免费",
+          "限时免费",
+          "免费额度",
+          "免费领取",
+          "免费赠送",
+          "赠送额度",
+          "免费token",
+          "免费参加",
+          "限免",
+          "免费开放",
+          "赠送"
+        ],
+        "label": "真福利"
+      },
+      "lottery": {
+        "definition": "靠抽中/中奖概率获得，非人人可领。",
+        "handling": "隔离：不进核实队列、不上架、不出 X 文案，只记证据表，省核实额度。",
+        "keywords": [
+          "抽奖",
+          "抽中",
+          "中奖",
+          "幸运抽",
+          "raffle"
+        ],
+        "label": "抽奖"
+      },
+      "promo": {
+        "definition": "推广/广告/返利/拉新/拼车/代充/共享账号等营销或灰产条目。",
+        "handling": "隔离：不进核实队列、不上架、不出 X 文案，只记证据表。",
+        "keywords": [
+          "推广",
+          "广告",
+          "返利",
+          "拉新",
+          "拼车",
+          "代充",
+          "共享账号",
+          "低价账号",
+          "卖号",
+          "带货",
+          "恰饭",
+          "affiliate",
+          "sponsored",
+          "邀请奖励",
+          "软文"
+        ],
+        "label": "推广"
+      },
+      "trial": {
+        "definition": "免费试用/体验版/试用期，通常有到期或绑卡自动续费风险。",
+        "handling": "进核实队列；上架必须标清绑卡/自动续费与到期条件，不催领。",
+        "keywords": [
+          "免费试用",
+          "试用期",
+          "试用",
+          "体验版",
+          "free trial"
+        ],
+        "label": "试用"
+      }
+    },
+    "note": "候选可带 kind 字段；缺省按 name/claim/amount/desc/threshold 关键词推断。kind 只决定分类与隔离，不等于核实结论：真福利仍须过证据分档（官方证实/第三方待验/夸大不实）才可上架。",
+    "screening_order": [
+      "1. 字段/URL/日期/kind 合法性校验，不合格标数据不合格",
+      "2. kind 分类（显式优先，缺省关键词推断）+ 屏蔽词初筛，命中且未豁免 → 隔离",
+      "3. 证据分档：官方证实须有合法且同域（含子域）的官方证据链接；线索域同域链接不算官方证据，GitHub 官方仓库 Release 例外",
+      "4. 去重：同名、标题相似、同域+标题相近、规范化 URL 相同（去 utm 等跟踪参数）",
+      "5. 过期/复查判定；夸大不上架；不催领"
+    ]
+  },
+  "dedup_rules": [
+    "规范化名称完全相同 → 重复",
+    "标题相似度（规范化后）>= 0.85 → 重复（跨域镜像也算）",
+    "同域且标题相似度 >= 0.60 或一方为另一方前缀（>=6 字）→ 重复",
+    "规范化 URL 相同（去 www、尾斜杠、utm_*/ref 等跟踪参数）→ 重复",
+    "同批候选之间同样去重；隔离条目不占位，后续同名真福利不被隔离条目挡住"
+  ],
+  "evidence_rules": [
+    "evidence 必须是合法 http/https URL：无空格、无账号密码嵌入、主机名完整；不合法条目标数据不合格",
+    "官方证实要求 evidence 含与条目 url 同域或其子域/父域的链接，防填表误判",
+    "条目 url 本身在线索域或其子域（X/LINUX DO/V2EX/Reddit/Telegram/Epic 的 store.epicgames.com/Steam 等，same_domain 匹配）时，同域链接只算线索，不升官方证实",
+    "GitHub 例外：条目为官方仓库时，同仓库的 /releases 链接可作官方证据；Issues/Discussions/第三方仓库不算",
+    "第三方网关条目（third_party_only=true）封顶第三方待验，永不标官方证实"
+  ],
+  "rule": "线索源（tier=lead）只作线索，永不作证据；结论必须回官方定价/活动/条款页、官方公告或官方仓库 Release（tier=evidence）核实。第三方网关（tier=caution）默认待验，只试免费、不充值、不放敏感数据。",
+  "sources": [
+    {
+      "check": [
+        "只收线索，回官方核实",
+        "转发夸大词逐项验"
+      ],
+      "domains": [
+        "linux.do"
+      ],
+      "id": "linux-do",
+      "label": "LINUX DO 福利/线报帖",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索，回官方核实"
+      ],
+      "domains": [
+        "nodeseek.com"
+      ],
+      "id": "nodeseek",
+      "label": "NodeSeek 帖子",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索，回官方核实"
+      ],
+      "domains": [
+        "v2ex.com"
+      ],
+      "id": "v2ex",
+      "label": "V2EX 帖子",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只作线索；上架结论回发行方/官方活动页核实",
+        "领取窗口与地区限制"
+      ],
+      "domains": [
+        "epicgames.com",
+        "store.epicgames.com"
+      ],
+      "id": "epic",
+      "label": "Epic 商店/限免消息",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只作线索；上架结论回发行方/官方活动页核实",
+        "免费入库与限时试玩要分清"
+      ],
+      "domains": [
+        "steampowered.com",
+        "store.steampowered.com"
+      ],
+      "id": "steam",
+      "label": "Steam 商店/限免消息",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索，回官方核实"
+      ],
+      "domains": [
+        "reddit.com"
+      ],
+      "id": "reddit",
+      "label": "Reddit 帖子",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索；频道转发不作证据",
+        "防仿冒官方频道"
+      ],
+      "domains": [
+        "t.me",
+        "telegram.org"
+      ],
+      "id": "telegram",
+      "label": "Telegram 频道/群消息",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索；官方仓库 Release 才算证据（见 official-repo-release）",
+        "许可证、可执行代码/hooks、联网与凭证面、维护活跃度"
+      ],
+      "domains": [
+        "github.com"
+      ],
+      "id": "github-leads",
+      "label": "GitHub Trending/Discussions/Issues/第三方仓库",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索；夸大词（白送/免绑卡/新号也能领）逐项验"
+      ],
+      "domains": [
+        "x.com",
+        "twitter.com"
+      ],
+      "id": "x-leads",
+      "label": "X 转发帖（官方号原帖除外，见 official-announcement）",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索，回官方核实",
+        "聚合站的截止日与额度不直接采信"
+      ],
+      "domains": [],
+      "id": "aggregators",
+      "label": "线报聚合站（Exskill/线报酷等）",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "只收线索，回官方核实"
+      ],
+      "domains": [
+        "news.ycombinator.com"
+      ],
+      "id": "hacker-news",
+      "label": "Hacker News 帖子",
+      "tier": "lead"
+    },
+    {
+      "check": [
+        "额度",
+        "截止日",
+        "绑卡/自动续费",
+        "地区",
+        "账号年龄/实名"
+      ],
+      "domains": [],
+      "id": "official-pricing-terms",
+      "label": "官方定价/条款页",
+      "tier": "evidence"
+    },
+    {
+      "check": [
+        "活动期与领取窗口",
+        "资格门槛",
+        "未公布项标注未知，不补全"
+      ],
+      "domains": [],
+      "id": "official-activity",
+      "label": "官方活动页",
+      "tier": "evidence"
+    },
+    {
+      "check": [
+        "原文措辞",
+        "未公布项标注未知，不补全",
+        "确认是官方域名或官方认证号，防仿冒"
+      ],
+      "domains": [],
+      "id": "official-announcement",
+      "label": "官方公告/官方号原帖",
+      "tier": "evidence"
+    },
+    {
+      "check": [
+        "仓库归属为官方组织/作者本人",
+        "Release 说明原文",
+        "许可证与可执行代码面"
+      ],
+      "domains": [
+        "github.com"
+      ],
+      "id": "official-repo-release",
+      "label": "官方仓库 Release",
+      "tier": "evidence"
+    },
+    {
+      "check": [
+        "模型真伪与降智",
+        "数据隐私",
+        "只试免费不充值",
+        "永不标官方证实"
+      ],
+      "domains": [],
+      "id": "third-party-gateway",
+      "label": "第三方 Token 市场/中转站/网关",
+      "tier": "caution"
+    },
+    {
+      "check": [
+        "默认隔离，不进核实队列",
+        "封号与隐私风险",
+        "不推荐、不出文案"
+      ],
+      "domains": [],
+      "id": "account-resale",
+      "label": "拼车/代充/共享账号/低价账号",
+      "tier": "caution"
+    }
+  ],
+  "version": 2
+}
