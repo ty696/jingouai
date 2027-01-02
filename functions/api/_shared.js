@@ -1,4 +1,4 @@
-// 掘金AI实验室 邀请码集合后端共享逻辑（Cloudflare Pages Functions + D1）
+// 金狗AI 邀请码集合后端共享逻辑（Cloudflare Pages Functions + D1）
 // 只存邀请码本身、剩余次数与时间；不存邮箱/密码/验证码。CORS 只允许 https://jingouai.com。
 // 部署：Pages 项目设置绑定 D1 数据库 jingouai-codes，变量名 DB；先执行 schema.sql 建表。
 

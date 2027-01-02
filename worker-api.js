@@ -1,5 +1,5 @@
 /**
- * 掘金AI实验室 邀请码集合后端（Cloudflare Worker + D1）
+ * 金狗AI 邀请码集合后端（Cloudflare Worker + D1）
  *
  * 接口：
  *   GET  /api/codes      返回可用邀请码列表（status=available、remaining>0 且上架未超过48小时）

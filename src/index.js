@@ -1,4 +1,4 @@
-// 掘金AI实验室 Workers 入口：静态资产 + 邀请码 API + 贡献者中心/算力中心（D1 env.DB）
+// 金狗AI Workers 入口：静态资产 + 邀请码 API + 贡献者中心/算力中心（D1 env.DB）
 // 贡献凭证：积分记录真实贡献，可调用模型算力、解锁深度内容、激活身份权益；不是促销返利。
 // 只存邀请码、剩余次数、X 用户名与积分；不存邮箱/密码/验证码。CORS 只允许 https://jingouai.com。
 // 积分规则：关注纯跳转不发分；转发带专属链接，按真实访问/新用户回响记分；供码 +5 分；领码有分扣 1 分（没分不设门槛）；
@@ -7,8 +7,10 @@
 // 说明：不预发动作分，只奖励可归因的真实回响。
 // 模型网关：POST /api/chat 扣 1 积分转发免费模型（OpenAI 兼容格式）。
 //   密钥只放 Cloudflare 变量/密钥，绝不写进代码或仓库：
+//   GEMINI_API_KEY（Google Gemini 免费层，Bearer，官方 OpenAI 兼容端点，模型 gemini-4-hydrogen）、
 //   DOTS_API_KEY（小红书 Dots，请求头 api-key）、AMD_API_KEY（AMD Token Factory，Bearer）。
-//   可选覆盖：DOTS_BASE_URL / DOTS_MODEL / AMD_BASE_URL / AMD_MODEL（AMD 模型名以官方控制台为准，未配则 AMD 通道视为未开通）。
+//   可选覆盖：GEMINI_BASE_URL / GEMINI_MODEL / DOTS_BASE_URL / DOTS_MODEL / AMD_BASE_URL / AMD_MODEL（AMD 模型名以官方控制台为准，未配则 AMD 通道视为未开通）。
+//   auto 顺序：Gemini 免费优先 → Dots → AMD，失败逐级 fallback，只扣一次分，全失败退款。
 //   未配置任何可用通道时返回友好提示且不扣积分；上游调用失败自动退回积分。
 
 const ALLOWED_ORIGIN = "https://jingouai.com";
@@ -876,7 +878,7 @@ async function echoRedeem(request, env) {
   if (!(await checkClaimRateLimit(env.DB, ip))) return json({ ok: false, error: "操作太频繁，请稍后再试" }, 429);
   if (body.item === "badge") {
     const existing = await env.DB.prepare("SELECT badge_no FROM echo_redemptions WHERE username = ? AND item = 'badge' AND badge_no IS NOT NULL ORDER BY id ASC LIMIT 1").bind(user.username).first();
-    if (existing) return json({ ok: true, item: "badge", label: def.label, badge_no: existing.badge_no, points_spent: 0, points: await currentPoints(env, user.username), note: "你已有编号徽章 " + existing.badge_no + "，不用重复兑换。写进 X 简介：掘金AI实验室共创者 " + existing.badge_no });
+    if (existing) return json({ ok: true, item: "badge", label: def.label, badge_no: existing.badge_no, points_spent: 0, points: await currentPoints(env, user.username), note: "你已有编号徽章 " + existing.badge_no + "，不用重复兑换。写进 X 简介：金狗AI共创者 " + existing.badge_no });
   }
   if (!(await spendPoints(env, user, def.cost, "echo_redeem_" + body.item))) {
     return json({ ok: false, error: "积分不足，" + def.label + "要 " + def.cost + " 分。回响点击+1、新用户+30，先分享你的专属链接攒回响。", code: "insufficient_points", points: await currentPoints(env, user.username) }, 402);
@@ -890,7 +892,7 @@ async function echoRedeem(request, env) {
   const status = badgeNo ? "delivered" : "pending";
   const ins = await env.DB.prepare("INSERT INTO echo_redemptions (username, display_name, item, cost, detail, badge_no, status) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(user.username, user.display, body.item, def.cost, detail, badgeNo, status).run();
   return json({ ok: true, redemption_id: ins.meta ? ins.meta.last_row_id : null, item: body.item, label: def.label, badge_no: badgeNo, status, points_spent: def.cost, points: await currentPoints(env, user.username),
-    note: badgeNo ? "编号徽章 " + badgeNo + " 已即时发放，写进 X 简介：掘金AI实验室共创者 " + badgeNo : def.label + "已登记，3 天内按登记顺序排期上站，进度看回响面板。" });
+    note: badgeNo ? "编号徽章 " + badgeNo + " 已即时发放，写进 X 简介：金狗AI共创者 " + badgeNo : def.label + "已登记，3 天内按登记顺序排期上站，进度看回响面板。" });
 }
 
 
@@ -1002,6 +1004,14 @@ async function challengeAnswer(request, env) {
 // ---------- 算力中心：贡献凭证调用模型 ----------
 // 通道配置只读 env，密钥永不下发前端、永不写日志。
 function chatProviders(env) {
+  const gemini = {
+    id: "gemini",
+    label: "Google Gemini（免费）",
+    apiKey: env.GEMINI_API_KEY || "",
+    baseUrl: (env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, ""),
+    model: env.GEMINI_MODEL || "gemini-4-hydrogen",
+    authHeaders: (key) => ({ Authorization: "Bearer " + key }),
+  };
   const dots = {
     id: "dots",
     label: "小红书 Dots",
@@ -1018,8 +1028,8 @@ function chatProviders(env) {
     model: env.AMD_MODEL || "",
     authHeaders: (key) => ({ Authorization: "Bearer " + key }),
   };
-  for (const p of [dots, amd]) p.configured = Boolean(p.apiKey && p.model && p.baseUrl);
-  return { dots, amd };
+  for (const p of [gemini, dots, amd]) p.configured = Boolean(p.apiKey && p.model && p.baseUrl);
+  return { gemini, dots, amd };
 }
 
 // GET /api/chat/status：只报通道是否开通，不泄露任何密钥信息。
