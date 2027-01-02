@@ -6,18 +6,32 @@
    "intro": "12月31日截止项已下架。剩下的按截止日排，领之前先看坑标注。",
    "items": [
     {
-     "name": "Replit Pro 免费 2 个月",
-     "amount": "Pro 免费 2 个月（官方价 $100/月）· 免绑卡",
-     "card": "不绑卡；官方条款未写 2 个月后自动扣费",
-     "cta": "官方活动页 →",
-     "deadline": "2027-01-01 15:59（北京时间）截止注册",
-     "desc": "新注册用户用符合资格的公司域名邮箱注册并验证，2 个月 Pro 从验证时起算；含最多 10 个并行 Agent 任务。",
+     "name": "River Pilot 限时免费顶级模型",
+     "amount": "官方称大量免费Token（三家顶级模型+Kimi/DeepSeek），额度未公布",
+     "card": "未公布绑卡要求",
+     "deadline": "限时，截止日未公布",
+     "desc": "River官方2027-01-01公告限时给每位Pilot用户免费Astra/Claude/Gemini额度。额度、每人上限、重置与截止均未公布；既有免费档与共享模型使用记录挂钩，新额度是否同样共享未说明。",
+     "pit": "装电脑软件前先审计；敏感代码别放；当限时促销用，别当长期额度规划",
+     "threshold": "安装River Pilot并注册",
+     "url": "https://river.ai",
+     "cta": "官方入口 →",
      "hot": true,
-     "level": "今天截止",
-     "level_class": "hot",
-     "pit": "个人邮箱（Gmail/QQ 等）不符合；公司域名是否合资格由 Replit 判定，已有订阅的邮箱不能领；一人限一次。",
-     "threshold": "新用户 + 公司域名邮箱",
-     "url": "https://replit.com/holiday-promo-2026"
+     "level": "限时 · 官方证实",
+     "level_class": "mid"
+    },
+    {
+     "name": "9key 每日签到免费Token",
+     "amount": "每日打卡1000万Token（第三方平台宣称）",
+     "card": "免费试用不充值",
+     "deadline": "活动总量宣称10000亿Token，截止未公布",
+     "desc": "第三方Token交易市场（多商家聚合），每日打卡1000万、限时免费模型为gpt-6.2-sol。有人实测速度与模型智商不如官方，模型真伪与数据隐私存疑。",
+     "pit": "只领免费试，不充值、不放敏感数据；免费Key只能调活动免费模型",
+     "threshold": "注册后在免费Token页打卡",
+     "url": "https://9key.ai",
+     "cta": "查看入口 →",
+     "hot": false,
+     "level": "第三方 · 只试免费",
+     "level_class": "mid"
     },
     {
      "amount": "10 亿文本 Token + 10 万张生图 · 三期另加 14 亿视频 Token",
@@ -46,34 +60,6 @@
      "pit": "积分要先兑换成额度才能建 Key；Key 只存自己手里",
      "threshold": "注册 AMD 开发者账号",
      "url": "amd.html"
-    },
-    {
-     "amount": "2000 credits（平时 1000/月）",
-     "card": "不绑卡",
-     "cta": "去官方领取 →",
-     "deadline": "至 2027-01-01",
-     "desc": "网页抓取转 Markdown 的免费档假期双倍：2000 credits、search/scrape 20 次/分钟、4 并发浏览器。",
-     "hot": false,
-     "level": "限时",
-     "level_class": "mid",
-     "name": "Firecrawl 免费档假期双倍",
-     "pit": "1 月 1 日后回落 1000；别绑卡开超额付费，或把月上限设 0",
-     "threshold": "注册免费账号",
-     "url": "https://www.firecrawl.dev/pricing"
-    },
-    {
-     "amount": "71 个开源模型全免费（目录 12-31 已缩至约 75 个）",
-     "card": "不绑卡，只需 API Key",
-     "cta": "官方入口 →",
-     "deadline": "免费至 2027-01-01 09:00 PT（北京时间 2027-01-02 01:00），之后无免费档",
-     "desc": "DeepSeek、GLM、Qwen、gpt-oss 等开源模型一个 OpenAI 兼容接口全免，适合元旦前跑批处理和模型对比。",
-     "hot": true,
-     "level": "限时 · 元旦后无免费档",
-     "level_class": "mid",
-     "name": "Sybil 全模型免费",
-     "pit": "官方明示未付费请求在免费期可能被存储，敏感内容别发；免费档共享限流、可能 429；1 月 1 日后无免费档，提前迁走",
-     "threshold": "注册账号建 Key（只显示一次）",
-     "url": "https://sybil.com/pricing"
     },
     {
      "amount": "每天 1000 万 Token · 5 小时最多 400 万",
@@ -158,6 +144,20 @@
      "pit": "必须显式指定模型名，智能路由不会自动选免费模型；会保存每次请求最新消息前 500 字用于路由训练，私密代码别发；预充 Direct 模式超 100 次按标价扣费。",
      "threshold": "注册建 Key",
      "url": "https://www.coderouter.io/docs/integrations#tokenwatt-open-models-free-until-january-5-2027"
+    },
+    {
+     "name": "Claude 假期双倍用量（付费档）",
+     "amount": "用量只计一半≈双倍限额，含 Claude Code，自动生效",
+     "card": "仅付费档 Pro/Max/Ultra/Team/席位版 Enterprise，免费版不含",
+     "cta": "官方说明 →",
+     "deadline": "至 2027-01-03 16:00 PT（北京时间 2027-01-04 08:00）",
+     "desc": "2026-12-21 起付费档 5 小时与周限额用量减半计数。账号须 2026-12-21 10:00 PT 前创建；一次性重置已于 12-24 过期，别再等它。",
+     "hot": true,
+     "level": "限时 · 付费档",
+     "level_class": "mid",
+     "pit": "API、额外用量额度、Bedrock/Google Cloud 等云上调用不双倍；1月3日后恢复正常计数，别按假期额度估套餐够不够用",
+     "threshold": "已有付费订阅（活动期新订阅也可，账号创建时间须达标）",
+     "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
     }
    ],
    "kicker": "即将关门",
@@ -286,11 +286,67 @@
      "pit": "第三方网关，训练政策未明示，敏感内容别发；免费模型只有小模型，单次输出上限 2048 Token、1 请求/秒；超限无余额时返回 429 不扣费。",
      "threshold": "邮箱注册建 Key",
      "url": "https://nexroute.run/"
+    },
+    {
+     "name": "Deepgram 语音 API $200 额度",
+     "amount": "新账号一次性 $200，约 43,000 分钟 Nova-3 转写",
+     "card": "不绑卡",
+     "cta": "官方价格页 →",
+     "deadline": "一次性额度，官方价格页称不过期",
+     "desc": "语音转文字/TTS/Voice Agent 共用额度，按秒计费。做视频字幕、录音转写的一人公司够用很久。",
+     "hot": false,
+     "level": "常驻",
+     "level_class": "mid",
+     "pit": "价格页称不过期，但开发者文档曾写免费促销额度注册后 1 年过期，两处口径不一致，别囤着不用；额度用完无卡会返回 402，不会偷偷扣费；双声道按双倍时长计费",
+     "threshold": "注册账号建 API Key",
+     "url": "https://deepgram.com/pricing"
+    },
+    {
+     "name": "You.com 搜索 API $100 额度",
+     "amount": "注册 $10 + 验证账号再加 $90；另有免 Key 免费 MCP 100 次/天",
+     "card": "不绑卡",
+     "cta": "官方入口 →",
+     "deadline": "注册额度有效期官方口径不一（60/90 天说法都有）",
+     "desc": "Web Search $5/千次，$100 约 2 万次搜索；Contents、Research API 也能用。给智能体接实时搜索的备选。",
+     "hot": false,
+     "level": "常驻",
+     "level_class": "mid",
+     "pit": "$90 要验证账号才发、验证方式官方没写清；额度过期口径各页不一致，领了尽快用；初创 $1000 额度是另一档审核制，需公司邮箱，别混为一谈",
+     "threshold": "注册 API 账号并验证",
+     "url": "https://you.com/startup-grant"
+    },
+    {
+     "name": "Exa 搜索 API 免费档",
+     "amount": "每月 $10 额度（约 2,500 次 Lite 搜索）+ 完成新手引导一次性 $10",
+     "card": "不绑卡（官方称可能要求加卡做账号验证、无需付款）",
+     "cta": "官方价格页 →",
+     "deadline": "每月 1 日重置为 $10，无公布截止日",
+     "desc": "给 AI 智能体用的搜索 API，10 QPS；免费额度每月重置、不累积，只有第一个团队享每月额度。",
+     "hot": false,
+     "level": "常驻免费档",
+     "level_class": "low",
+     "pit": "未用完不结转；一次性 $10 需完成 dashboard 新手引导；若被要求加卡验证，先确认不开启付费再继续",
+     "threshold": "注册 Exa 账号建 API Key",
+     "url": "https://exa.ai/pricing"
+    },
+    {
+     "name": "Browserless 云浏览器免费档",
+     "amount": "每月 1,000 units（约 8 小时浏览器时间 / 约 40 次典型 Agent 运行）",
+     "card": "不绑卡",
+     "cta": "官方价格页 →",
+     "deadline": "每月刷新，无公布截止日",
+     "desc": "云端无头浏览器，2 并发、单次最长 2 分钟，含验证码处理（每次成功扣 10 units）。",
+     "hot": false,
+     "level": "常驻免费档",
+     "level_class": "low",
+     "pit": "1 unit=最长30秒浏览器时间，代理流量与验证码都从同一额度扣；用完暂停到下月，不会自动扣费",
+     "threshold": "注册 Browserless 账号",
+     "url": "https://www.browserless.io/pricing"
     }
    ],
    "kicker": "长期免费",
    "title": "不急着抢，常驻的免费档"
   }
  ],
- "updated_at": "2027-01-01 13:27"
+ "updated_at": "2027-01-02 15:57"
 }
